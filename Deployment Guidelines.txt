@@ -1,0 +1,29 @@
+To deploy this application successfully right now using the Docker setup you have in the repository, here is exactly what you need to do:
+
+1. Configure your .env File
+Ensure your .env file contains actual production-ready values. Based on your cursor position, you've started this, but make sure to complete it:
+
+Generate a strong DB_PASSWORD and DB_ROOT_PASSWORD.
+Ensure ADMIN_PASSWORD is strong.
+Crucial: Generate a real, random 256-bit hex string for JWT_SECRET. If you use the default one, anyone who finds this codebase can forge authentication tokens for your admin panel!
+2. Build and Start the Containers
+I noticed that your docker-compose.yml wasn't actually passing the new ADMIN_EMAIL and ADMIN_PASSWORD to the Spring Boot backend, and your nginx.conf was listening on the wrong port (8080 instead of 80), which would have broken the frontend mapping. I have automatically fixed both of these issues for you.
+
+Now, all you need to do is run Docker Compose from the root directory (d:\Catlin):
+
+bash
+docker-compose up -d --build
+This will:
+
+Start the MySQL database and mount the data volume.
+Build and start the Spring Boot backend (which will automatically run the Flyway database migrations and securely seed your new Admin user).
+Build the Vite React frontend and start the Nginx server to serve it on port 80.
+3. Setup DNS and HTTPS (Important for Production)
+Right now, Nginx is serving traffic on standard HTTP (port 80).
+
+Go to your domain registrar and point the A record for catlinpharmaceuticals.com to your server's IP address.
+Once deployed, you must secure the admin panel (and all API traffic) with SSL/HTTPS. The easiest way to do this is to install Certbot on your host server and run it on your Nginx proxy, or put a reverse proxy like Cloudflare or Nginx Proxy Manager in front of this Docker stack to handle SSL termination.
+Important Note on Flyway Database Migrations: Because we removed the vulnerable hard-coded user from the V1__Initial_Schema.sql file, the checksum of this file has changed.
+
+If this is a brand new deployment (or a fresh database), you have nothing to worry about. It will deploy perfectly.
+If you have already deployed this database previously, Flyway will throw a checksum validation error and fail to start. If this is a test database, simply delete the Docker volume (docker volume rm catlin_db-data) and let it recreate. If it's a production database, you will need to run UPDATE flyway_schema_history SET checksum = null WHERE version = '1'; directly in your MySQL database to fix the checksum mismatch.
