@@ -13,8 +13,9 @@ FROM nginx:alpine
 RUN rm -rf /usr/share/nginx/html/*
 # Copy static assets from builder stage
 COPY --from=builder /app/dist /usr/share/nginx/html
-# Copy custom Nginx configuration
-COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
+# Copy nginx config template (uses envsubst at startup)
+COPY nginx/nginx.conf /etc/nginx/templates/default.conf.template
 
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+# nginx:alpine image supports templates/ dir with envsubst natively
+CMD ["/docker-entrypoint.sh", "nginx", "-g", "daemon off;"]
