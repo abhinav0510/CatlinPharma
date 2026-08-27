@@ -1,0 +1,5 @@
+DesignSample/node_modules
+DesignSample/.next
+backend/target
+.git
+.env.local

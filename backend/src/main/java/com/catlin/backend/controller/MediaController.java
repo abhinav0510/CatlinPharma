@@ -5,6 +5,7 @@ import com.catlin.backend.repository.MediaRepository;
 import com.catlin.backend.service.FileStorageService;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -23,7 +24,7 @@ public class MediaController {
     }
 
     @PostMapping("/upload")
-    public ResponseEntity<Media> uploadFile(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<Media> uploadFile(@RequestParam("file") @NonNull MultipartFile file) {
         Media media = fileStorageService.storeFile(file);
         return ResponseEntity.ok(media);
     }
@@ -34,7 +35,7 @@ public class MediaController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteMedia(@PathVariable Long id) {
+    public ResponseEntity<?> deleteMedia(@PathVariable @NonNull Long id) {
         return mediaRepository.findById(id).map(media -> {
             fileStorageService.deleteFile(media.getFileUrl());
             mediaRepository.delete(media);

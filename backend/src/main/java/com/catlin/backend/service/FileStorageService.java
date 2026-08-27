@@ -31,7 +31,8 @@ public class FileStorageService {
     }
 
     public Media storeFile(MultipartFile file) {
-        String originalFileName = StringUtils.cleanPath(file.getOriginalFilename());
+        String rawFileName = file.getOriginalFilename();
+        String originalFileName = StringUtils.cleanPath(rawFileName != null ? rawFileName : "unknown_file");
         
         try {
             if(originalFileName.contains("..")) {

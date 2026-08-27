@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@SuppressWarnings("null")
 public class SocialPostScheduler {
 
     private final SocialPostRepository postRepository;

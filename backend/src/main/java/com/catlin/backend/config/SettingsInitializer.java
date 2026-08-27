@@ -19,6 +19,7 @@ public class SettingsInitializer implements CommandLineRunner {
     }
 
     @Override
+    @SuppressWarnings("null")
     public void run(String... args) throws Exception {
         if (settingRepository.count() == 0) {
             List<Setting> defaultSettings = Arrays.asList(

@@ -3,6 +3,7 @@ package com.catlin.backend.controller;
 import com.catlin.backend.entity.Inquiry;
 import com.catlin.backend.repository.InquiryRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public class InquiryController {
 
     // Public endpoint to submit inquiries
     @PostMapping
-    public ResponseEntity<Inquiry> submitInquiry(@RequestBody Inquiry inquiry) {
+    public ResponseEntity<Inquiry> submitInquiry(@RequestBody @NonNull Inquiry inquiry) {
         Inquiry savedInquiry = inquiryRepository.save(inquiry);
         return ResponseEntity.ok(savedInquiry);
     }
@@ -31,7 +32,7 @@ public class InquiryController {
     }
 
     @PutMapping("/{id}/read")
-    public ResponseEntity<Inquiry> markAsRead(@PathVariable Long id) {
+    public ResponseEntity<Inquiry> markAsRead(@PathVariable @NonNull Long id) {
         return inquiryRepository.findById(id).map(inquiry -> {
             inquiry.setRead(true);
             return ResponseEntity.ok(inquiryRepository.save(inquiry));
@@ -39,7 +40,7 @@ public class InquiryController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteInquiry(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteInquiry(@PathVariable @NonNull Long id) {
         if (!inquiryRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }

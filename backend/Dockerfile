@@ -12,8 +12,9 @@ WORKDIR /app
 # Copy the built JAR file from the builder stage
 COPY --from=builder /app/target/*.jar app.jar
 
-# Create directories for uploads and logs
-RUN mkdir -p /app/uploads /var/log/app && \
+# Install curl for healthchecks and create directories for uploads and logs
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/* && \
+    mkdir -p /app/uploads /var/log/app && \
     chmod -R 777 /app/uploads /var/log/app
 
 # Expose the application port

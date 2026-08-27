@@ -4,12 +4,14 @@ import com.catlin.backend.entity.Product;
 import com.catlin.backend.repository.ProductRepository;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/products")
+@SuppressWarnings("null")
 public class ProductController {
 
     private final ProductRepository productRepository;
@@ -29,24 +31,24 @@ public class ProductController {
     }
 
     @GetMapping("/category/{slug}")
-    public List<Product> getProductsByCategorySlug(@PathVariable String slug) {
+    public List<Product> getProductsByCategorySlug(@PathVariable @NonNull String slug) {
         return productRepository.findByCategorySlug(slug);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Product> getProductById(@PathVariable Long id) {
+    public ResponseEntity<Product> getProductById(@PathVariable @NonNull Long id) {
         return productRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public Product createProduct(@RequestBody Product product) {
+    public Product createProduct(@RequestBody @NonNull Product product) {
         return productRepository.save(product);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Product> updateProduct(@PathVariable Long id, @RequestBody Product details) {
+    public ResponseEntity<Product> updateProduct(@PathVariable @NonNull Long id, @RequestBody @NonNull Product details) {
         return productRepository.findById(id).map(product -> {
             product.setName(details.getName());
             product.setDescription(details.getDescription());
@@ -54,6 +56,7 @@ public class ProductController {
             product.setIngredients(details.getIngredients());
             product.setUsageInstructions(details.getUsageInstructions());
             product.setSideEffects(details.getSideEffects());
+            product.setPackSize(details.getPackSize());
             product.setImageUrl(details.getImageUrl());
             product.setIsFeatured(details.getIsFeatured());
             product.setIsActive(details.getIsActive());
@@ -63,7 +66,7 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteProduct(@PathVariable Long id) {
+    public ResponseEntity<?> deleteProduct(@PathVariable @NonNull Long id) {
         return productRepository.findById(id).map(product -> {
             productRepository.delete(product);
             return ResponseEntity.ok().build();

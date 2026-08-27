@@ -8,7 +8,6 @@ import com.catlin.backend.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
@@ -17,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+@SuppressWarnings("null")
 public class DataInitializerTest {
 
     private UserRepository userRepository;
@@ -103,6 +103,7 @@ public class DataInitializerTest {
 
         dataInitializer.run();
 
+        @SuppressWarnings("unchecked")
         ArgumentCaptor<List<Category>> listCaptor = ArgumentCaptor.forClass(List.class);
         verify(categoryRepository, times(1)).saveAll(listCaptor.capture());
 

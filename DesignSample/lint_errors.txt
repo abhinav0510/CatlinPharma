@@ -1,0 +1,613 @@
+﻿
+D:\Catlin\DesignSample\src\app\(product)\[slug]\page.js
+   37:39  error  React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 react-hooks/rules-of-hooks
+  370:7   error  Error: Cannot access variable before it is declared
+
+`loadCategoryAndProducts` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  368 |   useEffect(() => {
+  369 |     if (resolvedParams?.slug) {
+> 370 |       loadCategoryAndProducts(resolvedParams.slug);
+      |       ^^^^^^^^^^^^^^^^^^^^^^^ `loadCategoryAndProducts` accessed before it is declared
+  371 |     }
+  372 |   }, [resolvedParams]);
+  373 |
+
+  372 |   }, [resolvedParams]);
+  373 |
+> 374 |   const loadCategoryAndProducts = async (slug) => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 375 |     setLoading(true);
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 376 |     setError(false);
+      ΓÇª
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 409 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 410 |   };
+      | ^^^^^ `loadCategoryAndProducts` is declared here
+  411 |
+  412 |   const toggleFavorite = (productId, e) => {
+  413 |     e.stopPropagation();  react-hooks/immutability
+
+D:\Catlin\DesignSample\src\app\(product)\about\page.js
+  126:260  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                        react/no-unescaped-entities
+  142:144  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                                                        react/no-unescaped-entities
+  142:156  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                        react/no-unescaped-entities
+  142:172  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                        react/no-unescaped-entities
+  142:181  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                                                        react/no-unescaped-entities
+  398:17   error  Do not use an `<a>` element to navigate to `/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages  @next/next/no-html-link-for-pages
+  398:17   error  Do not use an `<a>` element to navigate to `/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages  @next/next/no-html-link-for-pages
+  404:17   error  Do not use an `<a>` element to navigate to `/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages  @next/next/no-html-link-for-pages
+  404:17   error  Do not use an `<a>` element to navigate to `/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages  @next/next/no-html-link-for-pages
+
+D:\Catlin\DesignSample\src\app\(product)\blogs\[slug]\page.js
+  21:7  error  Error: Cannot access variable before it is declared
+
+`loadBlog` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  19 |   useEffect(() => {
+  20 |     if (resolvedParams?.slug) {
+> 21 |       loadBlog(resolvedParams.slug);
+     |       ^^^^^^^^ `loadBlog` accessed before it is declared
+  22 |     }
+  23 |   }, [resolvedParams]);
+  24 |
+
+  23 |   }, [resolvedParams]);
+  24 |
+> 25 |   const loadBlog = async (slug) => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 26 |     try {
+     | ^^^^^^^^^
+> 27 |       setLoading(true);
+     ΓÇª
+     | ^^^^^^^^^
+> 40 |     }
+     | ^^^^^^^^^
+> 41 |   };
+     | ^^^^^ `loadBlog` is declared here
+  42 |
+  43 |   const formatDate = (dateString) => {
+  44 |     if (!dateString) return '';  react-hooks/immutability
+
+D:\Catlin\DesignSample\src\app\(product)\blogs\page.js
+  136:21  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  134 |
+  135 |   // Reset page when filters change
+> 136 |   useEffect(() => { setPage(1); }, [activeTab, searchTerm, sortOrder]);
+      |                     ^^^^^^^ Avoid calling setState() directly within an effect
+  137 |
+  138 |   const filtered = useMemo(() => {
+  139 |     let list = [...blogs];  react-hooks/set-state-in-effect
+
+D:\Catlin\DesignSample\src\app\(product)\careers\page.js
+   13:5   error  Error: Cannot access variable before it is declared
+
+`loadJobs` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  11 |
+  12 |   useEffect(() => {
+> 13 |     loadJobs();
+     |     ^^^^^^^^ `loadJobs` accessed before it is declared
+  14 |   }, []);
+  15 |
+  16 |   const loadJobs = async () => {
+
+  14 |   }, []);
+  15 |
+> 16 |   const loadJobs = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |     try {
+     | ^^^^^^^^^
+> 18 |       setJobsLoading(true);
+     ΓÇª
+     | ^^^^^^^^^
+> 27 |     }
+     | ^^^^^^^^^
+> 28 |   };
+     | ^^^^^ `loadJobs` is declared here
+  29 |
+  30 |   const handleGeneralApplication = async (e) => {
+  31 |     e.preventDefault();  react-hooks/immutability
+  200:72  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react/no-unescaped-entities
+  202:48  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react/no-unescaped-entities
+  227:18  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react/no-unescaped-entities
+  227:69  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react/no-unescaped-entities
+
+D:\Catlin\DesignSample\src\app\admin\blogs\page.js
+  30:5  error  Error: Cannot access variable before it is declared
+
+`loadBlogs` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  28 |
+  29 |   useEffect(() => {
+> 30 |     loadBlogs();
+     |     ^^^^^^^^^ `loadBlogs` accessed before it is declared
+  31 |     loadMedia();
+  32 |   }, []);
+  33 |
+
+  32 |   }, []);
+  33 |
+> 34 |   const loadBlogs = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 35 |     try {
+     | ^^^^^^^^^
+> 36 |       const res = await fetchApi('/api/blogs/admin');
+     | ^^^^^^^^^
+> 37 |       if (res.ok) setBlogs(await res.json());
+     | ^^^^^^^^^
+> 38 |     } catch (e) { console.error(e); }
+     | ^^^^^^^^^
+> 39 |   };
+     | ^^^^^ `loadBlogs` is declared here
+  40 |
+  41 |   const loadMedia = async () => {
+  42 |     try {                                                                  react-hooks/immutability
+  31:5  error  Error: Cannot access variable before it is declared
+
+`loadMedia` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  29 |   useEffect(() => {
+  30 |     loadBlogs();
+> 31 |     loadMedia();
+     |     ^^^^^^^^^ `loadMedia` accessed before it is declared
+  32 |   }, []);
+  33 |
+  34 |   const loadBlogs = async () => {
+
+  39 |   };
+  40 |
+> 41 |   const loadMedia = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 42 |     try {
+     | ^^^^^^^^^
+> 43 |       const res = await fetchApi('/api/media');
+     | ^^^^^^^^^
+> 44 |       if (res.ok) setMedia(await res.json());
+     | ^^^^^^^^^
+> 45 |     } catch (e) { console.error(e); }
+     | ^^^^^^^^^
+> 46 |   };
+     | ^^^^^ `loadMedia` is declared here
+  47 |
+  48 |   const handleChange = (e) => {
+  49 |     const { name, value, type, checked } = e.target;  react-hooks/immutability
+
+D:\Catlin\DesignSample\src\app\admin\careers\page.js
+  21:5  error  Error: Cannot access variable before it is declared
+
+`loadJobs` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  19 |
+  20 |   useEffect(() => {
+> 21 |     loadJobs();
+     |     ^^^^^^^^ `loadJobs` accessed before it is declared
+  22 |   }, []);
+  23 |
+  24 |   const loadJobs = async () => {
+
+  22 |   }, []);
+  23 |
+> 24 |   const loadJobs = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 25 |     try {
+     | ^^^^^^^^^
+> 26 |       const response = await fetchApi('/api/jobs');
+     | ^^^^^^^^^
+> 27 |       if (response.ok) {
+     | ^^^^^^^^^
+> 28 |         setJobs(await response.json());
+     | ^^^^^^^^^
+> 29 |       }
+     | ^^^^^^^^^
+> 30 |     } catch (err) {
+     | ^^^^^^^^^
+> 31 |       console.error('Failed to load jobs', err);
+     | ^^^^^^^^^
+> 32 |     }
+     | ^^^^^^^^^
+> 33 |   };
+     | ^^^^^ `loadJobs` is declared here
+  34 |
+  35 |   const handleEdit = (job) => {
+  36 |     setFormData({  react-hooks/immutability
+
+D:\Catlin\DesignSample\src\app\admin\categories\page.js
+  14:5  error  Error: Cannot access variable before it is declared
+
+`loadCategories` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  12 |
+  13 |   useEffect(() => {
+> 14 |     loadCategories();
+     |     ^^^^^^^^^^^^^^ `loadCategories` accessed before it is declared
+  15 |   }, []);
+  16 |
+  17 |   const loadCategories = async () => {
+
+  15 |   }, []);
+  16 |
+> 17 |   const loadCategories = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     try {
+     | ^^^^^^^^^
+> 19 |       const response = await fetchApi('/api/categories');
+     | ^^^^^^^^^
+> 20 |       if (response.ok) {
+     | ^^^^^^^^^
+> 21 |         setCategories(await response.json());
+     | ^^^^^^^^^
+> 22 |       }
+     | ^^^^^^^^^
+> 23 |     } catch (err) {
+     | ^^^^^^^^^
+> 24 |       console.error(err);
+     | ^^^^^^^^^
+> 25 |     }
+     | ^^^^^^^^^
+> 26 |   };
+     | ^^^^^ `loadCategories` is declared here
+  27 |
+  28 |   const handleEdit = (category) => {
+  29 |     setFormData({ ...category, icon: category.icon || '', headline: category.headline || '', description: category.description || '' });  react-hooks/immutability
+
+D:\Catlin\DesignSample\src\app\admin\gallery\page.js
+   27:5   error  Error: Cannot access variable before it is declared
+
+`loadPosts` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  25 |
+  26 |   useEffect(() => {
+> 27 |     loadPosts();
+     |     ^^^^^^^^^ `loadPosts` accessed before it is declared
+  28 |     loadMedia();
+  29 |   }, []);
+  30 |
+
+  29 |   }, []);
+  30 |
+> 31 |   const loadPosts = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 32 |     try {
+     | ^^^^^^^^^
+> 33 |       const res = await fetchApi('/api/gallery/admin');
+     ΓÇª
+     | ^^^^^^^^^
+> 44 |     }
+     | ^^^^^^^^^
+> 45 |   };
+     | ^^^^^ `loadPosts` is declared here
+  46 |
+  47 |   const loadMedia = async () => {
+  48 |     try {                                                                                                                                                                                                                                                         react-hooks/immutability
+   28:5   error  Error: Cannot access variable before it is declared
+
+`loadMedia` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  26 |   useEffect(() => {
+  27 |     loadPosts();
+> 28 |     loadMedia();
+     |     ^^^^^^^^^ `loadMedia` accessed before it is declared
+  29 |   }, []);
+  30 |
+  31 |   const loadPosts = async () => {
+
+  45 |   };
+  46 |
+> 47 |   const loadMedia = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 48 |     try {
+     | ^^^^^^^^^
+> 49 |       const res = await fetchApi('/api/media');
+     | ^^^^^^^^^
+> 50 |       if (res.ok) setMedia(await res.json());
+     | ^^^^^^^^^
+> 51 |     } catch (e) {
+     | ^^^^^^^^^
+> 52 |       console.error('Failed to load media library', e);
+     | ^^^^^^^^^
+> 53 |     }
+     | ^^^^^^^^^
+> 54 |   };
+     | ^^^^^ `loadMedia` is declared here
+  55 |
+  56 |   const handleChange = (e) => {
+  57 |     const { name, value, type, checked } = e.target;  react-hooks/immutability
+  273:46  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    react/no-unescaped-entities
+  273:56  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    react/no-unescaped-entities
+
+D:\Catlin\DesignSample\src\app\admin\inquiries\page.js
+  13:5  error  Error: Cannot access variable before it is declared
+
+`loadInquiries` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  11 |
+  12 |   useEffect(() => {
+> 13 |     loadInquiries();
+     |     ^^^^^^^^^^^^^ `loadInquiries` accessed before it is declared
+  14 |   }, []);
+  15 |
+  16 |   const loadInquiries = async () => {
+
+  14 |   }, []);
+  15 |
+> 16 |   const loadInquiries = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |     try {
+     | ^^^^^^^^^
+> 18 |       const response = await fetchApi('/api/inquiries');
+     ΓÇª
+     | ^^^^^^^^^
+> 27 |     }
+     | ^^^^^^^^^
+> 28 |   };
+     | ^^^^^ `loadInquiries` is declared here
+  29 |
+  30 |   const markAsRead = async (id) => {
+  31 |     try {  react-hooks/immutability
+
+D:\Catlin\DesignSample\src\app\admin\layout.js
+  17:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  15 |     // If the path is /admin/login, bypass token verification
+  16 |     if (pathname?.startsWith('/admin/login')) {
+> 17 |       setIsAuthenticated(true);
+     |       ^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  18 |       setLoading(false);
+  19 |       return;
+  20 |     }  react-hooks/set-state-in-effect
+
+D:\Catlin\DesignSample\src\app\admin\media\page.js
+  12:5  error  Error: Cannot access variable before it is declared
+
+`loadMedia` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  10 |
+  11 |   useEffect(() => {
+> 12 |     loadMedia();
+     |     ^^^^^^^^^ `loadMedia` accessed before it is declared
+  13 |   }, []);
+  14 |
+  15 |   const loadMedia = async () => {
+
+  13 |   }, []);
+  14 |
+> 15 |   const loadMedia = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |     try {
+     | ^^^^^^^^^
+> 17 |       const response = await fetchApi('/api/media');
+     ΓÇª
+     | ^^^^^^^^^
+> 24 |     }
+     | ^^^^^^^^^
+> 25 |   };
+     | ^^^^^ `loadMedia` is declared here
+  26 |
+  27 |   const handleFileUpload = async (e) => {
+  28 |     const files = e.target.files;  react-hooks/immutability
+
+D:\Catlin\DesignSample\src\app\admin\products\page.js
+   34:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  32 |   // Re-parse when external value changes (e.g. editing an existing product)
+  33 |   useEffect(() => {
+> 34 |     setRows(parseRows(value));
+     |     ^^^^^^^ Avoid calling setState() directly within an effect
+  35 |   }, [value]);
+  36 |
+  37 |   const updateRow = (idx, field, val) => {  react-hooks/set-state-in-effect
+  140:5  error  Error: Cannot access variable before it is declared
+
+`loadProducts` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  138 |
+  139 |   useEffect(() => {
+> 140 |     loadProducts();
+      |     ^^^^^^^^^^^^ `loadProducts` accessed before it is declared
+  141 |     loadCategories();
+  142 |     loadMedia();
+  143 |   }, []);
+
+  143 |   }, []);
+  144 |
+> 145 |   const loadProducts = async () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 146 |     try {
+      | ^^^^^^^^^
+> 147 |       const res = await fetchApi('/api/products');
+      | ^^^^^^^^^
+> 148 |       if (res.ok) setProducts(await res.json());
+      | ^^^^^^^^^
+> 149 |     } catch (e) { console.error(e); }
+      | ^^^^^^^^^
+> 150 |   };
+      | ^^^^^ `loadProducts` is declared here
+  151 |
+  152 |   const loadCategories = async () => {
+  153 |     try {                                                                                               react-hooks/immutability
+  141:5  error  Error: Cannot access variable before it is declared
+
+`loadCategories` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  139 |   useEffect(() => {
+  140 |     loadProducts();
+> 141 |     loadCategories();
+      |     ^^^^^^^^^^^^^^ `loadCategories` accessed before it is declared
+  142 |     loadMedia();
+  143 |   }, []);
+  144 |
+
+  150 |   };
+  151 |
+> 152 |   const loadCategories = async () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 153 |     try {
+      | ^^^^^^^^^
+> 154 |       const res = await fetchApi('/api/categories');
+      | ^^^^^^^^^
+> 155 |       if (res.ok) setCategories(await res.json());
+      | ^^^^^^^^^
+> 156 |     } catch (e) { console.error(e); }
+      | ^^^^^^^^^
+> 157 |   };
+      | ^^^^^ `loadCategories` is declared here
+  158 |
+  159 |   const loadMedia = async () => {
+  160 |     try {                                                                                         react-hooks/immutability
+  142:5  error  Error: Cannot access variable before it is declared
+
+`loadMedia` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  140 |     loadProducts();
+  141 |     loadCategories();
+> 142 |     loadMedia();
+      |     ^^^^^^^^^ `loadMedia` accessed before it is declared
+  143 |   }, []);
+  144 |
+  145 |   const loadProducts = async () => {
+
+  157 |   };
+  158 |
+> 159 |   const loadMedia = async () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 160 |     try {
+      | ^^^^^^^^^
+> 161 |       const res = await fetchApi('/api/media');
+      | ^^^^^^^^^
+> 162 |       if (res.ok) setMedia(await res.json());
+      | ^^^^^^^^^
+> 163 |     } catch (e) { console.error(e); }
+      | ^^^^^^^^^
+> 164 |   };
+      | ^^^^^ `loadMedia` is declared here
+  165 |
+  166 |   const handleChange = (e) => {
+  167 |     const { name, value, type, checked } = e.target;                                                                       react-hooks/immutability
+
+D:\Catlin\DesignSample\src\app\admin\settings\page.js
+   27:5   error  Error: Cannot access variable before it is declared
+
+`loadSettings` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  25 |
+  26 |   useEffect(() => {
+> 27 |     loadSettings();
+     |     ^^^^^^^^^^^^ `loadSettings` accessed before it is declared
+  28 |   }, []);
+  29 |
+  30 |   const loadSettings = async () => {
+
+  28 |   }, []);
+  29 |
+> 30 |   const loadSettings = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 31 |     try {
+     | ^^^^^^^^^
+> 32 |       const response = await fetchApi('/api/settings');
+     ΓÇª
+     | ^^^^^^^^^
+> 44 |     }
+     | ^^^^^^^^^
+> 45 |   };
+     | ^^^^^ `loadSettings` is declared here
+  46 |
+  47 |   const handleChange = (e) => {
+  48 |     const { name, value } = e.target;  react-hooks/immutability
+  245:81  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                react/no-unescaped-entities
+  245:89  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                react/no-unescaped-entities
+  245:92  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                react/no-unescaped-entities
+  245:99  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                react/no-unescaped-entities
+
+D:\Catlin\DesignSample\src\app\admin\social\page.js
+   27:7   error  Error: Cannot access variable before it is declared
+
+`loadPosts` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  25 |   useEffect(() => {
+  26 |     if (activeTab === 'history') {
+> 27 |       loadPosts();
+     |       ^^^^^^^^^ `loadPosts` accessed before it is declared
+  28 |     } else {
+  29 |       loadMediaLibrary();
+  30 |     }
+
+  31 |   }, [activeTab]);
+  32 |
+> 33 |   const loadPosts = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 34 |     setLoading(true);
+     | ^^^^^^^^^^^^^^^^^^^^^
+> 35 |     try {
+     ΓÇª
+     | ^^^^^^^^^^^^^^^^^^^^^
+> 43 |     setLoading(false);
+     | ^^^^^^^^^^^^^^^^^^^^^
+> 44 |   };
+     | ^^^^^ `loadPosts` is declared here
+  45 |
+  46 |   const loadMediaLibrary = async () => {
+  47 |     try {                                                                                                                                                                                                                                                 react-hooks/immutability
+   29:7   error  Error: Cannot access variable before it is declared
+
+`loadMediaLibrary` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  27 |       loadPosts();
+  28 |     } else {
+> 29 |       loadMediaLibrary();
+     |       ^^^^^^^^^^^^^^^^ `loadMediaLibrary` accessed before it is declared
+  30 |     }
+  31 |   }, [activeTab]);
+  32 |
+
+  44 |   };
+  45 |
+> 46 |   const loadMediaLibrary = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 47 |     try {
+     | ^^^^^^^^^
+> 48 |       const res = await fetchApi('/api/media');
+     | ^^^^^^^^^
+> 49 |       if (res.ok) {
+     | ^^^^^^^^^
+> 50 |         setMediaLibrary(await res.json());
+     | ^^^^^^^^^
+> 51 |       }
+     | ^^^^^^^^^
+> 52 |     } catch (e) {
+     | ^^^^^^^^^
+> 53 |       console.error('Failed to load media', e);
+     | ^^^^^^^^^
+> 54 |     }
+     | ^^^^^^^^^
+> 55 |   };
+     | ^^^^^ `loadMediaLibrary` is declared here
+  56 |
+  57 |   const handlePlatformToggle = (platform) => {
+  58 |     setPlatforms(prev => ({  react-hooks/immutability
+  212:46  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react/no-unescaped-entities
+  212:63  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react/no-unescaped-entities
+
+Γ£û 42 problems (42 errors, 0 warnings)
+

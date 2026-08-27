@@ -59,12 +59,12 @@ public class SocialPostService {
         return postRepository.findAll();
     }
 
-    public SocialPost getPost(Long id) {
+    public SocialPost getPost(@org.springframework.lang.NonNull Long id) {
         return postRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
     }
 
-    public void publishPost(Long postId) {
+    public void publishPost(@org.springframework.lang.NonNull Long postId) {
         SocialPost post = getPost(postId);
         post.setStatus(SocialPostState.PUBLISHING);
         postRepository.save(post);
@@ -113,7 +113,7 @@ public class SocialPostService {
         postRepository.save(post);
     }
 
-    public void retryFailed(Long postId) {
+    public void retryFailed(@org.springframework.lang.NonNull Long postId) {
         SocialPost post = getPost(postId);
         if (post.getStatus() == SocialPostState.FAILED || post.getStatus() == SocialPostState.PARTIALLY_PUBLISHED) {
             publishPost(postId);

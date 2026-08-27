@@ -4,6 +4,7 @@ import com.catlin.backend.social.dto.SocialPostRequest;
 import com.catlin.backend.social.entity.SocialPost;
 import com.catlin.backend.social.service.SocialPostService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public class SocialPostController {
     }
 
     @PostMapping("/posts")
-    public ResponseEntity<SocialPost> createPost(@RequestBody SocialPostRequest request) {
+    public ResponseEntity<SocialPost> createPost(@RequestBody @NonNull SocialPostRequest request) {
         SocialPost post = postService.createPost(request);
         return ResponseEntity.ok(post);
     }
@@ -30,18 +31,18 @@ public class SocialPostController {
     }
 
     @GetMapping("/posts/{id}")
-    public ResponseEntity<SocialPost> getPost(@PathVariable Long id) {
+    public ResponseEntity<SocialPost> getPost(@PathVariable @NonNull Long id) {
         return ResponseEntity.ok(postService.getPost(id));
     }
 
     @PostMapping("/posts/{id}/publish")
-    public ResponseEntity<SocialPost> publishPost(@PathVariable Long id) {
+    public ResponseEntity<SocialPost> publishPost(@PathVariable @NonNull Long id) {
         postService.publishPost(id);
         return ResponseEntity.ok(postService.getPost(id)); // Return updated state
     }
 
     @PostMapping("/posts/{id}/retry")
-    public ResponseEntity<SocialPost> retryFailed(@PathVariable Long id) {
+    public ResponseEntity<SocialPost> retryFailed(@PathVariable @NonNull Long id) {
         postService.retryFailed(id);
         return ResponseEntity.ok(postService.getPost(id)); // Return updated state
     }

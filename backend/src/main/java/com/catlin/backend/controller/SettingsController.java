@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/settings")
+@SuppressWarnings("null")
 public class SettingsController {
 
     private final SettingRepository settingRepository;
@@ -33,6 +34,23 @@ public class SettingsController {
 
     @PostMapping
     public ResponseEntity<Void> updateSettings(@RequestBody Map<String, String> settingsMap) {
+        // Find existing custom keys in the database starting with "about_custom_"
+        List<String> dbCustomKeys = settingRepository.findAll().stream()
+                .map(setting -> setting.getKey())
+                .filter(key -> key.startsWith("about_custom_"))
+                .collect(Collectors.toList());
+
+        // Find keys that have been deleted in the UI (not in the incoming settingsMap)
+        List<String> keysToDelete = dbCustomKeys.stream()
+                .filter(key -> !settingsMap.containsKey(key))
+                .collect(Collectors.toList());
+
+        // Delete removed custom fields from DB
+        if (!keysToDelete.isEmpty()) {
+            settingRepository.deleteAllById(keysToDelete);
+        }
+
+        // Save or update current settings
         List<Setting> settings = settingsMap.entrySet().stream()
                 .map(entry -> new Setting(entry.getKey(), entry.getValue()))
                 .collect(Collectors.toList());

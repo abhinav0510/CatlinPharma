@@ -1,4 +1,4 @@
- package com.catlin.backend.dto;
+package com.catlin.backend.dto;
 
 public class JwtAuthResponse {
     private String accessToken;

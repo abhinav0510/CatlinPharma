@@ -1,21 +1,20 @@
-# Stage 1: Build the React application
+# Stage 1: Build the Next.js application (DesignSample)
 FROM node:20-alpine AS builder
 WORKDIR /app
-COPY package.json package-lock.json* ./
+COPY DesignSample/package*.json ./
 RUN npm install
-COPY . .
-# Build the Vite app
+COPY DesignSample/ ./
 RUN npm run build
 
-# Stage 2: Serve the application with Nginx
-FROM nginx:alpine
-# Remove default nginx static assets
-RUN rm -rf /usr/share/nginx/html/*
-# Copy static assets from builder stage
-COPY --from=builder /app/dist /usr/share/nginx/html
-# Copy nginx config template (uses envsubst at startup)
-COPY nginx/nginx.conf /etc/nginx/templates/default.conf.template
+# Stage 2: Serve the Next.js production server
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=3000
 
-EXPOSE 80
-# nginx:alpine image supports templates/ dir with envsubst natively
-CMD ["/docker-entrypoint.sh", "nginx", "-g", "daemon off;"]
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+
+EXPOSE 3000
+CMD ["node", "server.js"]

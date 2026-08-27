@@ -35,6 +35,7 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     @Override
+    @SuppressWarnings("null")
     public void run(String... args) throws Exception {
         if (adminEmail == null || adminEmail.trim().isEmpty() || adminPassword == null || adminPassword.trim().isEmpty()) {
             logger.warn("ADMIN_EMAIL or ADMIN_PASSWORD is not configured. Skipping default admin user creation.");
@@ -59,6 +60,23 @@ public class DataInitializer implements CommandLineRunner {
             );
             categoryRepository.saveAll(defaults);
             logger.info("Default categories seeded.");
+        } else {
+            // Self-healing check: normalize any corrupted or random test slugs (e.g. "dcedc")
+            java.util.List<Category> allCats = categoryRepository.findAll();
+            boolean updated = false;
+            for (Category c : allCats) {
+                if (c.getName() != null) {
+                    String expectedSlug = c.getName().toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+                    if (c.getSlug() == null || c.getSlug().trim().isEmpty() || "dcedc".equals(c.getSlug()) || !c.getSlug().equals(expectedSlug)) {
+                        c.setSlug(expectedSlug);
+                        updated = true;
+                    }
+                }
+            }
+            if (updated) {
+                categoryRepository.saveAll(allCats);
+                logger.info("Category slugs normalized successfully.");
+            }
         }
     }
 
