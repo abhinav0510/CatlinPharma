@@ -375,7 +375,8 @@ const CategoryPage = ({ params }) => {
         const catRes = await fetchApi('/api/categories');
         if (catRes.ok) {
           const cats = await catRes.json();
-          currentCat = cats.find(c => c.slug === slug || c.name?.toLowerCase() === slug.toLowerCase() || c.slug?.toLowerCase() === slug.toLowerCase());
+          const categoryList = Array.isArray(cats) ? cats : [];
+          currentCat = categoryList.find(c => c?.slug === slug || c?.name?.toLowerCase() === slug.toLowerCase() || c?.slug?.toLowerCase() === slug.toLowerCase());
           if (currentCat) {
             if (isMounted) setCategory(currentCat);
           } else {
@@ -394,7 +395,8 @@ const CategoryPage = ({ params }) => {
         const prodRes = await fetchApi(`/api/products/category/${targetSlug}`);
         if (prodRes.ok) {
           const data = await prodRes.json();
-          if (isMounted) setProducts(data.filter(p => p.isActive));
+          const productList = Array.isArray(data) ? data : [];
+          if (isMounted) setProducts(productList.filter(p => p && p.isActive));
         }
       } catch (e) {
         console.error(e);
@@ -434,7 +436,9 @@ const CategoryPage = ({ params }) => {
   ];
 
   const filteredProducts = useMemo(() => {
-    return products.filter(p => {
+    const safeProducts = Array.isArray(products) ? products : [];
+    return safeProducts.filter(p => {
+      if (!p) return false;
       const matchesSearch = !searchQuery || 
         p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -452,6 +456,22 @@ const CategoryPage = ({ params }) => {
     return (
       <div className="min-h-screen pt-25 flex justify-center items-center bg-[#F8FAFC]">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1E7257]"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen pt-25 flex flex-col justify-center items-center bg-[#F8FAFC] px-4 text-center">
+        <span className="material-symbols-outlined text-5xl text-gray-400 mb-3">cloud_off</span>
+        <h2 className="text-xl font-bold text-[#0F172A] mb-2">Unable to load category</h2>
+        <p className="text-xs text-[#64748B] mb-4">We encountered an issue fetching data for this category. Please try again.</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="px-5 py-2 bg-[#1E7257] text-white rounded-full text-xs font-bold shadow-sm hover:bg-[#155e46] transition-colors"
+        >
+          Retry
+        </button>
       </div>
     );
   }

@@ -129,7 +129,14 @@ export default function AdminGallery() {
         setIsEditing(false);
         loadPosts();
       } else {
-        setMessage('Failed to save gallery post.');
+        let errorMsg = 'Failed to save gallery post.';
+        try {
+          const errorData = await response.json();
+          if (errorData && errorData.error) {
+            errorMsg = errorData.error;
+          }
+        } catch (_) {}
+        setMessage(errorMsg);
       }
     } catch (e) {
       console.error(e);
@@ -417,6 +424,7 @@ export default function AdminGallery() {
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
+                    setMessage('');
                     const formData = new FormData();
                     formData.append('file', file);
                     try {
@@ -426,9 +434,13 @@ export default function AdminGallery() {
                       });
                       if (response.ok) {
                         loadMedia(); // refresh list
+                      } else {
+                        const errorData = await response.json().catch(() => ({}));
+                        setMessage(errorData.error || errorData.message || 'Failed to upload image.');
                       }
                     } catch (err) {
                       console.error('Upload failed', err);
+                      setMessage('Error connecting to server during upload.');
                     }
                   }} 
                 />

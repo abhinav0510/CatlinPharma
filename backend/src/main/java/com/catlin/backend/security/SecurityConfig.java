@@ -1,8 +1,8 @@
 package com.catlin.backend.security;
 
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -16,11 +16,17 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.Arrays;
+
+import org.springframework.beans.factory.annotation.Value;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    @Value("${cors.allowed-origins:https://catlinpharmaceuticals.com,https://www.catlinpharmaceuticals.com}")
+    private String allowedOriginsConfig;
 
     private final JwtAuthenticationEntryPoint authenticationEntryPoint;
     private final JwtAuthenticationFilter authenticationFilter;
@@ -48,19 +54,25 @@ public class SecurityConfig {
                 .authorizeHttpRequests((authorize) ->
                         authorize.requestMatchers("/api/auth/**").permitAll()
                                 .requestMatchers("/uploads/**").permitAll()
-                                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/settings").permitAll()
-                                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/categories/**").permitAll()
-                                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/products/**").permitAll()
-                                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/jobs", "/api/jobs/**").permitAll()
-                                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/blogs/admin").authenticated()
-                                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/blogs", "/api/blogs/slug/**", "/api/blogs/**").permitAll()
-                                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/gallery/admin").authenticated()
-                                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/gallery", "/api/gallery/**").permitAll()
-                                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/inquiries", "/api/inquiries/").permitAll()
-                                .anyRequest().authenticated()
+                                .requestMatchers(HttpMethod.GET, "/api/settings").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/categories", "/api/categories/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/jobs", "/api/jobs/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/blogs/admin").hasRole("ADMIN")
+                                .requestMatchers(HttpMethod.GET, "/api/blogs", "/api/blogs/slug/**", "/api/blogs/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/gallery/admin").hasRole("ADMIN")
+                                .requestMatchers(HttpMethod.GET, "/api/gallery", "/api/gallery/**").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/api/inquiries", "/api/inquiries/").permitAll()
+                                .requestMatchers("/actuator/health").permitAll()
+                                .anyRequest().hasRole("ADMIN")
                 )
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json");
+                            response.getWriter().write("{\"error\":\"Access denied: Administrator privileges required\"}");
+                        })
                 )
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
@@ -74,9 +86,13 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(Arrays.asList("*"));
+        java.util.List<String> origins = Arrays.stream(allowedOriginsConfig.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(java.util.stream.Collectors.toList());
+        configuration.setAllowedOrigins(origins);
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
+        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With", "Accept"));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);

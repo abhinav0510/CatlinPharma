@@ -81,7 +81,8 @@ export default function AdminSettings() {
       if (response.ok) {
         setMessage('Settings saved successfully!');
       } else {
-        setMessage('Failed to save settings.');
+        const errorData = await response.json().catch(() => ({}));
+        setMessage(errorData.error || 'Failed to save settings.');
       }
     } catch (err) {
       setMessage('Error connecting to server.');

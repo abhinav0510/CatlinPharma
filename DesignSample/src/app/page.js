@@ -311,7 +311,8 @@ function Home() {
         setSubmitMessage('Your message has been sent successfully! We will get back to you soon.');
         e.target.reset();
       } else {
-        setSubmitMessage('Failed to send message. Please try again.');
+        const errorData = await response.json().catch(() => ({}));
+        setSubmitMessage(errorData.error || 'Failed to send message. Please try again.');
       }
     } catch (err) {
       setSubmitMessage('Network error. Please try again later.');

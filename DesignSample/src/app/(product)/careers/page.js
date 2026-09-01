@@ -14,10 +14,14 @@ const Careers = () => {
       try {
         const response = await fetchApi('/api/jobs');
         if (response.ok) {
-          setAvailablePositions(await response.json());
+          const data = await response.json();
+          setAvailablePositions(Array.isArray(data) ? data : []);
+        } else {
+          setAvailablePositions([]);
         }
       } catch (err) {
         console.error('Failed to load jobs', err);
+        setAvailablePositions([]);
       } finally {
         setJobsLoading(false);
       }
@@ -51,7 +55,8 @@ const Careers = () => {
         setMessage('Your application has been submitted successfully!');
         e.target.reset();
       } else {
-        setMessage('Failed to submit application. Please try again.');
+        const errorData = await response.json().catch(() => ({}));
+        setMessage(errorData.error || 'Failed to submit application. Please try again.');
       }
     } catch (err) {
       setMessage('Network error. Please try again later.');

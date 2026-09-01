@@ -8,4 +8,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByCategorySlug(String slug);
     List<Product> findByIsFeaturedTrue();
     List<Product> findByIsActiveTrue();
+    long countByIsActiveTrue();
+    boolean existsByCategoryId(Long categoryId);
+    List<Product> findByImageUrl(String imageUrl);
 }

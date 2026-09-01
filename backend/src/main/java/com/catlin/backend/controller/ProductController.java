@@ -1,6 +1,8 @@
 package com.catlin.backend.controller;
 
+import com.catlin.backend.entity.Category;
 import com.catlin.backend.entity.Product;
+import com.catlin.backend.repository.CategoryRepository;
 import com.catlin.backend.repository.ProductRepository;
 
 import org.springframework.http.ResponseEntity;
@@ -8,6 +10,10 @@ import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.catlin.backend.service.HtmlSanitizerService;
 
 @RestController
 @RequestMapping("/api/products")
@@ -15,9 +21,13 @@ import java.util.List;
 public class ProductController {
 
     private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
+    private final HtmlSanitizerService htmlSanitizerService;
 
-    public ProductController(ProductRepository productRepository) {
+    public ProductController(ProductRepository productRepository, CategoryRepository categoryRepository, HtmlSanitizerService htmlSanitizerService) {
         this.productRepository = productRepository;
+        this.categoryRepository = categoryRepository;
+        this.htmlSanitizerService = htmlSanitizerService;
     }
 
     @GetMapping
@@ -43,26 +53,84 @@ public class ProductController {
     }
 
     @PostMapping
-    public Product createProduct(@RequestBody @NonNull Product product) {
-        return productRepository.save(product);
+    public ResponseEntity<?> createProduct(@RequestBody Product product) {
+        if (product == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Request body is required"));
+        }
+        if (product.getName() == null || product.getName().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Product name is required"));
+        }
+        if (product.getCategory() == null || product.getCategory().getId() == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Category is required"));
+        }
+
+        Optional<Category> categoryOpt = categoryRepository.findById(product.getCategory().getId());
+        if (categoryOpt.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Category not found"));
+        }
+
+        String cleanName = htmlSanitizerService.sanitizePlainText(product.getName());
+        if (cleanName.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Product name is required"));
+        }
+
+        product.setName(cleanName);
+        product.setDescription(product.getDescription() != null ? htmlSanitizerService.sanitizePlainText(product.getDescription()) : null);
+        product.setDetailedDescription(product.getDetailedDescription() != null ? htmlSanitizerService.sanitizePlainText(product.getDetailedDescription()) : null);
+        product.setIngredients(product.getIngredients() != null ? htmlSanitizerService.sanitizePlainText(product.getIngredients()) : null);
+        product.setUsageInstructions(product.getUsageInstructions() != null ? htmlSanitizerService.sanitizePlainText(product.getUsageInstructions()) : null);
+        product.setSideEffects(product.getSideEffects() != null ? htmlSanitizerService.sanitizePlainText(product.getSideEffects()) : null);
+        product.setPackSize(product.getPackSize() != null ? htmlSanitizerService.sanitizePlainText(product.getPackSize()) : null);
+        product.setImageUrl(product.getImageUrl() != null ? htmlSanitizerService.sanitizePlainText(product.getImageUrl()) : null);
+        product.setIsFeatured(product.getIsFeatured() != null ? product.getIsFeatured() : false);
+        product.setIsActive(product.getIsActive() != null ? product.getIsActive() : true);
+        product.setCategory(categoryOpt.get());
+
+        Product savedProduct = productRepository.save(product);
+        return ResponseEntity.ok(savedProduct);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Product> updateProduct(@PathVariable @NonNull Long id, @RequestBody @NonNull Product details) {
-        return productRepository.findById(id).map(product -> {
-            product.setName(details.getName());
-            product.setDescription(details.getDescription());
-            product.setDetailedDescription(details.getDetailedDescription());
-            product.setIngredients(details.getIngredients());
-            product.setUsageInstructions(details.getUsageInstructions());
-            product.setSideEffects(details.getSideEffects());
-            product.setPackSize(details.getPackSize());
-            product.setImageUrl(details.getImageUrl());
-            product.setIsFeatured(details.getIsFeatured());
-            product.setIsActive(details.getIsActive());
-            product.setCategory(details.getCategory());
-            return ResponseEntity.ok(productRepository.save(product));
-        }).orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<?> updateProduct(@PathVariable @NonNull Long id, @RequestBody Product details) {
+        Optional<Product> existingOpt = productRepository.findById(id);
+        if (existingOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        if (details == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Request body is required"));
+        }
+        if (details.getName() == null || details.getName().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Product name is required"));
+        }
+        if (details.getCategory() == null || details.getCategory().getId() == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Category is required"));
+        }
+
+        Optional<Category> categoryOpt = categoryRepository.findById(details.getCategory().getId());
+        if (categoryOpt.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Category not found"));
+        }
+
+        String cleanName = htmlSanitizerService.sanitizePlainText(details.getName());
+        if (cleanName.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Product name is required"));
+        }
+
+        Product product = existingOpt.get();
+        product.setName(cleanName);
+        product.setDescription(details.getDescription() != null ? htmlSanitizerService.sanitizePlainText(details.getDescription()) : null);
+        product.setDetailedDescription(details.getDetailedDescription() != null ? htmlSanitizerService.sanitizePlainText(details.getDetailedDescription()) : null);
+        product.setIngredients(details.getIngredients() != null ? htmlSanitizerService.sanitizePlainText(details.getIngredients()) : null);
+        product.setUsageInstructions(details.getUsageInstructions() != null ? htmlSanitizerService.sanitizePlainText(details.getUsageInstructions()) : null);
+        product.setSideEffects(details.getSideEffects() != null ? htmlSanitizerService.sanitizePlainText(details.getSideEffects()) : null);
+        product.setPackSize(details.getPackSize() != null ? htmlSanitizerService.sanitizePlainText(details.getPackSize()) : null);
+        product.setImageUrl(details.getImageUrl() != null ? htmlSanitizerService.sanitizePlainText(details.getImageUrl()) : null);
+        product.setIsFeatured(details.getIsFeatured() != null ? details.getIsFeatured() : false);
+        product.setIsActive(details.getIsActive() != null ? details.getIsActive() : true);
+        product.setCategory(categoryOpt.get());
+
+        return ResponseEntity.ok(productRepository.save(product));
     }
 
     @DeleteMapping("/{id}")

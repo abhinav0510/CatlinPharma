@@ -123,9 +123,15 @@ const Blogs = () => {
       try {
         setLoading(true);
         const res = await fetchApi('/api/blogs');
-        if (res.ok) setBlogs(await res.json());
+        if (res.ok) {
+          const data = await res.json();
+          setBlogs(Array.isArray(data) ? data : []);
+        } else {
+          setBlogs([]);
+        }
       } catch (e) {
         console.error('Failed to load blogs', e);
+        setBlogs([]);
       } finally {
         setLoading(false);
       }
@@ -149,26 +155,29 @@ const Blogs = () => {
   };
 
   const filtered = useMemo(() => {
-    let list = [...blogs];
+    const safeBlogs = Array.isArray(blogs) ? blogs : [];
+    let list = [...safeBlogs];
 
     // category filter
-    if (activeTab !== 'all') list = list.filter(b => b.category === activeTab);
+    if (activeTab !== 'all') list = list.filter(b => b && b.category === activeTab);
 
     // search
     if (searchTerm.trim()) {
       const q = searchTerm.toLowerCase();
       list = list.filter(b =>
-        b.title.toLowerCase().includes(q) ||
-        (b.shortDescription || '').toLowerCase().includes(q)
+        b &&
+        ((b.title || '').toLowerCase().includes(q) ||
+        (b.shortDescription || '').toLowerCase().includes(q))
       );
     }
 
     // sort
     list.sort((a, b) => {
-      if (sortOrder === 'Newest First') return new Date(b.createdAt) - new Date(a.createdAt);
-      if (sortOrder === 'Oldest First') return new Date(a.createdAt) - new Date(b.createdAt);
-      if (sortOrder === 'A–Z') return a.title.localeCompare(b.title);
-      if (sortOrder === 'Z–A') return b.title.localeCompare(a.title);
+      if (!a || !b) return 0;
+      if (sortOrder === 'Newest First') return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+      if (sortOrder === 'Oldest First') return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+      if (sortOrder === 'A–Z') return (a.title || '').localeCompare(b.title || '');
+      if (sortOrder === 'Z–A') return (b.title || '').localeCompare(a.title || '');
       return 0;
     });
 

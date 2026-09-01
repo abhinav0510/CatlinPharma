@@ -9,6 +9,7 @@ export default function AdminCategories() {
   const [formData, setFormData] = useState({ id: null, name: '', slug: '', icon: '', headline: '', description: '' });
   const [message, setMessage] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const loadCategories = async () => {
     try {
@@ -35,11 +36,25 @@ export default function AdminCategories() {
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this category?")) return;
     try {
-      await fetchApi(`/api/categories/${id}`, { method: 'DELETE' });
-      loadCategories();
+      const response = await fetchApi(`/api/categories/${id}`, { method: 'DELETE' });
+      if (response.ok) {
+        setMessage('Category deleted successfully!');
+        loadCategories();
+      } else {
+        const errorData = await response.json().catch(() => ({}));
+        if (response.status === 404) {
+          setMessage('Category not found.');
+        } else if (response.status === 409) {
+          setMessage(errorData.error || 'Cannot delete category because products are associated with it.');
+        } else {
+          setMessage(errorData.error || errorData.message || 'Failed to delete category.');
+        }
+      }
     } catch (err) {
       console.error(err);
+      setMessage('Failed to delete category.');
     }
+    setTimeout(() => setMessage(''), 4000);
   };
 
   const handleIconUpload = async (e) => {
@@ -70,6 +85,8 @@ export default function AdminCategories() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
     try {
       const method = isEditing ? 'PUT' : 'POST';
       const url = isEditing ? `/api/categories/${formData.id}` : '/api/categories';
@@ -85,12 +102,20 @@ export default function AdminCategories() {
         setIsEditing(false);
         loadCategories();
       } else {
-        setMessage('Error saving category.');
+        const errorData = await response.json().catch(() => ({}));
+        if (response.status === 404) {
+          setMessage('Category not found.');
+        } else {
+          setMessage(errorData.error || errorData.message || 'Error saving category.');
+        }
       }
     } catch (err) {
       console.error(err);
+      setMessage('Error saving category.');
+    } finally {
+      setSubmitting(false);
     }
-    setTimeout(() => setMessage(''), 3000);
+    setTimeout(() => setMessage(''), 4000);
   };
 
   return (
@@ -187,9 +212,10 @@ export default function AdminCategories() {
             <div className="flex gap-2 mt-6">
               <button 
                 type="submit" 
-                className="bg-primary hover:bg-primary/95 text-white px-4 py-3 rounded-xl font-semibold text-sm flex-1 transition-colors shadow-sm"
+                disabled={submitting}
+                className="bg-primary hover:bg-primary/95 text-white px-4 py-3 rounded-xl font-semibold text-sm flex-1 transition-colors shadow-sm disabled:opacity-50"
               >
-                {isEditing ? 'Update Category' : 'Add Category'}
+                {submitting ? 'Saving...' : (isEditing ? 'Update Category' : 'Add Category')}
               </button>
               {isEditing && (
                 <button 

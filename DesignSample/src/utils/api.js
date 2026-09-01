@@ -22,7 +22,7 @@ export const fetchApi = async (endpoint, options = {}) => {
   });
 
   if (response.status === 401) {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
       localStorage.removeItem('token');
       window.location.href = '/admin/login';
     }

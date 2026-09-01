@@ -10,6 +10,7 @@ export default function AdminDashboard() {
     pendingInquiries: 0,
     websiteVisitors: '0'
   });
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const loadDashboardStats = async () => {
@@ -17,25 +18,36 @@ export default function AdminDashboard() {
         const res = await fetchApi('/api/dashboard/stats');
         if (res.ok) {
           setDashboardData(await res.json());
+          setError('');
+        } else {
+          setError('Failed to load dashboard statistics.');
         }
       } catch (e) {
         console.error('Failed to fetch dashboard stats', e);
+        setError('Error connecting to server.');
       }
     };
     loadDashboardStats();
   }, []);
 
   const stats = [
-    { title: 'Total Products', value: dashboardData.totalProducts.toString(), icon: 'medication', color: 'bg-primary' },
-    { title: 'Active Products', value: dashboardData.activeProducts.toString(), icon: 'check_circle', color: 'bg-secondary' },
-    { title: 'Pending Inquiries', value: dashboardData.pendingInquiries.toString(), icon: 'mail', color: 'bg-tertiary' },
-    { title: 'Website Visitors', value: dashboardData.websiteVisitors.toString(), icon: 'visibility', color: 'bg-[#0A6EBD]' }
+    { title: 'Total Products', value: (dashboardData.totalProducts ?? 0).toString(), icon: 'medication', color: 'bg-primary' },
+    { title: 'Active Products', value: (dashboardData.activeProducts ?? 0).toString(), icon: 'check_circle', color: 'bg-secondary' },
+    { title: 'Pending Inquiries', value: (dashboardData.pendingInquiries ?? 0).toString(), icon: 'mail', color: 'bg-tertiary' },
+    { title: 'Website Visitors', value: (dashboardData.websiteVisitors ?? '0').toString(), icon: 'visibility', color: 'bg-[#0A6EBD]' }
   ];
 
   return (
     <div>
       <h1 className="text-2xl font-bold text-primary mb-8 font-headline-lg">Dashboard Overview</h1>
       
+      {error && (
+        <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium flex items-center gap-2">
+          <span className="material-symbols-outlined text-base">error</span>
+          <span>{error}</span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {stats.map((stat) => (
           <div key={stat.title} className="glass-panel p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm flex items-center gap-4">
@@ -69,3 +81,4 @@ export default function AdminDashboard() {
     </div>
   );
 }
+

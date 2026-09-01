@@ -118,7 +118,9 @@ export default function AdminProducts() {
   const [media, setMedia] = useState([]);
   
   const [isEditing, setIsEditing] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showMediaModal, setShowMediaModal] = useState(false);
+  const [modalUploadError, setModalUploadError] = useState('');
   const [message, setMessage] = useState('');
   
   const initialForm = {
@@ -182,10 +184,17 @@ export default function AdminProducts() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.category.id) {
-      alert("Please select a category");
+    if (!formData.name || !formData.name.trim()) {
+      setMessage('Product name is required');
       return;
     }
+    if (!formData.category || !formData.category.id) {
+      setMessage('Please select a category');
+      return;
+    }
+    
+    setIsSubmitting(true);
+    setMessage('');
     
     const method = isEditing ? 'PUT' : 'POST';
     const url = isEditing ? `/api/products/${formData.id}` : '/api/products';
@@ -201,27 +210,39 @@ export default function AdminProducts() {
         setIsEditing(false);
         loadProducts();
       } else {
-        setMessage('Failed to save product.');
+        const errorData = await response.json().catch(() => ({}));
+        setMessage(errorData.error || errorData.message || 'Failed to save product.');
       }
     } catch (e) {
       console.error(e);
       setMessage('Error connecting to server.');
+    } finally {
+      setIsSubmitting(false);
     }
-    setTimeout(() => setMessage(''), 3000);
   };
 
   const handleEdit = (product) => {
     setFormData(product);
     setIsEditing(true);
+    setMessage('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this product?")) return;
     try {
-      await fetchApi(`/api/products/${id}`, { method: 'DELETE' });
-      loadProducts();
-    } catch (e) { console.error(e); }
+      const res = await fetchApi(`/api/products/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setMessage('Product deleted successfully!');
+        loadProducts();
+      } else {
+        const errorData = await res.json().catch(() => ({}));
+        setMessage(errorData.error || errorData.message || 'Failed to delete product.');
+      }
+    } catch (e) {
+      console.error(e);
+      setMessage('Error connecting to server.');
+    }
   };
 
   const selectImage = (url) => {
@@ -306,7 +327,7 @@ export default function AdminProducts() {
                   />
                   <button 
                     type="button" 
-                    onClick={() => setShowMediaModal(true)} 
+                    onClick={() => { setModalUploadError(''); setShowMediaModal(true); }} 
                     className="bg-[#EBF3F9] text-primary border border-primary/20 px-5 py-2.5 rounded-xl hover:bg-primary/10 transition-colors font-semibold text-xs shrink-0 select-none"
                   >
                     Browse Media
@@ -419,14 +440,15 @@ export default function AdminProducts() {
           <div className="flex gap-3 pt-6 border-t border-[#E2E8F0]">
             <button 
               type="submit" 
-              className="bg-primary hover:bg-primary/95 text-white px-8 py-3 rounded-xl font-semibold text-sm transition-colors shadow-sm"
+              disabled={isSubmitting}
+              className="bg-primary hover:bg-primary/95 text-white px-8 py-3 rounded-xl font-semibold text-sm transition-colors shadow-sm disabled:opacity-50"
             >
-              {isEditing ? 'Update Product' : 'Save Product'}
+              {isSubmitting ? (isEditing ? 'Updating...' : 'Saving...') : (isEditing ? 'Update Product' : 'Save Product')}
             </button>
             {isEditing && (
               <button 
                 type="button" 
-                onClick={() => { setIsEditing(false); setFormData(initialForm); }} 
+                onClick={() => { setIsEditing(false); setFormData(initialForm); setMessage(''); }} 
                 className="bg-white border border-[#CBD5E1] text-[#475569] hover:bg-[#FAFBFD] px-6 py-3 rounded-xl font-semibold text-sm transition-colors"
               >
                 Cancel
@@ -507,7 +529,7 @@ export default function AdminProducts() {
             <div className="p-5 border-b border-[#E2E8F0] flex justify-between items-center bg-[#FAFBFD]">
               <h2 className="text-lg font-bold text-[#0F172A]">Select Image from Media Library</h2>
               <button 
-                onClick={() => setShowMediaModal(false)} 
+                onClick={() => { setModalUploadError(''); setShowMediaModal(false); }} 
                 className="text-[#64748B] hover:text-[#0F172A] p-1.5 rounded-full hover:bg-[#F1F5F9] transition-colors"
               >
                 <span className="material-symbols-outlined block text-xl">close</span>
@@ -526,6 +548,7 @@ export default function AdminProducts() {
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
+                    setModalUploadError('');
                     const fd = new FormData();
                     fd.append('file', file);
                     try {
@@ -533,13 +556,24 @@ export default function AdminProducts() {
                         method: 'POST',
                         body: fd,
                       });
-                      if (response.ok) loadMedia();
+                      if (response.ok) {
+                        loadMedia();
+                      } else {
+                        const errorData = await response.json().catch(() => ({}));
+                        setModalUploadError(errorData.error || errorData.message || 'Failed to upload image.');
+                      }
                     } catch (err) {
                       console.error('Upload failed', err);
+                      setModalUploadError('Error connecting to server while uploading image.');
                     }
                   }} 
                 />
               </label>
+              {modalUploadError && (
+                <div className="mt-3 p-3 bg-red-50 border border-red-200 text-red-600 rounded-xl text-xs font-semibold">
+                  {modalUploadError}
+                </div>
+              )}
             </div>
             
             <div className="p-6 flex-1 overflow-y-auto bg-[#FAFBFD]">

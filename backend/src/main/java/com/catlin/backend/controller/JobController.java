@@ -7,6 +7,10 @@ import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.catlin.backend.service.HtmlSanitizerService;
 
 @RestController
 @RequestMapping("/api/jobs")
@@ -14,9 +18,11 @@ import java.util.List;
 public class JobController {
 
     private final JobRepository jobRepository;
+    private final HtmlSanitizerService htmlSanitizerService;
 
-    public JobController(JobRepository jobRepository) {
+    public JobController(JobRepository jobRepository, HtmlSanitizerService htmlSanitizerService) {
         this.jobRepository = jobRepository;
+        this.htmlSanitizerService = htmlSanitizerService;
     }
 
     @GetMapping
@@ -32,20 +38,91 @@ public class JobController {
     }
 
     @PostMapping
-    public Job createJob(@RequestBody @NonNull Job job) {
-        return jobRepository.save(job);
+    public ResponseEntity<?> createJob(@RequestBody Job job) {
+        if (job == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Request body is required"));
+        }
+        if (job.getPosition() == null || job.getPosition().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Job position is required"));
+        }
+        if (job.getLocation() == null || job.getLocation().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Location is required"));
+        }
+        if (job.getExperience() == null || job.getExperience().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Experience is required"));
+        }
+        if (job.getSalary() == null || job.getSalary().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Salary is required"));
+        }
+        if (job.getDescription() == null || job.getDescription().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Job description is required"));
+        }
+
+        String cleanPosition = htmlSanitizerService.sanitizePlainText(job.getPosition());
+        String cleanLocation = htmlSanitizerService.sanitizePlainText(job.getLocation());
+        String cleanExperience = htmlSanitizerService.sanitizePlainText(job.getExperience());
+        String cleanSalary = htmlSanitizerService.sanitizePlainText(job.getSalary());
+        String cleanDescription = htmlSanitizerService.sanitizePlainText(job.getDescription());
+
+        if (cleanPosition.isEmpty() || cleanLocation.isEmpty() || cleanExperience.isEmpty() || cleanSalary.isEmpty() || cleanDescription.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "All job fields are required and cannot be empty after sanitization"));
+        }
+
+        job.setPosition(cleanPosition);
+        job.setLocation(cleanLocation);
+        job.setExperience(cleanExperience);
+        job.setSalary(cleanSalary);
+        job.setDescription(cleanDescription);
+
+        Job saved = jobRepository.save(job);
+        return ResponseEntity.ok(saved);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Job> updateJob(@PathVariable @NonNull Long id, @RequestBody @NonNull Job jobDetails) {
-        return jobRepository.findById(id).map(job -> {
-            job.setPosition(jobDetails.getPosition());
-            job.setLocation(jobDetails.getLocation());
-            job.setExperience(jobDetails.getExperience());
-            job.setSalary(jobDetails.getSalary());
-            job.setDescription(jobDetails.getDescription());
-            return ResponseEntity.ok(jobRepository.save(job));
-        }).orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<?> updateJob(@PathVariable @NonNull Long id, @RequestBody Job jobDetails) {
+        Optional<Job> existingOpt = jobRepository.findById(id);
+        if (existingOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        if (jobDetails == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Request body is required"));
+        }
+        if (jobDetails.getPosition() == null || jobDetails.getPosition().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Job position is required"));
+        }
+        if (jobDetails.getLocation() == null || jobDetails.getLocation().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Location is required"));
+        }
+        if (jobDetails.getExperience() == null || jobDetails.getExperience().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Experience is required"));
+        }
+        if (jobDetails.getSalary() == null || jobDetails.getSalary().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Salary is required"));
+        }
+        if (jobDetails.getDescription() == null || jobDetails.getDescription().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Job description is required"));
+        }
+
+        String cleanPosition = htmlSanitizerService.sanitizePlainText(jobDetails.getPosition());
+        String cleanLocation = htmlSanitizerService.sanitizePlainText(jobDetails.getLocation());
+        String cleanExperience = htmlSanitizerService.sanitizePlainText(jobDetails.getExperience());
+        String cleanSalary = htmlSanitizerService.sanitizePlainText(jobDetails.getSalary());
+        String cleanDescription = htmlSanitizerService.sanitizePlainText(jobDetails.getDescription());
+
+        if (cleanPosition.isEmpty() || cleanLocation.isEmpty() || cleanExperience.isEmpty() || cleanSalary.isEmpty() || cleanDescription.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "All job fields are required and cannot be empty after sanitization"));
+        }
+
+        Job job = existingOpt.get();
+        job.setPosition(cleanPosition);
+        job.setLocation(cleanLocation);
+        job.setExperience(cleanExperience);
+        job.setSalary(cleanSalary);
+        job.setDescription(cleanDescription);
+
+        Job updated = jobRepository.save(job);
+        return ResponseEntity.ok(updated);
     }
 
     @DeleteMapping("/{id}")
@@ -56,3 +133,4 @@ public class JobController {
         }).orElse(ResponseEntity.notFound().build());
     }
 }
+

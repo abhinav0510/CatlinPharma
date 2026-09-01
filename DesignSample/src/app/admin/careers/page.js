@@ -55,7 +55,8 @@ export default function AdminCareers() {
         loadJobs();
         setMessage('Job opening deleted successfully!');
       } else {
-        setMessage('Failed to delete job opening.');
+        const errorData = await response.json().catch(() => ({}));
+        setMessage(errorData.error || 'Failed to delete job opening.');
       }
     } catch (err) {
       console.error(err);
@@ -95,7 +96,8 @@ export default function AdminCareers() {
         setIsEditing(false);
         loadJobs();
       } else {
-        setMessage('Error saving job opening.');
+        const errorData = await response.json().catch(() => ({}));
+        setMessage(errorData.error || 'Error saving job opening.');
       }
     } catch (err) {
       console.error(err);

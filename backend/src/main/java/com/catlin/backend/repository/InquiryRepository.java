@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface InquiryRepository extends JpaRepository<Inquiry, Long> {
     List<Inquiry> findAllByOrderByCreatedAtDesc();
+    long countByIsReadFalse();
 }

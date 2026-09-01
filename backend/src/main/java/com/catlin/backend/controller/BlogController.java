@@ -2,11 +2,13 @@ package com.catlin.backend.controller;
 
 import com.catlin.backend.entity.Blog;
 import com.catlin.backend.repository.BlogRepository;
+import com.catlin.backend.service.HtmlSanitizerService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/blogs")
@@ -14,9 +16,11 @@ import java.util.List;
 public class BlogController {
 
     private final BlogRepository blogRepository;
+    private final HtmlSanitizerService htmlSanitizerService;
 
-    public BlogController(BlogRepository blogRepository) {
+    public BlogController(BlogRepository blogRepository, HtmlSanitizerService htmlSanitizerService) {
         this.blogRepository = blogRepository;
+        this.htmlSanitizerService = htmlSanitizerService;
     }
 
     // Public: Get all active blogs ordered by creation date
@@ -49,32 +53,104 @@ public class BlogController {
 
     // Admin: Create blog
     @PostMapping
-    public Blog createBlog(@RequestBody @NonNull Blog blog) {
+    public ResponseEntity<?> createBlog(@RequestBody Blog blog) {
+        if (blog == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Request body is required"));
+        }
+        if (blog.getTitle() == null || blog.getTitle().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Title is required"));
+        }
+        if (blog.getShortDescription() == null || blog.getShortDescription().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Short description is required"));
+        }
+        if (blog.getContent() == null || blog.getContent().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Content is required"));
+        }
+
+        String cleanTitle = htmlSanitizerService.sanitizePlainText(blog.getTitle());
+        String cleanShortDesc = htmlSanitizerService.sanitizePlainText(blog.getShortDescription());
+        String cleanContent = htmlSanitizerService.sanitizeRichText(blog.getContent());
+
+        if (cleanTitle.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Title is required"));
+        }
+        if (cleanShortDesc.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Short description is required"));
+        }
+        if (cleanContent.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Content is required"));
+        }
+
+        blog.setTitle(cleanTitle);
+        blog.setShortDescription(cleanShortDesc);
+        blog.setContent(cleanContent);
+        if (blog.getImageUrl() != null) blog.setImageUrl(htmlSanitizerService.sanitizePlainText(blog.getImageUrl()));
+        if (blog.getImageLink() != null) blog.setImageLink(htmlSanitizerService.sanitizePlainText(blog.getImageLink()));
+
         if (blog.getSlug() == null || blog.getSlug().trim().isEmpty()) {
             blog.setSlug(generateSlug(blog.getTitle(), null));
         } else {
-            blog.setSlug(generateSlug(blog.getSlug(), null));
+            blog.setSlug(generateSlug(blog.getSlug().trim(), null));
         }
-        return blogRepository.save(blog);
+
+        Blog saved = blogRepository.save(blog);
+        return ResponseEntity.ok(saved);
     }
 
     // Admin: Update blog
     @PutMapping("/{id}")
-    public ResponseEntity<Blog> updateBlog(@PathVariable @NonNull Long id, @RequestBody @NonNull Blog details) {
-        return blogRepository.findById(id).map(blog -> {
-            blog.setTitle(details.getTitle());
-            if (details.getSlug() != null && !details.getSlug().trim().isEmpty()) {
-                blog.setSlug(generateSlug(details.getSlug(), id));
-            } else {
-                blog.setSlug(generateSlug(details.getTitle(), id));
-            }
-            blog.setImageUrl(details.getImageUrl());
-            blog.setImageLink(details.getImageLink());
-            blog.setShortDescription(details.getShortDescription());
-            blog.setContent(details.getContent());
+    public ResponseEntity<?> updateBlog(@PathVariable @NonNull Long id, @RequestBody Blog details) {
+        var existingOpt = blogRepository.findById(id);
+        if (existingOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        if (details == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Request body is required"));
+        }
+        if (details.getTitle() == null || details.getTitle().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Title is required"));
+        }
+        if (details.getShortDescription() == null || details.getShortDescription().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Short description is required"));
+        }
+        if (details.getContent() == null || details.getContent().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Content is required"));
+        }
+
+        String cleanTitle = htmlSanitizerService.sanitizePlainText(details.getTitle());
+        String cleanShortDesc = htmlSanitizerService.sanitizePlainText(details.getShortDescription());
+        String cleanContent = htmlSanitizerService.sanitizeRichText(details.getContent());
+
+        if (cleanTitle.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Title is required"));
+        }
+        if (cleanShortDesc.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Short description is required"));
+        }
+        if (cleanContent.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Content is required"));
+        }
+
+        Blog blog = existingOpt.get();
+        blog.setTitle(cleanTitle);
+        blog.setShortDescription(cleanShortDesc);
+        blog.setContent(cleanContent);
+        blog.setImageUrl(details.getImageUrl() != null ? htmlSanitizerService.sanitizePlainText(details.getImageUrl()) : null);
+        blog.setImageLink(details.getImageLink() != null ? htmlSanitizerService.sanitizePlainText(details.getImageLink()) : null);
+
+        if (details.getSlug() != null && !details.getSlug().trim().isEmpty()) {
+            blog.setSlug(generateSlug(details.getSlug().trim(), id));
+        } else {
+            blog.setSlug(generateSlug(blog.getTitle(), id));
+        }
+
+        if (details.getIsActive() != null) {
             blog.setIsActive(details.getIsActive());
-            return ResponseEntity.ok(blogRepository.save(blog));
-        }).orElse(ResponseEntity.notFound().build());
+        }
+
+        Blog updated = blogRepository.save(blog);
+        return ResponseEntity.ok(updated);
     }
 
     // Admin: Delete blog

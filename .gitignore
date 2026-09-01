@@ -24,3 +24,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Uploads directory
+uploads/
+
+# Backups and archive artifacts
+backups/
+*.sql
+*.sql.gz
+*.tar.gz
+manifest.log
+manifest.json
+

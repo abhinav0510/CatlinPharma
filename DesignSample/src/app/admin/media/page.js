@@ -6,6 +6,7 @@ import { fetchApi } from '../../../utils/api';
 export default function AdminMedia() {
   const [media, setMedia] = useState([]);
   const [uploading, setUploading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const fileInputRef = useRef(null);
 
   const loadMedia = async () => {
@@ -13,7 +14,7 @@ export default function AdminMedia() {
       const response = await fetchApi('/api/media');
       if (response.ok) {
         const data = await response.json();
-        setMedia(data);
+        setMedia(Array.isArray(data) ? data : []);
       }
     } catch (err) {
       console.error('Failed to load media', err);
@@ -31,19 +32,34 @@ export default function AdminMedia() {
     if (!files || files.length === 0) return;
 
     setUploading(true);
+    setErrorMessage('');
+    let hasError = false;
+
     for (let i = 0; i < files.length; i++) {
       const formData = new FormData();
       formData.append('file', files[i]);
 
       try {
-        await fetchApi('/api/media/upload', {
+        const response = await fetchApi('/api/media/upload', {
           method: 'POST',
           body: formData,
         });
+
+        if (!response.ok) {
+          hasError = true;
+          const errorData = await response.json().catch(() => ({}));
+          setErrorMessage(errorData.error || errorData.message || 'Upload failed due to an invalid file or server restriction.');
+          break;
+        }
       } catch (err) {
         console.error('Failed to upload', err);
+        setErrorMessage('Error connecting to server during upload.');
+        hasError = true;
+        break;
       }
     }
+
+    if (e.target) e.target.value = '';
     setUploading(false);
     loadMedia();
   };
@@ -90,11 +106,17 @@ export default function AdminMedia() {
         </div>
       </div>
 
+      {errorMessage && (
+        <div className="p-4 mb-6 rounded-xl border border-red-200 bg-red-50 text-red-600 text-sm font-semibold">
+          {errorMessage}
+        </div>
+      )}
+
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
         {media.map((item) => (
           <div key={item.id} className="glass-panel bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm group hover:shadow-md transition-all">
             <div className="h-40 bg-[#FAFBFD] flex items-center justify-center relative p-2">
-              {item.fileType.startsWith('image/') ? (
+              {item.fileType?.startsWith('image/') ? (
                 <img src={`${item.fileUrl}`} alt={item.fileName} className="w-full h-full object-contain rounded-lg" />
               ) : (
                 <span className="material-symbols-outlined text-5xl text-[#64748B]">description</span>
@@ -119,7 +141,7 @@ export default function AdminMedia() {
             </div>
             <div className="p-4 border-t border-[#F1F5F9]">
               <p className="text-sm font-bold text-[#0F172A] truncate" title={item.fileName}>{item.fileName}</p>
-              <p className="text-xs font-semibold text-[#64748B] mt-1">{(item.fileSize / 1024).toFixed(1)} KB</p>
+              <p className="text-xs font-semibold text-[#64748B] mt-1">{item.fileSize ? (item.fileSize / 1024).toFixed(1) : '0'} KB</p>
             </div>
           </div>
         ))}

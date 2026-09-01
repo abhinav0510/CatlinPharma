@@ -90,7 +90,7 @@ const Lightbox = ({ post, onClose }) => {
           {post.description && (
             <div
               className="text-sm text-[#64748B] leading-relaxed prose prose-sm"
-              dangerouslySetInnerHTML={{ __html: post.description }}
+              dangerouslySetInnerHTML={{ __html: post.description || '' }}
             />
           )}
         </div>
@@ -180,9 +180,15 @@ const Gallery = () => {
       try {
         setLoading(true);
         const res = await fetchApi('/api/gallery');
-        if (res.ok) setPosts(await res.json());
+        if (res.ok) {
+          const data = await res.json();
+          setPosts(Array.isArray(data) ? data : []);
+        } else {
+          setPosts([]);
+        }
       } catch (e) {
         console.error('Failed to load gallery', e);
+        setPosts([]);
       } finally {
         setLoading(false);
       }
@@ -190,11 +196,12 @@ const Gallery = () => {
   }, []);
 
   const filtered = useMemo(() => {
-    let list = [...posts];
-    if (activeTab !== 'all') list = list.filter(p => p.category === activeTab);
+    const safePosts = Array.isArray(posts) ? posts : [];
+    let list = [...safePosts];
+    if (activeTab !== 'all') list = list.filter(p => p && p.category === activeTab);
     if (searchTerm.trim()) {
       const q = searchTerm.toLowerCase();
-      list = list.filter(p => p.title?.toLowerCase().includes(q));
+      list = list.filter(p => p && p.title?.toLowerCase().includes(q));
     }
     return list;
   }, [posts, activeTab, searchTerm]);

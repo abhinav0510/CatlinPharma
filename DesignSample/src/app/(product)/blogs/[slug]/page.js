@@ -179,7 +179,7 @@ const BlogDetail = ({ params }) => {
 
         <div 
           className="blog-rich-content font-body-lg text-on-surface-variant leading-relaxed text-base md:text-lg"
-          dangerouslySetInnerHTML={{ __html: blog.content }}
+          dangerouslySetInnerHTML={{ __html: blog.content || '' }}
         />
       </article>
     </main>

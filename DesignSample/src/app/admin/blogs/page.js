@@ -78,7 +78,8 @@ export default function AdminBlogs() {
         setIsEditing(false);
         loadBlogs();
       } else {
-        setMessage('Failed to save blog post.');
+        const errorData = await response.json().catch(() => ({}));
+        setMessage(errorData.error || 'Failed to save blog post.');
       }
     } catch (e) {
       console.error(e);
@@ -371,6 +372,7 @@ export default function AdminBlogs() {
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
+                    setMessage('');
                     const formData = new FormData();
                     formData.append('file', file);
                     try {
@@ -380,9 +382,13 @@ export default function AdminBlogs() {
                       });
                       if (response.ok) {
                         loadMedia(); // refresh list
+                      } else {
+                        const errorData = await response.json().catch(() => ({}));
+                        setMessage(errorData.error || errorData.message || 'Failed to upload image.');
                       }
                     } catch (err) {
                       console.error('Upload failed', err);
+                      setMessage('Error connecting to server during upload.');
                     }
                   }} 
                 />

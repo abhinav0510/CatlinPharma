@@ -1,0 +1,49 @@
+CATLIN — RESUME FINAL VPS DEPLOYMENT
+
+DNS has now been changed to point catlinpharmaceuticals.com to the production VPS.
+
+SSH access to the VPS is available.
+
+Do not perform another application audit.
+
+Continue from the existing FINAL VPS DEPLOYMENT EXECUTION REPORT.
+
+1. SSH into the VPS.
+2. Verify OS, Docker, Docker Compose, CPU, RAM, disk and firewall.
+3. Safely deploy the existing CatlinPharma repository to /opt/catlin.
+4. Configure the production .env securely without exposing secrets.
+5. Start the Docker stack.
+6. Verify MySQL, backend, frontend and Nginx are healthy.
+7. Verify ports 22/80/443 are public and 3000/3306/8080 are not publicly exposed.
+8. Configure UFW safely without locking out SSH.
+9. Verify DNS resolves to this VPS.
+10. Verify HTTP reaches CATLIN.
+11. Issue Let's Encrypt certificates for:
+    - catlinpharmaceuticals.com
+    - www.catlinpharmaceuticals.com
+12. Activate HTTPS and HTTP→HTTPS redirect.
+13. Verify TLS, certificate, HSTS and security headers.
+14. Run one real production database + media backup.
+15. Configure backup cron.
+16. Configure offsite backup only if valid credentials/destination are available.
+17. Configure GitHub Actions secrets/workflow only where necessary.
+18. Run final live smoke tests against https://catlinpharmaceuticals.com.
+19. Verify database and uploads persistence.
+20. Produce the FINAL PRODUCTION READINESS REPORT.
+
+Safety:
+- Never expose secrets.
+- Never delete Docker volumes.
+- Never use docker compose down -v.
+- Never reset/drop the production database.
+- Never modify DNS automatically.
+- Never claim success based on local verification.
+- Mark each item GREEN/YELLOW/RED based on actual VPS verification.
+
+Final status must be one of:
+
+READY FOR PRODUCTION
+READY WITH WARNINGS
+NOT READY FOR PRODUCTION
+
+Only declare READY FOR PRODUCTION after live DNS, HTTPS, firewall, Docker health, backup and critical smoke tests have been verified.

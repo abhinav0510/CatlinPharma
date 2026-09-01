@@ -6,18 +6,24 @@ import { fetchApi } from '../../../utils/api';
 export default function AdminInquiries() {
   const [inquiries, setInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [filter, setFilter] = useState('ALL'); // ALL, CAREERS, CONTACT
   const [selectedInquiry, setSelectedInquiry] = useState(null);
 
   const loadInquiries = async () => {
     try {
+      setError('');
       const response = await fetchApi('/api/inquiries');
       if (response.ok) {
         const data = await response.json();
         setInquiries(data);
+      } else {
+        const data = await response.json().catch(() => ({}));
+        setError(data.error || 'Failed to load inquiries.');
       }
     } catch (err) {
       console.error('Failed to load inquiries', err);
+      setError('Network error loading inquiries.');
     } finally {
       setLoading(false);
     }
@@ -37,9 +43,13 @@ export default function AdminInquiries() {
         if (selectedInquiry && selectedInquiry.id === id) {
           setSelectedInquiry({ ...selectedInquiry, read: true });
         }
+      } else {
+        const data = await response.json().catch(() => ({}));
+        setError(data.error || 'Failed to mark inquiry as read.');
       }
     } catch (err) {
       console.error('Failed to mark as read', err);
+      setError('Network error marking inquiry as read.');
     }
   };
 
@@ -52,9 +62,13 @@ export default function AdminInquiries() {
           if (selectedInquiry && selectedInquiry.id === id) {
             setSelectedInquiry(null);
           }
+        } else {
+          const data = await response.json().catch(() => ({}));
+          setError(data.error || 'Failed to delete inquiry.');
         }
       } catch (err) {
         console.error('Failed to delete inquiry', err);
+        setError('Network error deleting inquiry.');
       }
     }
   };
@@ -73,6 +87,14 @@ export default function AdminInquiries() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-140px)] bg-white rounded-3xl border border-[#E2E8F0] shadow-sm overflow-hidden">
+      {/* Error Notification Banner */}
+      {error && (
+        <div className="bg-red-50 border-b border-red-200 text-red-700 px-6 py-3 text-xs font-semibold flex justify-between items-center shrink-0">
+          <span>{error}</span>
+          <button onClick={() => setError('')} className="text-red-700 hover:text-red-900 font-bold ml-4">✕</button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex justify-between items-center p-6 border-b border-[#E2E8F0] bg-[#FAFBFD] flex-wrap gap-4 shrink-0">
         <h1 className="text-xl font-bold text-primary font-headline-lg">Inquiries Inbox</h1>
