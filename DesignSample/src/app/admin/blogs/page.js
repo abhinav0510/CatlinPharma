@@ -177,7 +177,7 @@ export default function AdminBlogs() {
             
             {/* Cover image picker */}
             <div className="md:col-span-2 flex flex-col md:flex-row gap-4 items-end">
-              <div className="flex-grow w-full">
+              <div className="grow w-full">
                 <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Cover Photo</label>
                 <div className="flex gap-2">
                   <input 
@@ -281,7 +281,7 @@ export default function AdminBlogs() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[700px]">
+          <table className="w-full text-left border-collapse min-w-175">
             <thead>
               <tr className="border-b border-[#E2E8F0] text-[#64748B] text-xs font-semibold uppercase tracking-wider">
                 <th className="py-4 px-6 w-24">Image</th>

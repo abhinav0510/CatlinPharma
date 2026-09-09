@@ -120,9 +120,9 @@ export default function AdminInquiries() {
         </div>
       </div>
 
-      <div className="flex flex-grow overflow-hidden">
+      <div className="flex grow overflow-hidden">
         {/* List Pane */}
-        <div className="w-1/3 border-r border-[#E2E8F0] bg-[#FAFBFD] overflow-y-auto shrink-0 min-w-[280px]">
+        <div className="w-1/3 border-r border-[#E2E8F0] bg-[#FAFBFD] overflow-y-auto shrink-0 min-w-70">
           {loading ? (
             <div className="p-8 text-center text-[#64748B] font-semibold text-sm">Loading...</div>
           ) : filteredInquiries.length === 0 ? (

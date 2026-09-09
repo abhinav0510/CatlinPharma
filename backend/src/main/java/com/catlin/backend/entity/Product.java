@@ -39,7 +39,13 @@ public class Product {
 
     private String packSize;
 
+    @Column(name = "brochure_url", length = 500)
+    private String brochureUrl;
+
     public Product() {}
+
+    public String getBrochureUrl() { return brochureUrl; }
+    public void setBrochureUrl(String brochureUrl) { this.brochureUrl = brochureUrl; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

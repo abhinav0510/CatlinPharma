@@ -273,7 +273,7 @@ export default function AdminSocial() {
             <p className="p-8 text-center text-[#64748B] font-semibold text-sm">Loading posts...</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[700px]">
+              <table className="w-full text-left border-collapse min-w-175">
                 <thead>
                   <tr className="border-b border-[#E2E8F0] text-[#64748B] text-xs font-semibold uppercase tracking-wider">
                     <th className="py-4 px-6 w-16">ID</th>

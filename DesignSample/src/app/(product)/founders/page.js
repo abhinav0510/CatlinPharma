@@ -154,7 +154,7 @@ const Founders = () => (
         className="absolute bottom-4 left-0 w-28 h-auto opacity-40 pointer-events-none select-none animate-about-mol-left"
       />
 
-      <div className="max-w-[1280px] mx-auto relative z-10 text-center">
+      <div className="max-w-7xl mx-auto relative z-10 text-center">
         {/* LEADERSHIP badge */}
         <div className="inline-flex items-center gap-2 px-5 py-2 bg-white border border-[#BFDBFE] rounded-full shadow-sm mb-6">
           <span className="material-symbols-outlined text-[18px] text-[#1D4ED8]">groups</span>
@@ -182,7 +182,7 @@ const Founders = () => (
 
     {/* ═══ FOUNDER CARDS ═══════════════════════════════════════════════════════ */}
     <section className="px-6 md:px-16 pb-16">
-      <div className="max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
         {FOUNDERS.map((f) => (
           <FounderCard key={f.id} founder={f} />
         ))}
@@ -191,7 +191,7 @@ const Founders = () => (
 
     {/* ═══ STAT / VALUE STRIP ══════════════════════════════════════════════════ */}
     <section className="px-6 md:px-16 pb-20">
-      <div className="max-w-[1280px] mx-auto bg-white border border-[#E2E8F0] rounded-3xl px-8 py-8 shadow-sm">
+      <div className="max-w-7xl mx-auto bg-white border border-[#E2E8F0] rounded-3xl px-8 py-8 shadow-sm">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {STATS.map((s) => (
             <div key={s.label} className="flex items-start gap-4">

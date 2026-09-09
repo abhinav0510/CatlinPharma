@@ -206,7 +206,7 @@ export default function AdminCareers() {
               <button 
                 type="submit" 
                 disabled={loading}
-                className="bg-primary hover:bg-primary/95 text-white px-5 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 flex-grow shadow-sm"
+                className="bg-primary hover:bg-primary/95 text-white px-5 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 grow shadow-sm"
               >
                 {loading ? 'Saving...' : (isEditing ? 'Update Job' : 'Post Job')}
               </button>
@@ -232,7 +232,7 @@ export default function AdminCareers() {
             Manage Job Openings
           </h2>
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[500px]">
+            <table className="w-full text-left border-collapse min-w-125">
               <thead>
                 <tr className="border-b border-[#E2E8F0] text-[#64748B] text-xs font-semibold uppercase tracking-wider">
                   <th className="py-4 px-4">Position</th>
@@ -247,7 +247,7 @@ export default function AdminCareers() {
                   <tr key={job.id} className="border-b border-[#F1F5F9] hover:bg-[#FAFBFD] transition-colors group">
                     <td className="py-4 px-4">
                       <div className="font-bold text-primary text-sm">{job.position}</div>
-                      <div className="text-xs text-[#64748B] line-clamp-1 max-w-[250px] font-medium mt-0.5">{job.description}</div>
+                      <div className="text-xs text-[#64748B] line-clamp-1 max-w-62.5 font-medium mt-0.5">{job.description}</div>
                     </td>
                     <td className="py-4 px-4 text-[#475569] text-sm font-semibold">{job.location}</td>
                     <td className="py-4 px-4 text-[#475569] text-sm font-semibold">{job.experience}</td>

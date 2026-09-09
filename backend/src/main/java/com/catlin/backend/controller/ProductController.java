@@ -81,6 +81,7 @@ public class ProductController {
         product.setUsageInstructions(product.getUsageInstructions() != null ? htmlSanitizerService.sanitizePlainText(product.getUsageInstructions()) : null);
         product.setSideEffects(product.getSideEffects() != null ? htmlSanitizerService.sanitizePlainText(product.getSideEffects()) : null);
         product.setPackSize(product.getPackSize() != null ? htmlSanitizerService.sanitizePlainText(product.getPackSize()) : null);
+        product.setBrochureUrl(product.getBrochureUrl() != null ? htmlSanitizerService.sanitizePlainText(product.getBrochureUrl()) : null);
         product.setImageUrl(product.getImageUrl() != null ? htmlSanitizerService.sanitizePlainText(product.getImageUrl()) : null);
         product.setIsFeatured(product.getIsFeatured() != null ? product.getIsFeatured() : false);
         product.setIsActive(product.getIsActive() != null ? product.getIsActive() : true);
@@ -125,6 +126,7 @@ public class ProductController {
         product.setUsageInstructions(details.getUsageInstructions() != null ? htmlSanitizerService.sanitizePlainText(details.getUsageInstructions()) : null);
         product.setSideEffects(details.getSideEffects() != null ? htmlSanitizerService.sanitizePlainText(details.getSideEffects()) : null);
         product.setPackSize(details.getPackSize() != null ? htmlSanitizerService.sanitizePlainText(details.getPackSize()) : null);
+        product.setBrochureUrl(details.getBrochureUrl() != null ? htmlSanitizerService.sanitizePlainText(details.getBrochureUrl()) : null);
         product.setImageUrl(details.getImageUrl() != null ? htmlSanitizerService.sanitizePlainText(details.getImageUrl()) : null);
         product.setIsFeatured(details.getIsFeatured() != null ? details.getIsFeatured() : false);
         product.setIsActive(details.getIsActive() != null ? details.getIsActive() : true);

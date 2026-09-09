@@ -59,7 +59,7 @@ const Lightbox = ({ post, onClose }) => {
           {images.length > 0 ? (
             <img src={images[slide]} alt={post.title} className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full bg-[#E0EAFF] flex items-center justify-center">
+            <div className="w-full h-full bg-primary-container flex items-center justify-center">
               <span className="material-symbols-outlined text-6xl text-[#93C5FD]">photo_library</span>
             </div>
           )}
@@ -111,7 +111,7 @@ const GalleryCard = ({ post, onClick }) => {
       onClick={onClick}
     >
       {/* Thumbnail */}
-      <div className="relative rounded-2xl overflow-hidden bg-[#E0EAFF] mb-3" style={{ aspectRatio: '4/3' }}>
+      <div className="relative rounded-2xl overflow-hidden bg-primary-container mb-3" style={{ aspectRatio: '4/3' }}>
         {thumb ? (
           <img
             src={thumb}
@@ -213,7 +213,7 @@ const Gallery = () => {
     >
       {/* ═══ HERO ═══════════════════════════════════════════════════════════════ */}
       <section className="bg-linear-to-br from-[#EAF1FF] via-[#F0F6FF] to-[#F8FAFC] px-6 md:px-16 pt-14 pb-10 overflow-hidden">
-        <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
           {/* LEFT: text */}
           <div className="space-y-4">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white border border-[#BFDBFE] rounded-full shadow-sm">
@@ -253,7 +253,7 @@ const Gallery = () => {
 
       {/* ═══ FILTER + SEARCH ════════════════════════════════════════════════════ */}
       <section className="px-6 md:px-16 py-5 bg-[#F8FAFC]">
-        <div className="max-w-[1280px] mx-auto bg-white border border-[#E2E8F0] rounded-2xl px-4 py-3 flex flex-wrap items-center gap-2 shadow-sm">
+        <div className="max-w-7xl mx-auto bg-white border border-[#E2E8F0] rounded-2xl px-4 py-3 flex flex-wrap items-center gap-2 shadow-sm">
           {/* tabs */}
           <div className="flex items-center gap-1 flex-wrap flex-1">
             {CATEGORIES.map(cat => (
@@ -290,7 +290,7 @@ const Gallery = () => {
 
       {/* ═══ GRID ═══════════════════════════════════════════════════════════════ */}
       <section className="px-6 md:px-16 pb-10">
-        <div className="max-w-[1280px] mx-auto">
+        <div className="max-w-7xl mx-auto">
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {[1,2,3,4,5,6,7,8].map(n => <SkeletonCard key={n} />)}
@@ -316,7 +316,7 @@ const Gallery = () => {
 
       {/* ═══ STATS STRIP ════════════════════════════════════════════════════════ */}
       <section className="px-6 md:px-16 pb-20">
-        <div className="max-w-[1280px] mx-auto bg-white border border-[#E2E8F0] rounded-3xl px-8 py-8 shadow-sm">
+        <div className="max-w-7xl mx-auto bg-white border border-[#E2E8F0] rounded-3xl px-8 py-8 shadow-sm">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             {STATS.map(s => (
               <div key={s.label} className="flex flex-col items-center gap-2">

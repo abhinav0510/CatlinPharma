@@ -4,6 +4,24 @@ import React from 'react';
 import Link from 'next/link';
 import { useSettings } from '../../../hooks/useSettings';
 
+/* ─── Helper for rendering Rich Text content or fallback ──────────────────── */
+const RichTextDisplay = ({ content, defaultContent, className = "text-xs md:text-sm text-[#475569] leading-relaxed font-medium" }) => {
+  const textToRender = content && content.trim() ? content : defaultContent;
+  if (!textToRender) return null;
+
+  // Check if content has HTML markup from RichTextEditor
+  if (/<[a-z][\s\S]*>/i.test(textToRender)) {
+    return (
+      <div
+        className={`prose prose-sm max-w-none text-[#475569] leading-relaxed [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_strong]:text-[#0F172A] [&_strong]:font-bold [&_b]:text-[#0F172A] [&_b]:font-bold [&_u]:underline ${className}`}
+        dangerouslySetInnerHTML={{ __html: textToRender }}
+      />
+    );
+  }
+
+  return <p className={className}>{textToRender}</p>;
+};
+
 /* ─── Core Values static data ─────────────────────────────────────────────── */
 const CORE_VALUES = [
   {
@@ -48,26 +66,6 @@ const CORE_VALUES = [
   },
 ];
 
-/* ─── SVG World Globe ornament ────────────────────────────────────────────── */
-const GlobeOrnament = ({ className = '' }) => (
-  <svg
-    viewBox="0 0 200 200"
-    fill="none"
-    className={className}
-    aria-hidden="true"
-  >
-    <circle cx="100" cy="100" r="98" stroke="#99F6E4" strokeWidth="1.5" />
-    <circle cx="100" cy="100" r="70" stroke="#99F6E4" strokeWidth="1" />
-    <circle cx="100" cy="100" r="42" stroke="#99F6E4" strokeWidth="0.8" />
-    <ellipse cx="100" cy="100" rx="55" ry="98" stroke="#99F6E4" strokeWidth="1" />
-    <ellipse cx="100" cy="100" rx="25" ry="98" stroke="#99F6E4" strokeWidth="0.8" />
-    <line x1="2" y1="100" x2="198" y2="100" stroke="#99F6E4" strokeWidth="1" />
-    <line x1="100" y1="2" x2="100" y2="198" stroke="#99F6E4" strokeWidth="0.8" />
-    <line x1="2" y1="68"  x2="198" y2="68"  stroke="#99F6E4" strokeWidth="0.6" />
-    <line x1="2" y1="132" x2="198" y2="132" stroke="#99F6E4" strokeWidth="0.6" />
-  </svg>
-);
-
 /* ─── Component ────────────────────────────────────────────────────────────── */
 const About = () => {
   const { settings, loading } = useSettings();
@@ -95,7 +93,7 @@ const About = () => {
         {/* Outer Card Container */}
         <div className="relative overflow-hidden bg-linear-to-br from-[#F2F9F7] via-[#FAFCFB] to-[#EEF8F5] border border-teal-100/80 rounded-[32px] md:rounded-[40px] p-6 md:p-12 shadow-xl shadow-teal-900/5">
           
-          {/* Background subtle hexagon grid pattern */}
+          {/* Background subtle pattern */}
           <div 
             className="absolute inset-0 opacity-[0.03] pointer-events-none"
             style={{
@@ -122,10 +120,13 @@ const About = () => {
                 Discover Our <span className="text-[#0D9488]">Journey</span>
               </h1>
 
-              {/* Intro Paragraph */}
-              <p className="text-xs md:text-sm text-[#475569] leading-relaxed font-medium mb-6">
-                Founded in 2017 by a team of highly committed and experienced professionals, <strong className="text-[#0F172A] font-bold">Catlin Pharmaceuticals Pvt. Ltd.</strong> was established with a clear vision—to make a meaningful difference in patients&apos; lives by delivering high-quality, affordable, and trusted pharmaceutical solutions.
-              </p>
+              {/* Intro Paragraph (Synced with settings.about_company_details) */}
+              <div className="mb-6">
+                <RichTextDisplay 
+                  content={settings.about_company_details}
+                  defaultContent="Founded in 2017 by a team of highly committed and experienced professionals, Catlin Pharmaceuticals Pvt. Ltd. was established with a clear vision—to make a meaningful difference in patients' lives by delivering high-quality, affordable, and trusted pharmaceutical solutions."
+                />
+              </div>
 
               {/* Timeline Feature Nodes with Vertical Connecting Bar */}
               <div className="relative pl-2 space-y-6 my-2">
@@ -137,11 +138,12 @@ const About = () => {
                   <div className="w-10 h-10 rounded-full bg-[#E6F4F1] border border-[#B2E3D9] text-[#0D9488] flex items-center justify-center shrink-0 z-10 shadow-2xs group-hover:scale-105 transition-transform">
                     <span className="material-symbols-outlined text-lg font-bold">domain</span>
                   </div>
-                  <div>
+                  <div className="grow">
                     <h3 className="text-sm font-black text-[#0D9488]">Our Mission</h3>
-                    <p className="text-xs text-[#475569] leading-relaxed mt-0.5 font-medium">
-                      To improve lives through innovative, affordable, and reliable healthcare solutions. We are driven by the belief that <em>&quot;Where there&apos;s a will, there&apos;s a way.&quot;</em>
-                    </p>
+                    <RichTextDisplay
+                      content={settings.about_mission}
+                      defaultContent="To improve lives through innovative, affordable, and reliable healthcare solutions. We are driven by the belief that &quot;Where there&apos;s a will, there&apos;s a way.&quot;"
+                    />
                   </div>
                 </div>
 
@@ -150,11 +152,12 @@ const About = () => {
                   <div className="w-10 h-10 rounded-full bg-[#E6F4F1] border border-[#B2E3D9] text-[#0D9488] flex items-center justify-center shrink-0 z-10 shadow-2xs group-hover:scale-105 transition-transform">
                     <span className="material-symbols-outlined text-lg font-bold">science</span>
                   </div>
-                  <div>
+                  <div className="grow">
                     <h3 className="text-sm font-black text-[#0D9488]">What We Do</h3>
-                    <p className="text-xs text-[#475569] leading-relaxed mt-0.5 font-medium">
-                      Our diverse portfolio covers OTC and prescription medicines in key therapeutic areas including <strong className="text-[#0F172A] font-bold">Oncology, Gastroenterology, Antidiabetic, Antibiotics, Cardiovascular, Pain Management, and Gynaecology</strong>, among others.
-                    </p>
+                    <RichTextDisplay
+                      content={settings.about_what_we_do}
+                      defaultContent="Our diverse portfolio covers OTC and prescription medicines in key therapeutic areas including Oncology, Gastroenterology, Antidiabetic, Antibiotics, Cardiovascular, Pain Management, and Gynaecology, among others."
+                    />
                   </div>
                 </div>
 
@@ -163,11 +166,12 @@ const About = () => {
                   <div className="w-10 h-10 rounded-full bg-[#E6F4F1] border border-[#B2E3D9] text-[#0D9488] flex items-center justify-center shrink-0 z-10 shadow-2xs group-hover:scale-105 transition-transform">
                     <span className="material-symbols-outlined text-lg font-bold">verified</span>
                   </div>
-                  <div>
+                  <div className="grow">
                     <h3 className="text-sm font-black text-[#0D9488]">Our Commitment</h3>
-                    <p className="text-xs text-[#475569] leading-relaxed mt-0.5 font-medium">
-                      Supported by world-class manufacturing facilities, advanced technology, stringent quality standards, and robust regulatory compliance, we ensure medicines that healthcare professionals and patients can rely on.
-                    </p>
+                    <RichTextDisplay
+                      content={settings.about_commitment}
+                      defaultContent="Supported by world-class manufacturing facilities, advanced technology, stringent quality standards, and robust regulatory compliance, we ensure medicines that healthcare professionals and patients can rely on."
+                    />
                   </div>
                 </div>
 
@@ -176,13 +180,30 @@ const About = () => {
                   <div className="w-10 h-10 rounded-full bg-[#E6F4F1] border border-[#B2E3D9] text-[#0D9488] flex items-center justify-center shrink-0 z-10 shadow-2xs group-hover:scale-105 transition-transform">
                     <span className="material-symbols-outlined text-lg font-bold">biotech</span>
                   </div>
-                  <div>
+                  <div className="grow">
                     <h3 className="text-sm font-black text-[#0D9488]">Research &amp; Development</h3>
-                    <p className="text-xs text-[#475569] leading-relaxed mt-0.5 font-medium">
-                      Our R&amp;D capabilities span the entire product development lifecycle—from <strong className="text-[#0F172A] font-bold">dossier development and chemical synthesis</strong> to formulation development, analytical studies, and stability testing.
-                    </p>
+                    <RichTextDisplay
+                      content={settings.about_rnd}
+                      defaultContent="Our R&amp;D capabilities span the entire product development lifecycle—from dossier development and chemical synthesis to formulation development, analytical studies, and stability testing."
+                    />
                   </div>
                 </div>
+
+                {/* Node 5: Our Vision (Synced if provided) */}
+                {settings.about_vision && settings.about_vision.trim() !== '' && (
+                  <div className="relative flex items-start gap-4 group">
+                    <div className="w-10 h-10 rounded-full bg-[#E6F4F1] border border-[#B2E3D9] text-[#0D9488] flex items-center justify-center shrink-0 z-10 shadow-2xs group-hover:scale-105 transition-transform">
+                      <span className="material-symbols-outlined text-lg font-bold">visibility</span>
+                    </div>
+                    <div className="grow">
+                      <h3 className="text-sm font-black text-[#0D9488]">Our Vision</h3>
+                      <RichTextDisplay
+                        content={settings.about_vision}
+                        defaultContent=""
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Closing Paragraph */}
@@ -234,6 +255,11 @@ const About = () => {
                 className="relative z-10 w-64 md:w-80 lg:w-88 h-auto object-contain animate-about-pill"
                 style={{ filter: 'drop-shadow(0 20px 35px rgba(13,148,136,0.30))' }}
               />
+
+              {/* Floating Health Shield Cross Badge */}
+              <div className="absolute bottom-4 right-4 md:bottom-8 md:right-6 z-20 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-[#0D9488] border-2 border-white text-white flex items-center justify-center shadow-lg shadow-teal-900/20">
+                <span className="material-symbols-outlined text-2xl font-bold">add</span>
+              </div>
             </div>
 
           </div>
@@ -299,28 +325,42 @@ const About = () => {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════════
-          CORE VALUES
+          CORE VALUES & PRINCIPLES SECTION (Synced with settings.about_values)
           ═══════════════════════════════════════════════════════════════════ */}
       <section className="bg-[#F8FAFC] py-16 px-6 md:px-16">
         {/* heading */}
-        <div className="max-w-[1280px] mx-auto text-center mb-12">
+        <div className="max-w-7xl mx-auto text-center mb-12">
           <div className="inline-flex items-center gap-3 mb-2">
             <span className="block w-8 h-[1.5px] bg-teal-300" />
-            <span className="text-xs font-black uppercase tracking-[0.2em] text-[#0D9488]">Principles</span>
+            <span className="text-xs font-black uppercase tracking-[0.2em] text-[#0D9488]">Principles &amp; Values</span>
             <span className="block w-8 h-[1.5px] bg-teal-300" />
           </div>
-          <h2 className="text-3xl md:text-4xl font-black text-[#0F172A]">Our Core Values</h2>
+          <h2 className="text-3xl md:text-4xl font-black text-[#0F172A]">Our Core Values &amp; Principles</h2>
           <div className="w-10 h-[3px] bg-[#0D9488] rounded-full mx-auto mt-3" />
         </div>
 
+        {/* Custom / Dynamic Values text from Admin Panel if provided */}
+        {settings.about_values && settings.about_values.trim() !== '' && (
+          <div className="max-w-7xl mx-auto mb-10 bg-white border border-[#E2E8F0] rounded-3xl p-6 md:p-8 shadow-sm">
+            <h3 className="text-lg font-bold text-[#0F172A] mb-4 flex items-center gap-2">
+              <span className="material-symbols-outlined text-[#0D9488]">verified_user</span> Guiding Principles
+            </h3>
+            <RichTextDisplay
+              content={settings.about_values}
+              defaultContent=""
+              className="text-sm text-[#475569] leading-relaxed"
+            />
+          </div>
+        )}
+
         {/* values card container */}
-        <div className="max-w-[1280px] mx-auto bg-white border border-[#E2E8F0] rounded-3xl px-8 py-10 shadow-sm">
+        <div className="max-w-7xl mx-auto bg-white border border-[#E2E8F0] rounded-3xl px-8 py-10 shadow-sm">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 md:gap-6">
             {CORE_VALUES.map((v) => (
               <div key={v.label} className="flex flex-col items-center text-center gap-4 group">
                 {/* icon circle */}
                 <div
-                  className="w-16 h-16 rounded-full flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:scale-110"
+                  className="w-16 h-16 rounded-full flex items-center justify-center shadow-2xs transition-transform duration-300 group-hover:scale-110"
                   style={{ background: v.bg, border: `1.5px solid ${v.border}` }}
                 >
                   <span
@@ -343,11 +383,11 @@ const About = () => {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════════
-          DYNAMIC CUSTOM FIELDS (preserved)
+          DYNAMIC CUSTOM FIELDS
           ═══════════════════════════════════════════════════════════════════ */}
       {customFieldKeys.length > 0 && (
         <section className="bg-white py-16 px-6 md:px-16">
-          <div className="max-w-[1280px] mx-auto space-y-16">
+          <div className="max-w-7xl mx-auto space-y-16">
             {customFieldKeys.map((key, index) => {
               const isEven = index % 2 === 0;
               const title = settings[`${key}_title`] || 'Additional Information';
@@ -368,10 +408,7 @@ const About = () => {
                     <span className="inline-block px-4 py-1.5 bg-[#E6F4F1] text-[#0D9488] border border-[#B2E3D9] rounded-full text-xs font-bold uppercase tracking-wider">Explore</span>
                     <h2 className="text-2xl md:text-3xl font-black text-[#0F172A]">{title}</h2>
                     <div className="w-8 h-[2px] bg-[#0D9488] rounded-full" />
-                    <div
-                      className="text-sm text-[#475569] leading-relaxed prose prose-sm"
-                      dangerouslySetInnerHTML={{ __html: content }}
-                    />
+                    <RichTextDisplay content={content} defaultContent="" className="text-sm text-[#475569] leading-relaxed" />
                   </div>
                 </div>
               );
@@ -384,7 +421,7 @@ const About = () => {
           CTA BANNER
           ═══════════════════════════════════════════════════════════════════ */}
       <section className="py-16 px-6 md:px-16 bg-[#F8FAFC]">
-        <div className="max-w-[1280px] mx-auto">
+        <div className="max-w-7xl mx-auto">
           <div className="relative rounded-[2.5rem] overflow-hidden bg-linear-to-r from-[#0D9488] to-[#059669] px-10 py-16 text-center shadow-xl">
             {/* faint ornament */}
             <img src="/assets/about_dna_bg.png" alt="" className="absolute right-[-60px] top-[-40px] w-72 h-auto opacity-10 pointer-events-none select-none rotate-[15deg]" />

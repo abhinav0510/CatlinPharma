@@ -50,7 +50,7 @@ const BlogCard = ({ blog }) => {
   return (
     <article className="bg-white border border-[#E2E8F0] rounded-3xl overflow-hidden flex flex-col hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
       {/* Image */}
-      <div className="relative h-52 overflow-hidden bg-[#E0EAFF] shrink-0">
+      <div className="relative h-52 overflow-hidden bg-primary-container shrink-0">
         {blog.imageUrl ? (
           blog.imageLink ? (
             <a href={blog.imageLink} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
@@ -87,7 +87,7 @@ const BlogCard = ({ blog }) => {
         </div>
 
         {/* Title */}
-        <h2 className="text-base font-black text-[#0F172A] mb-2 line-clamp-2 leading-snug group-hover:text-[#1E40AF] transition-colors">
+        <h2 className="text-base font-black text-[#0F172A] mb-2 line-clamp-2 leading-snug group-hover:text-secondary transition-colors">
           <Link href={`/blogs/${blog.slug}`}>{blog.title}</Link>
         </h2>
 
@@ -189,12 +189,12 @@ const Blogs = () => {
 
   return (
     <div
-      className="min-h-screen pt-[72px] bg-[#F8FAFC]"
+      className="min-h-screen pt-18 bg-[#F8FAFC]"
       style={{ fontFamily: 'var(--font-manrope, Inter), sans-serif' }}
     >
       {/* ═══ HERO HEADER ════════════════════════════════════════════════════════ */}
       <section className="bg-linear-to-br from-[#EAF1FF] via-[#F0F6FF] to-[#F8FAFC] px-6 md:px-16 pt-16 pb-12 overflow-hidden">
-        <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
 
           {/* ── LEFT: text ── */}
           <div className="space-y-4">
@@ -239,7 +239,7 @@ const Blogs = () => {
 
       {/* ═══ FILTER + SEARCH BAR ════════════════════════════════════════════════ */}
       <section className="px-6 md:px-16 py-6 bg-[#F8FAFC]">
-        <div className="max-w-[1280px] mx-auto bg-white border border-[#E2E8F0] rounded-2xl px-4 py-3 flex flex-wrap items-center gap-2 shadow-sm">
+        <div className="max-w-7xl mx-auto bg-white border border-[#E2E8F0] rounded-2xl px-4 py-3 flex flex-wrap items-center gap-2 shadow-sm">
           {/* Category tabs */}
           <div className="flex items-center gap-1 flex-wrap flex-1">
             {CATEGORIES.map((cat) => (
@@ -248,8 +248,8 @@ const Blogs = () => {
                 onClick={() => handleCategoryChange(cat.key)}
                 className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 ${
                   activeTab === cat.key
-                    ? 'bg-[#1E40AF] text-white shadow-sm'
-                    : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E40AF]'
+                    ? 'bg-secondary text-white shadow-sm'
+                    : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-secondary'
                 }`}
               >
                 <span className="material-symbols-outlined text-[14px]">{cat.icon}</span>
@@ -269,7 +269,7 @@ const Blogs = () => {
               placeholder="Search articles..."
               value={searchTerm}
               onChange={handleSearchChange}
-              className="w-full pl-9 pr-4 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl focus:ring-2 focus:ring-[#BFDBFE] focus:border-[#1E40AF] outline-none transition-all"
+              className="w-full pl-9 pr-4 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl focus:ring-2 focus:ring-[#BFDBFE] focus:border-secondary outline-none transition-all"
             />
           </div>
         </div>
@@ -277,16 +277,16 @@ const Blogs = () => {
 
       {/* ═══ RESULTS META ═══════════════════════════════════════════════════════ */}
       <section className="px-6 md:px-16 pb-4">
-        <div className="max-w-[1280px] mx-auto flex items-center justify-between">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
           <p className="text-sm font-bold text-[#0F172A]">
-            <span className="text-[#1E40AF]">{filtered.length}</span> Article{filtered.length !== 1 ? 's' : ''} available
+            <span className="text-secondary">{filtered.length}</span> Article{filtered.length !== 1 ? 's' : ''} available
           </p>
           {/* Sort */}
           <div className="relative">
             <select
               value={sortOrder}
               onChange={handleSortChange}
-              className="pl-3 pr-8 py-2 text-xs font-bold text-[#374151] bg-white border border-[#E2E8F0] rounded-xl appearance-none focus:ring-2 focus:ring-[#BFDBFE] focus:border-[#1E40AF] outline-none cursor-pointer"
+              className="pl-3 pr-8 py-2 text-xs font-bold text-[#374151] bg-white border border-[#E2E8F0] rounded-xl appearance-none focus:ring-2 focus:ring-[#BFDBFE] focus:border-secondary outline-none cursor-pointer"
             >
               {SORT_OPTIONS.map(o => <option key={o}>{o}</option>)}
             </select>
@@ -297,7 +297,7 @@ const Blogs = () => {
 
       {/* ═══ CARDS GRID ═════════════════════════════════════════════════════════ */}
       <section className="px-6 md:px-16 pb-8">
-        <div className="max-w-[1280px] mx-auto">
+        <div className="max-w-7xl mx-auto">
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {[1, 2, 3].map(n => <SkeletonCard key={n} />)}
@@ -320,7 +320,7 @@ const Blogs = () => {
         <section className="px-6 md:px-16 pb-20 flex justify-center">
           <button
             onClick={() => setPage(p => p + 1)}
-            className="inline-flex items-center gap-2 px-8 py-3 bg-white border border-[#BFDBFE] rounded-full text-sm font-black text-[#1E40AF] hover:bg-[#EFF6FF] transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-8 py-3 bg-white border border-[#BFDBFE] rounded-full text-sm font-black text-secondary hover:bg-[#EFF6FF] transition-colors shadow-sm"
           >
             <span className="material-symbols-outlined text-[16px]">format_list_bulleted</span>
             View All Articles

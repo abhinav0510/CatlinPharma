@@ -16,7 +16,6 @@ import com.catlin.backend.service.HtmlSanitizerService;
 
 @RestController
 @RequestMapping("/api/settings")
-@SuppressWarnings("null")
 public class SettingsController {
 
     private final SettingRepository settingRepository;

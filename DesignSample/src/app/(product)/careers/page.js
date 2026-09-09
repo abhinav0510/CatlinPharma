@@ -91,7 +91,7 @@ const Careers = () => {
           />
         </div>
 
-        <div className="max-w-[1320px] mx-auto px-4 md:px-8 relative z-20">
+        <div className="max-w-330 mx-auto px-4 md:px-8 relative z-20">
           {/* Pill Badge */}
           <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md border border-blue-200/80 text-[#1A60F6] px-3.5 py-1 rounded-full text-xs font-black shadow-2xs mb-5">
             <span className="material-symbols-outlined text-sm">work</span>
@@ -108,23 +108,23 @@ const Careers = () => {
           <div className="mb-3">
             <span className="text-sm font-extrabold text-[#1A60F6] relative pb-1">
               Join Our Mission
-              <span className="absolute bottom-0 left-0 w-full h-[2px] bg-[#1A60F6] rounded-full" />
+              <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#1A60F6] rounded-full" />
             </span>
           </div>
 
           {/* Paragraph */}
-          <p className="text-xs md:text-sm text-[#64748B] w-full max-w-[520px] leading-relaxed font-medium">
+          <p className="text-xs md:text-sm text-[#64748B] w-full max-w-130 leading-relaxed font-medium">
             We are always looking for passionate individuals dedicated to improving global health. Explore our open positions or send us your resume for future opportunities.
           </p>
         </div>
       </section>
 
       {/* ── MAIN CONTENT: 2-COLUMN SECTION ── */}
-      <main className="max-w-[1320px] mx-auto px-4 md:px-8 py-10 w-full flex-1">
+      <main className="max-w-330 mx-auto px-4 md:px-8 py-10 w-full flex-1">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* ── LEFT COLUMN: OPEN POSITIONS ── */}
-          <div className="lg:col-span-6 bg-white rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/40 p-6 md:p-8 flex flex-col justify-between min-h-[520px]">
+          <div className="lg:col-span-6 bg-white rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/40 p-6 md:p-8 flex flex-col justify-between min-h-130">
             <div>
               {/* Header */}
               <div className="flex items-center gap-3 mb-6">
@@ -133,7 +133,7 @@ const Careers = () => {
                 </div>
                 <div>
                   <h2 className="text-xl font-black text-[#0F172A] tracking-tight">Open Positions</h2>
-                  <div className="w-8 h-[3px] bg-[#1A60F6] rounded-full mt-1" />
+                  <div className="w-8 h-0.75 bg-[#1A60F6] rounded-full mt-1" />
                 </div>
               </div>
 
@@ -141,7 +141,7 @@ const Careers = () => {
               {jobsLoading ? (
                 <div className="space-y-4">
                   {[1, 2].map((n) => (
-                    <div key={n} className="p-6 rounded-2xl border border-gray-100 bg-gray-50/50 animate-pulse h-[130px]" />
+                    <div key={n} className="p-6 rounded-2xl border border-gray-100 bg-gray-50/50 animate-pulse h-32.5" />
                   ))}
                 </div>
               ) : availablePositions.length > 0 ? (
@@ -186,7 +186,7 @@ const Careers = () => {
                     <span className="material-symbols-outlined text-2xl">chair</span>
                   </div>
                   <h3 className="text-sm font-extrabold text-[#0F172A] mb-1.5">No Open Positions at the Moment</h3>
-                  <p className="text-xs text-[#64748B] w-full max-w-[360px] text-center leading-relaxed">
+                  <p className="text-xs text-[#64748B] w-full max-w-90 text-center leading-relaxed">
                     There are currently no specific open positions. However, we are always looking for great talent. Please use the general application form.
                   </p>
                 </div>
@@ -320,7 +320,7 @@ const Careers = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#1A60F6] hover:bg-blue-700 text-white font-bold py-3.5 px-6 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all hover:translate-y-[-1px] disabled:opacity-60 mt-2"
+                className="w-full bg-[#1A60F6] hover:bg-blue-700 text-white font-bold py-3.5 px-6 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all hover:-translate-y-px disabled:opacity-60 mt-2"
               >
                 <span className="material-symbols-outlined text-base">send</span>
                 {loading ? 'Submitting...' : 'Submit Application'}

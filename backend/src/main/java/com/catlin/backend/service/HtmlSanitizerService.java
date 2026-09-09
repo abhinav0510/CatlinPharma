@@ -73,8 +73,8 @@ public class HtmlSanitizerService {
     }
 
     /**
-     * Sanitizes plain text fields (e.g. titles, slugs, names, short descriptions).
-     * Completely strips all HTML tags and trims whitespace.
+     * Sanitizes plain text fields (e.g. titles, slugs, names, short descriptions, multiline side effects/usage instructions).
+     * Completely strips all HTML tags and trims whitespace, while preserving line breaks (\n and \r\n).
      */
     public String sanitizePlainText(String text) {
         if (text == null) {
@@ -84,7 +84,10 @@ public class HtmlSanitizerService {
         if (trimmed.isEmpty()) {
             return "";
         }
-        // Strip ALL HTML tags
-        return Jsoup.clean(trimmed, Safelist.none()).trim();
+        // Preserve line breaks (\n and \r\n) when sanitizing plain text
+        String newlineMarker = "___NL_MARKER_" + java.util.UUID.randomUUID().toString() + "___";
+        String withMarkers = trimmed.replace("\r\n", "\n").replace("\n", newlineMarker);
+        String cleaned = Jsoup.clean(withMarkers, Safelist.none());
+        return cleaned.replace(newlineMarker, "\n").trim();
     }
 }

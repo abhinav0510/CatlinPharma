@@ -19,6 +19,11 @@
       "name": "jwt.expiration",
       "type": "java.lang.Long",
       "description": "JWT expiration time in ms."
+    },
+    {
+      "name": "cors.allowed-origins",
+      "type": "java.lang.String",
+      "description": "Comma-separated list of allowed CORS origins."
     }
   ]
 }

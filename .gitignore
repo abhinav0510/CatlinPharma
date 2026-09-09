@@ -27,12 +27,17 @@ dist-ssr
 
 # Uploads directory
 uploads/
+dev-data/
 
 # Backups and archive artifacts
 backups/
 *.sql
 *.sql.gz
 *.tar.gz
+*.zip
+*.key
+*.pem
 manifest.log
 manifest.json
+
 

@@ -236,7 +236,7 @@ export default function AdminGallery() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 p-4 bg-[#FAFBFD] rounded-2xl border border-[#CBD5E1]">
                   {formData.imageUrls.map((url, idx) => (
                     <div key={idx} className="relative group rounded-xl overflow-hidden border border-[#E2E8F0] bg-white shadow-sm flex flex-col h-36 transition-all hover:shadow">
-                      <div className="flex-grow overflow-hidden bg-[#FAFBFD] flex items-center justify-center p-2">
+                      <div className="grow overflow-hidden bg-[#FAFBFD] flex items-center justify-center p-2">
                         <img src={`${url}`} className="w-full h-full object-contain rounded-lg" alt="" />
                       </div>
                       
@@ -333,7 +333,7 @@ export default function AdminGallery() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[700px]">
+          <table className="w-full text-left border-collapse min-w-175">
             <thead>
               <tr className="border-b border-[#E2E8F0] text-[#64748B] text-xs font-semibold uppercase tracking-wider">
                 <th className="py-4 px-6 w-28">Preview</th>

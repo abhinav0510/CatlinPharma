@@ -13,12 +13,22 @@ const parseIngredients = (raw) => {
   return raw.split(',').map(s => ({ name: s.trim(), strength: '', purpose: '' })).filter(r => r.name);
 };
 
-/* ─── Helper: split side-effects text into two columns ────────────────────── */
-const splitSideEffects = (text) => {
-  if (!text) return [[], []];
-  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+/* ─── Helper: parse side-effects text into two columns ────────────────────── */
+const parseSideEffects = (text) => {
+  const hasCustom = Boolean(text && text.trim());
+  const lines = hasCustom
+    ? text.split('\n').map(l => l.trim()).filter(Boolean)
+    : ["Drowsiness", "Dry mouth", "Dizziness", "Nausea", "Allergic reactions (rare)"];
+  
+  if (lines.length === 0) {
+    return { left: [], right: [] };
+  }
+
   const mid = Math.ceil(lines.length / 2);
-  return [lines.slice(0, mid), lines.slice(mid)];
+  return {
+    left: lines.slice(0, mid),
+    right: lines.slice(mid)
+  };
 };
 
 /* ─── Helper: parse usage instructions into bullet list ───────────────────── */
@@ -33,7 +43,7 @@ const ProductDetailModal = ({ product, onClose, categoryName = "Tablets" }) => {
   if (!product) return null;
 
   const ingredients = parseIngredients(product.ingredients);
-  const [leftEffects, rightEffects] = splitSideEffects(product.sideEffects);
+  const { left: leftEffects, right: rightEffects } = parseSideEffects(product.sideEffects);
   const usageLines = parseUsage(product.usageInstructions);
 
   return (
@@ -134,15 +144,30 @@ const ProductDetailModal = ({ product, onClose, categoryName = "Tablets" }) => {
             </div>
           </div>
 
-          {/* View Clinical Details CTA Button */}
+          {/* Download Product Description CTA Button */}
           <div className="relative z-10">
-            <button className="w-full bg-[#1D7A5F] hover:bg-[#15654E] text-white py-3 px-5 rounded-2xl flex items-center justify-between font-bold text-xs shadow-md shadow-teal-700/20 transition-all hover:-translate-y-px">
-              <span className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">description</span>
-                View Clinical Details
-              </span>
-              <span className="material-symbols-outlined text-base">arrow_forward</span>
-            </button>
+            {product.brochureUrl ? (
+              <a
+                href={product.brochureUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full bg-[#1D7A5F] hover:bg-[#15654E] text-white py-3 px-5 rounded-2xl flex items-center justify-between font-bold text-xs shadow-md shadow-teal-700/20 transition-all hover:-translate-y-px"
+              >
+                <span className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-base">download</span>
+                  Download Product Description
+                </span>
+                <span className="material-symbols-outlined text-base">open_in_new</span>
+              </a>
+            ) : (
+              <div className="w-full bg-[#E6F4EE]/60 text-[#1D7A5F]/70 py-3 px-5 rounded-2xl flex items-center justify-between font-semibold text-xs border border-teal-200/50 cursor-not-allowed">
+                <span className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-base">picture_as_pdf</span>
+                  Product Description Unavailable
+                </span>
+                <span className="text-[10px] uppercase font-bold text-[#1D7A5F]/50">No PDF</span>
+              </div>
+            )}
           </div>
 
         </div>
@@ -186,8 +211,8 @@ const ProductDetailModal = ({ product, onClose, categoryName = "Tablets" }) => {
               
               <div className="pl-11">
                 {/* 2 Columns Bullet Points */}
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-[#334155] font-medium">
-                  {leftEffects.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-[#334155] font-medium">
+                  {leftEffects.length > 0 && (
                     <ul className="space-y-1.5">
                       {leftEffects.map((item, i) => (
                         <li key={i} className="flex items-start gap-2">
@@ -196,15 +221,9 @@ const ProductDetailModal = ({ product, onClose, categoryName = "Tablets" }) => {
                         </li>
                       ))}
                     </ul>
-                  ) : (
-                    <ul className="space-y-1.5">
-                      <li className="flex items-start gap-2"><span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0" />Drowsiness</li>
-                      <li className="flex items-start gap-2"><span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0" />Dry mouth</li>
-                      <li className="flex items-start gap-2"><span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0" />Dizziness</li>
-                    </ul>
                   )}
 
-                  {rightEffects.length > 0 ? (
+                  {rightEffects.length > 0 && (
                     <ul className="space-y-1.5">
                       {rightEffects.map((item, i) => (
                         <li key={i} className="flex items-start gap-2">
@@ -212,11 +231,6 @@ const ProductDetailModal = ({ product, onClose, categoryName = "Tablets" }) => {
                           {item}
                         </li>
                       ))}
-                    </ul>
-                  ) : (
-                    <ul className="space-y-1.5">
-                      <li className="flex items-start gap-2"><span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0" />Nausea</li>
-                      <li className="flex items-start gap-2"><span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0" />Allergic reactions (rare)</li>
                     </ul>
                   )}
                 </div>
@@ -566,7 +580,7 @@ const CategoryPage = ({ params }) => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Search ${categoryName.toLowerCase()}...`}
-              className="w-full bg-white border border-gray-200/90 rounded-full pl-11 pr-4 py-2.5 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#1E7257] focus:ring-2 focus:ring-[#1E7257]/10 transition-all shadow-2xs"
+              className="w-full bg-white border border-[#CBD5E1] rounded-full pl-11 pr-4 py-2.5 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#1E7257] focus:ring-2 focus:ring-[#1E7257]/10 transition-all shadow-2xs"
             />
           </div>
 
@@ -637,21 +651,46 @@ const CategoryPage = ({ params }) => {
                     </p>
                   </div>
 
-                  {/* Bottom View Clinical Details Button */}
-                  <button
-                    onClick={() => openProductModal(product)}
-                    className="w-full bg-[#F0FDF4] hover:bg-[#DCFCE7] text-[#166534] py-2.5 px-4 rounded-2xl flex items-center justify-between font-bold text-xs transition-all border border-[#DCFCE7] shadow-2xs group/btn mt-auto"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-xl bg-[#DCFCE7] group-hover/btn:bg-[#BBF7D0] flex items-center justify-center text-[#15803D] transition-colors">
-                        <span className="material-symbols-outlined text-sm">description</span>
+                  {/* Bottom Actions: View Details + Download Description Buttons */}
+                  <div className="flex flex-col gap-2 mt-auto">
+                    <button
+                      onClick={() => openProductModal(product)}
+                      className="w-full bg-[#F0FDF4] hover:bg-[#DCFCE7] text-[#166534] py-2.5 px-4 rounded-2xl flex items-center justify-between font-bold text-xs transition-all border border-[#DCFCE7] shadow-2xs group/btn"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-xl bg-[#DCFCE7] group-hover/btn:bg-[#BBF7D0] flex items-center justify-center text-[#15803D] transition-colors">
+                          <span className="material-symbols-outlined text-sm">description</span>
+                        </div>
+                        <span>View Clinical Details</span>
                       </div>
-                      <span>View Clinical Details</span>
-                    </div>
-                    <span className="material-symbols-outlined text-base group-hover/btn:translate-x-1 transition-transform">
-                      arrow_forward
-                    </span>
-                  </button>
+                      <span className="material-symbols-outlined text-base group-hover/btn:translate-x-1 transition-transform">
+                        arrow_forward
+                      </span>
+                    </button>
+
+                    {product.brochureUrl ? (
+                      <a
+                        href={product.brochureUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full bg-white hover:bg-gray-50 text-[#0D6E52] py-2 px-4 rounded-2xl flex items-center justify-between font-semibold text-[11px] transition-all border border-teal-200/80 shadow-2xs"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="material-symbols-outlined text-sm text-[#0D6E52]">download</span>
+                          <span>Download Product Description</span>
+                        </div>
+                        <span className="material-symbols-outlined text-xs">open_in_new</span>
+                      </a>
+                    ) : (
+                      <div className="w-full bg-gray-50/50 text-[#94A3B8] py-2 px-4 rounded-2xl flex items-center justify-between font-medium text-[11px] border border-gray-200/50 select-none">
+                        <div className="flex items-center gap-2">
+                          <span className="material-symbols-outlined text-sm text-gray-300">picture_as_pdf</span>
+                          <span>Product Description</span>
+                        </div>
+                        <span className="text-[10px] text-gray-400">N/A</span>
+                      </div>
+                    )}
+                  </div>
 
                 </div>
 

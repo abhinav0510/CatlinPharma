@@ -113,7 +113,7 @@ export default function AdminLayout({ children }) {
             </span>
           </div>
         </header>
-        <main className="flex-grow overflow-y-auto p-8 bg-[#FAFBFD]">
+        <main className="grow overflow-y-auto p-8 bg-[#FAFBFD]">
           {children}
         </main>
       </div>

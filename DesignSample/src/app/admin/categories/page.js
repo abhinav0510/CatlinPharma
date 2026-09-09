@@ -236,7 +236,7 @@ export default function AdminCategories() {
         <div className="glass-panel bg-white p-6 rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden">
           <h2 className="text-lg font-bold text-primary mb-6 font-headline-md">Manage Categories</h2>
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[500px]">
+            <table className="w-full text-left border-collapse min-w-125">
               <thead>
                 <tr className="border-b border-[#E2E8F0] text-[#64748B] text-xs font-semibold uppercase tracking-wider">
                   <th className="py-3 px-4 w-20">Icon</th>

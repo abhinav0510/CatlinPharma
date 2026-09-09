@@ -3,6 +3,7 @@ package com.catlin.backend.service;
 import com.catlin.backend.entity.Media;
 import com.catlin.backend.repository.MediaRepository;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,9 +36,9 @@ public class FileStorageService {
     private final Path fileStorageLocation;
     private final MediaRepository mediaRepository;
 
-    public FileStorageService(MediaRepository mediaRepository) {
+    public FileStorageService(MediaRepository mediaRepository, @Value("${file.upload-dir:uploads}") String uploadDirProperty) {
         this.mediaRepository = mediaRepository;
-        this.fileStorageLocation = Paths.get("uploads").toAbsolutePath().normalize();
+        this.fileStorageLocation = Paths.get(uploadDirProperty).toAbsolutePath().normalize();
         try {
             Files.createDirectories(this.fileStorageLocation);
         } catch (Exception ex) {

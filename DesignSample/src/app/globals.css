@@ -37,16 +37,6 @@
   --radius-xl: 0.75rem;
   --radius-full: 9999px;
   
-  --spacing-gutter: 24px;
-  --spacing-base: 8px;
-  --spacing-margin-desktop: 64px;
-  --spacing-xl: 80px;
-  --spacing-margin-mobile: 20px;
-  --spacing-md: 24px;
-  --spacing-xs: 4px;
-  --spacing-lg: 48px;
-  --spacing-sm: 12px;
-  
   --font-display-lg: var(--font-manrope);
   --font-body-md: var(--font-inter);
   --font-body-lg: var(--font-inter);

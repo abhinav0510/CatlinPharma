@@ -17,6 +17,9 @@ export default function AdminSettings() {
     about_company_details: '',
     about_mission: '',
     about_vision: '',
+    about_what_we_do: '',
+    about_commitment: '',
+    about_rnd: '',
     about_values: ''
   });
   const [saving, setSaving] = useState(false);
@@ -192,7 +195,7 @@ export default function AdminSettings() {
           </h2>
           <div className="grid grid-cols-1 gap-6">
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Company Details</label>
+              <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">Company Details</label>
               <RichTextEditor 
                 name="about_company_details" 
                 value={settings.about_company_details} 
@@ -200,9 +203,10 @@ export default function AdminSettings() {
                 placeholder="Detailed description of the company..." 
               />
             </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Mission</label>
+                <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">Mission</label>
                 <RichTextEditor 
                   name="about_mission" 
                   value={settings.about_mission} 
@@ -211,7 +215,7 @@ export default function AdminSettings() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Vision</label>
+                <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">Vision</label>
                 <RichTextEditor 
                   name="about_vision" 
                   value={settings.about_vision} 
@@ -220,8 +224,40 @@ export default function AdminSettings() {
                 />
               </div>
             </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">What We Do</label>
+                <RichTextEditor 
+                  name="about_what_we_do" 
+                  value={settings.about_what_we_do} 
+                  onChange={handleChange} 
+                  placeholder="Describe key product portfolio and therapeutic areas..." 
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">Our Commitment</label>
+                <RichTextEditor 
+                  name="about_commitment" 
+                  value={settings.about_commitment} 
+                  onChange={handleChange} 
+                  placeholder="Describe manufacturing quality standards and compliance..." 
+                />
+              </div>
+            </div>
+
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Values / Principles</label>
+              <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">Research &amp; Development</label>
+              <RichTextEditor 
+                name="about_rnd" 
+                value={settings.about_rnd} 
+                onChange={handleChange} 
+                placeholder="R&D capabilities, synthesis, and formulation testing..." 
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">Values / Principles</label>
               <RichTextEditor 
                 name="about_values" 
                 value={settings.about_values} 
@@ -251,7 +287,7 @@ export default function AdminSettings() {
                 <div className="space-y-6">
                   {customFields.map(key => (
                     <div key={key} className="flex gap-4 items-start bg-[#FAFBFD] p-5 rounded-2xl border border-[#CBD5E1]">
-                      <div className="flex-grow space-y-4">
+                      <div className="grow space-y-4">
                         <input 
                           type="text" 
                           placeholder="Section Title (e.g., Our History)"

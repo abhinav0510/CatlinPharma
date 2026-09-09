@@ -51,7 +51,7 @@ const BlogDetail = ({ params }) => {
 
   if (loading) {
     return (
-      <div className="flex-grow pt-[120px] pb-xl px-margin-mobile md:px-margin-desktop max-w-4xl mx-auto w-full flex flex-col gap-6 animate-pulse">
+      <div className="grow pt-30 pb-xl px-margin-mobile md:px-margin-desktop max-w-4xl mx-auto w-full flex flex-col gap-6 animate-pulse">
         <div className="h-6 bg-surface-container rounded w-24 mb-4" />
         <div className="h-12 bg-surface-container rounded w-3/4 mb-4" />
         <div className="h-6 bg-surface-container rounded w-1/3 mb-8" />
@@ -65,7 +65,7 @@ const BlogDetail = ({ params }) => {
 
   if (error || !blog) {
     return (
-      <div className="flex-grow pt-[120px] pb-xl px-margin-mobile md:px-margin-desktop max-w-4xl mx-auto w-full text-center py-24">
+      <div className="grow pt-30 pb-xl px-margin-mobile md:px-margin-desktop max-w-4xl mx-auto w-full text-center py-24">
         <span className="material-symbols-outlined text-6xl text-error mb-4">error</span>
         <h1 className="font-headline-lg text-headline-lg text-primary mb-4 font-bold">Article Not Found</h1>
         <p className="font-body-lg text-on-surface-variant mb-8">We could not find the blog post you are looking for.</p>
@@ -77,7 +77,7 @@ const BlogDetail = ({ params }) => {
   }
 
   return (
-    <main className="flex-grow pt-[120px] pb-xl px-margin-mobile md:px-margin-desktop max-w-4xl mx-auto w-full">
+    <main className="grow pt-30 pb-xl px-margin-mobile md:px-margin-desktop max-w-4xl mx-auto w-full">
       <style dangerouslySetInnerHTML={{ __html: `
         .blog-rich-content a {
           color: #0A6EBD;
@@ -148,7 +148,7 @@ const BlogDetail = ({ params }) => {
         </div>
 
         {blog.imageUrl && (
-          <div className="mb-8 rounded-2xl overflow-hidden border border-outline-variant/30 bg-surface-container-low max-h-[460px] flex items-center justify-center">
+          <div className="mb-8 rounded-2xl overflow-hidden border border-outline-variant/30 bg-surface-container-low max-h-115 flex items-center justify-center">
             {blog.imageLink ? (
               <a 
                 href={blog.imageLink} 
@@ -160,7 +160,7 @@ const BlogDetail = ({ params }) => {
                 <img 
                   src={`${blog.imageUrl}`} 
                   alt={blog.title} 
-                  className="w-full h-full object-cover max-h-[460px] group-hover:brightness-95 transition-all duration-300" 
+                  className="w-full h-full object-cover max-h-115 group-hover:brightness-95 transition-all duration-300" 
                 />
                 <div className="absolute bottom-4 right-4 bg-black/70 text-white px-3 py-1.5 rounded-full font-label-md text-xs flex items-center gap-1.5 shadow-md">
                   <span className="material-symbols-outlined text-sm">open_in_new</span>
@@ -171,7 +171,7 @@ const BlogDetail = ({ params }) => {
               <img 
                 src={`${blog.imageUrl}`} 
                 alt={blog.title} 
-                className="w-full h-full object-cover max-h-[460px]" 
+                className="w-full h-full object-cover max-h-115" 
               />
             )}
           </div>

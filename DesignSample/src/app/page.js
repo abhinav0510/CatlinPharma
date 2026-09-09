@@ -70,7 +70,7 @@ const MolecularCanvas = () => {
             ctx.beginPath();
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(255, 255, 255, ${0.12 * (1 - dist / connectionDistance)})`; // White connection line
+            ctx.strokeStyle = `rgba(185, 227, 236, ${0.4 * (1 - dist / connectionDistance)})`; // #B9E3EC at 10-20% opacity
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -87,11 +87,17 @@ const MolecularCanvas = () => {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-75" />;
+  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-80" />;
 };
 
 // Glass Bubble Component for redone hero section
-const GlassBubble = ({ size, top, left, delay, duration, scale }) => {
+const GlassBubble = ({ size, top, left, delay, duration, scale, color = 'mint' }) => {
+  const gradientMap = {
+    mint: 'radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.95) 0%, rgba(223, 245, 240, 0.7) 40%, rgba(69, 201, 154, 0.35) 75%, rgba(32, 184, 176, 0.45) 100%)',
+    teal: 'radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.95) 0%, rgba(231, 244, 251, 0.7) 40%, rgba(32, 184, 176, 0.35) 75%, rgba(35, 142, 219, 0.45) 100%)',
+    blue: 'radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.95) 0%, rgba(231, 244, 251, 0.7) 40%, rgba(35, 142, 219, 0.3) 75%, rgba(35, 142, 219, 0.45) 100%)',
+  };
+
   return (
     <div
       className="absolute rounded-full pointer-events-none animate-float"
@@ -103,10 +109,10 @@ const GlassBubble = ({ size, top, left, delay, duration, scale }) => {
         animationDelay: delay,
         animationDuration: duration,
         transform: `scale(${scale})`,
-        background: 'radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.1) 45%, rgba(77, 131, 253, 0.08) 75%, rgba(77, 131, 253, 0.25) 100%)',
-        border: '1px solid rgba(255, 255, 255, 0.45)',
-        boxShadow: 'inset 0 0 12px rgba(255, 255, 255, 0.6), 0 8px 20px rgba(77, 131, 253, 0.08)',
-        backdropFilter: 'blur(1.5px)',
+        background: gradientMap[color] || gradientMap.mint,
+        border: '1px solid rgba(255, 255, 255, 0.8)',
+        boxShadow: 'inset 0 0 14px rgba(255, 255, 255, 0.9), 0 8px 24px rgba(32, 184, 176, 0.12)',
+        backdropFilter: 'blur(2px)',
         zIndex: 5,
       }}
     />
@@ -163,6 +169,88 @@ const categoryMedia = {
     desc: 'High quality formulations designed for optimal bioavailability.',
   }
 };
+
+// Esteemed Partners list
+const partnerLogos = [
+  {
+    name: 'Apollo Hospitals',
+    logo: (
+      <div className="flex items-center gap-2">
+        <div className="w-9 h-9 rounded-lg bg-emerald-50 text-[#00875A] flex items-center justify-center shrink-0">
+          <span className="material-symbols-outlined text-2xl font-bold">local_hospital</span>
+        </div>
+        <div className="flex flex-col leading-tight text-left">
+          <span className="text-base font-extrabold text-[#00875A] tracking-tight">Apollo</span>
+          <span className="text-[9px] font-bold text-[#0052CC] uppercase tracking-widest">HOSPITALS</span>
+        </div>
+      </div>
+    )
+  },
+  {
+    name: 'Max Healthcare',
+    logo: (
+      <div className="flex items-center gap-2.5">
+        <div className="w-9 h-9 bg-[#0B2545] rounded-lg flex items-center justify-center shrink-0 text-[#20B8B0]">
+          <span className="material-symbols-outlined text-xl">health_and_safety</span>
+        </div>
+        <div className="flex flex-col leading-tight text-left">
+          <span className="text-lg font-black text-[#0B2545] tracking-tight">MAX</span>
+          <span className="text-[9px] font-semibold text-[#526780]">Healthcare</span>
+        </div>
+      </div>
+    )
+  },
+  {
+    name: 'Fortis Hospitals',
+    logo: (
+      <div className="flex items-center gap-2.5">
+        <div className="w-9 h-9 rounded-lg bg-emerald-50 text-[#107C41] flex items-center justify-center shrink-0">
+          <span className="material-symbols-outlined text-2xl font-bold">diversity_1</span>
+        </div>
+        <div className="flex flex-col leading-tight text-left">
+          <span className="text-base font-extrabold text-[#107C41] tracking-tight">Fortis</span>
+          <span className="text-[9px] font-bold text-[#D83B01] uppercase tracking-widest">HOSPITALS</span>
+        </div>
+      </div>
+    )
+  },
+  {
+    name: 'Cipla',
+    logo: (
+      <div className="flex flex-col items-center justify-center leading-tight">
+        <span className="text-2xl font-black text-[#0284C7] tracking-tight">Cipla</span>
+        <span className="text-[10px] italic text-[#64748B] font-medium mt-0.5">Caring for life</span>
+      </div>
+    )
+  },
+  {
+    name: 'SRL Diagnostics',
+    logo: (
+      <div className="flex items-center gap-2">
+        <span className="material-symbols-outlined text-2xl text-[#2563EB]">biotech</span>
+        <div className="flex flex-col leading-tight text-left">
+          <span className="text-lg font-black text-[#1E3A8A] tracking-tight">SRL</span>
+          <span className="text-[9px] font-bold text-[#2563EB] tracking-wider">Diagnostics</span>
+          <span className="text-[8px] text-emerald-600 font-medium">Trusted by millions</span>
+        </div>
+      </div>
+    )
+  },
+  {
+    name: 'AIIMS New Delhi',
+    logo: (
+      <div className="flex items-center gap-2.5">
+        <div className="w-9 h-9 rounded-full bg-blue-50 border border-blue-200 text-[#1E3A8A] flex items-center justify-center shrink-0">
+          <span className="material-symbols-outlined text-xl">medical_services</span>
+        </div>
+        <div className="flex flex-col leading-tight text-left">
+          <span className="text-base font-black text-[#1E3A8A] tracking-tight">AIIMS</span>
+          <span className="text-[9px] font-bold text-[#64748B]">New Delhi</span>
+        </div>
+      </div>
+    )
+  }
+];
 
 // Interactive 3D Parallax Card for About us section
 const AboutInteractiveCard = () => {
@@ -428,26 +516,20 @@ function Home() {
         </div>
       </div>
 
-      {/* Fixed Sticky Header Navigation (Dynamic Island Style) */}
+      {/* Fixed Sticky Header Navigation */}
       <header
-        className={`fixed z-50 transition-all duration-500 ease-in-out flex justify-center ${isScrolled
+        className={`fixed z-50 transition-all duration-500 ease-in-out flex justify-center ${
+          isScrolled
             ? 'top-3 inset-x-4 md:inset-x-8'
             : 'top-6 md:top-8 inset-x-6 md:inset-x-12 bg-transparent'
-          }`}
+        }`}
       >
         <div
-          className={`w-full flex justify-between items-center transition-all duration-500 ease-in-out ${isScrolled
-              ? 'max-w-[1280px] py-2.5 px-6 md:px-8 rounded-full shadow-2xl backdrop-blur-xl'
+          className={`w-full flex justify-between items-center transition-all duration-500 ease-in-out ${
+            isScrolled
+              ? 'max-w-7xl py-2.5 px-6 md:px-8 rounded-full shadow-lg backdrop-blur-xl bg-white/90 border border-white/80'
               : 'max-w-[1440px] py-0 px-0 bg-transparent shadow-none'
-            }`}
-          style={{
-            background: isScrolled
-              ? 'linear-gradient(135deg, rgba(125, 211, 252, 0.95) 0%, rgba(134, 239, 172, 0.95) 50%, rgba(248, 250, 252, 0.98) 100%)'
-              : 'transparent',
-            boxShadow: isScrolled
-              ? '0 20px 35px -10px rgba(125, 211, 252, 0.35), 0 10px 25px -10px rgba(134, 239, 172, 0.25)'
-              : 'none'
-          }}
+          }`}
         >
           {/* Left Catlin Logo */}
           <Link href="/" className="flex items-center gap-3 select-none group">
@@ -459,60 +541,51 @@ function Home() {
               />
             </div>
             <div className="flex flex-col leading-none">
-              <span className={`text-2xl md:text-3xl font-extrabold tracking-tight transition-colors duration-300 ${isScrolled ? 'text-[#164649]' : 'text-[#0F172A]'
-                }`} style={{ fontFamily: 'var(--font-manrope), sans-serif' }}>
+              <span className="text-2xl md:text-3xl font-extrabold tracking-tight text-[#10243F] transition-colors duration-300" style={{ fontFamily: 'var(--font-manrope), sans-serif' }}>
                 Catlin
               </span>
-              <span className={`text-[9px] md:text-[10px] tracking-[0.22em] font-bold uppercase transition-colors duration-300 mt-0.5 ${isScrolled ? 'text-[#0284C7]' : 'text-[#64748B]'
-                }`}>
+              <span className="text-[9px] md:text-[10px] tracking-[0.22em] font-bold uppercase text-[#20B8B0] transition-colors duration-300 mt-0.5">
                 PHARMACEUTICALS
               </span>
             </div>
           </Link>
 
           {/* Center Navigation Capsule */}
-          <nav className={`hidden md:flex items-center gap-1 transition-all duration-300 ${isScrolled
-              ? 'bg-white/90 backdrop-blur-md shadow-xs px-6 py-2 rounded-full'
-              : 'bg-white shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-slate-100/80 px-2 py-1.5 rounded-full'
-            }`}>
-            <Link href="/" className={`text-sm font-bold px-5 py-2 rounded-full transition-all ${isScrolled
-                ? 'text-[#0F172A] hover:text-[#0284C7] hover:bg-sky-50/50'
-                : 'bg-gradient-to-r from-[#67d1df] via-[#61bdb6] to-[#93C5FD] text-[#0284C7] shadow-xs'
-              }`}>Home</Link>
-            <a href="#about" className={`text-sm font-semibold px-4 md:px-5 py-2 rounded-full transition-all ${isScrolled ? 'text-slate-700 hover:text-[#0284C7] hover:bg-sky-50/50' : 'text-[#334155] hover:text-[#0284C7] hover:bg-sky-50/50'
-              }`}>About</a>
-            <a href="#products" className={`text-sm font-semibold px-4 md:px-5 py-2 rounded-full transition-all ${isScrolled ? 'text-slate-700 hover:text-[#0284C7] hover:bg-sky-50/50' : 'text-[#334155] hover:text-[#0284C7] hover:bg-sky-50/50'
-              }`}>Products</a>
-            <a href="#rd" className={`text-sm font-semibold px-4 md:px-5 py-2 rounded-full transition-all ${isScrolled ? 'text-slate-700 hover:text-[#0284C7] hover:bg-sky-50/50' : 'text-[#334155] hover:text-[#0284C7] hover:bg-sky-50/50'
-              }`}>R&D</a>
-            <a href="#careers" className={`text-sm font-semibold px-4 md:px-5 py-2 rounded-full transition-all ${isScrolled ? 'text-slate-700 hover:text-[#0284C7] hover:bg-sky-50/50' : 'text-[#334155] hover:text-[#0284C7] hover:bg-sky-50/50'
-              }`}>Careers</a>
-            <a href="#contact" onClick={(e) => scrollToContact(e)} className={`text-sm font-semibold px-4 md:px-5 py-2 rounded-full transition-all ${isScrolled ? 'text-slate-700 hover:text-[#0284C7] hover:bg-sky-50/50' : 'text-[#334155] hover:text-[#0284C7] hover:bg-sky-50/50'
-              }`}>Contact</a>
+          <nav className="hidden md:flex items-center gap-1.5 bg-white/90 backdrop-blur-md shadow-[0_8px_30px_rgba(16,36,63,0.06)] border border-white/80 px-3 py-1.5 rounded-full">
+            <Link href="/" className="text-sm font-bold px-6 py-2 rounded-full bg-gradient-to-r from-[#45C99A] via-[#20B8B0] to-[#238EDB] text-white shadow-sm shadow-teal-500/20 transition-all">
+              Home
+            </Link>
+            <a href="#about" className="text-sm font-semibold px-4 md:px-5 py-2 rounded-full text-[#10243F] hover:text-[#20B8B0] hover:bg-[#EEF8FA] transition-all">
+              About
+            </a>
+            <a href="#products" className="text-sm font-semibold px-4 md:px-5 py-2 rounded-full text-[#10243F] hover:text-[#20B8B0] hover:bg-[#EEF8FA] transition-all">
+              Products
+            </a>
+            <a href="#rd" className="text-sm font-semibold px-4 md:px-5 py-2 rounded-full text-[#10243F] hover:text-[#20B8B0] hover:bg-[#EEF8FA] transition-all">
+              R&D
+            </a>
+            <a href="#careers" className="text-sm font-semibold px-4 md:px-5 py-2 rounded-full text-[#10243F] hover:text-[#20B8B0] hover:bg-[#EEF8FA] transition-all">
+              Careers
+            </a>
+            <a href="#contact" onClick={(e) => scrollToContact(e)} className="text-sm font-semibold px-4 md:px-5 py-2 rounded-full text-[#10243F] hover:text-[#20B8B0] hover:bg-[#EEF8FA] transition-all">
+              Contact
+            </a>
           </nav>
 
           {/* Right Icon Actions */}
           <div className="flex items-center gap-3">
-            {/* Mail button */}
             <button
               aria-label="Messages"
               onClick={(e) => scrollToContact(e)}
-              className={`w-11 h-11 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all cursor-pointer hover:scale-105 ${isScrolled
-                  ? 'bg-white text-sky-500 shadow-sm hover:bg-sky-50/50'
-                  : 'bg-white shadow-[0_8px_25px_rgba(0,0,0,0.06)] border border-slate-100/80 text-sky-500 hover:bg-sky-50/50'
-                }`}
+              className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-white shadow-[0_8px_25px_rgba(16,36,63,0.08)] border border-white/80 text-[#20B8B0] hover:text-[#238EDB] hover:scale-105 transition-all flex items-center justify-center cursor-pointer"
             >
-              <span className="material-symbols-outlined text-2xl font-bold bg-gradient-to-r from-cyan-500 to-blue-500 bg-clip-text text-transparent">mail</span>
+              <span className="material-symbols-outlined text-2xl font-bold">mail</span>
             </button>
 
-            {/* Mobile Drawer trigger button */}
             <button
               aria-label="Open menu"
               onClick={() => setIsMenuOpen(true)}
-              className={`w-11 h-11 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all shadow-sm hover:scale-105 cursor-pointer md:hidden ${isScrolled
-                  ? 'bg-white text-sky-500 hover:bg-sky-50/50'
-                  : 'bg-white shadow-[0_8px_25px_rgba(0,0,0,0.06)] border border-slate-100/80 text-[#3B71F3] hover:bg-sky-50/50'
-                }`}
+              className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-white shadow-[0_8px_25px_rgba(16,36,63,0.08)] border border-white/80 text-[#10243F] hover:text-[#20B8B0] transition-all flex items-center justify-center cursor-pointer md:hidden"
             >
               <span className="material-symbols-outlined text-xl font-bold">menu</span>
             </button>
@@ -521,59 +594,84 @@ function Home() {
       </header>
 
       {/* Main card container */}
-      <div className="relative w-full rounded-[2rem] md:rounded-[3rem] bg-linear-to-br from-[#4D83FD] to-[#3B71F3] overflow-hidden shadow-2xl border border-white/10 mt-0">
+      <div className="relative w-full rounded-[2rem] md:rounded-[3rem] bg-gradient-to-br from-[#F8FCFD] via-[#EEF8FA] via-[#E7F4FB] to-[#DFF5F0] overflow-hidden shadow-xl border border-[#20B8B0]/20 mt-0">
 
-        {/* Particle Network Canvas Background */}
+        {/* Molecular particle network canvas */}
         <MolecularCanvas />
 
+        {/* Ambient Radial Color Highlights */}
+        <div className="absolute top-0 right-0 w-[55%] h-[70%] bg-[radial-gradient(ellipse_at_80%_30%,rgba(35,142,219,0.18)_0%,transparent_60%)] pointer-events-none z-0" />
+        <div className="absolute bottom-0 right-0 w-[60%] h-[60%] bg-[radial-gradient(ellipse_at_85%_85%,rgba(69,201,154,0.22)_0%,transparent_60%)] pointer-events-none z-0" />
+        
+        {/* Subtle Background Waves */}
+        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden opacity-60">
+          <svg viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full object-cover">
+            <path d="M-100 650 Q 300 400 700 600 T 1550 500" stroke="url(#wave1)" strokeWidth="2.5" fill="none" opacity="0.6" />
+            <path d="M-50 720 Q 350 480 800 650 T 1600 580" stroke="url(#wave2)" strokeWidth="2" fill="none" opacity="0.4" />
+            <path d="M 400 850 Q 850 450 1450 700" stroke="url(#wave1)" strokeWidth="3" fill="none" opacity="0.5" />
+            <defs>
+              <linearGradient id="wave1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#45C99A" stopOpacity="0.4" />
+                <stop offset="50%" stopColor="#20B8B0" stopOpacity="0.6" />
+                <stop offset="100%" stopColor="#238EDB" stopOpacity="0.5" />
+              </linearGradient>
+              <linearGradient id="wave2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#20B8B0" stopOpacity="0.3" />
+                <stop offset="100%" stopColor="#238EDB" stopOpacity="0.4" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
         {/* Floating Glass Bubbles */}
-        <GlassBubble size="80px" top="15%" left="52%" delay="0s" duration="7s" scale={1.0} />
-        <GlassBubble size="40px" top="22%" left="66%" delay="1.5s" duration="5.5s" scale={0.8} />
-        <GlassBubble size="50px" top="50%" left="54%" delay="0.8s" duration="8s" scale={0.9} />
-        <GlassBubble size="90px" top="70%" left="53%" delay="2s" duration="9s" scale={1.1} />
-        <GlassBubble size="45px" top="36%" left="91%" delay="2.5s" duration="6.5s" scale={0.85} />
-        <GlassBubble size="110px" top="82%" left="82%" delay="1s" duration="7.5s" scale={1.05} />
-        <GlassBubble size="60px" top="75%" left="49%" delay="3.2s" duration="8.5s" scale={0.95} />
+        <GlassBubble size="85px" top="12%" left="53%" delay="0s" duration="7s" scale={1.0} color="teal" />
+        <GlassBubble size="42px" top="20%" left="68%" delay="1.5s" duration="5.5s" scale={0.8} color="blue" />
+        <GlassBubble size="55px" top="48%" left="57%" delay="0.8s" duration="8s" scale={0.9} color="mint" />
+        <GlassBubble size="95px" top="68%" left="54%" delay="2s" duration="9s" scale={1.1} color="teal" />
+        <GlassBubble size="48px" top="34%" left="92%" delay="2.5s" duration="6.5s" scale={0.85} color="mint" />
+        <GlassBubble size="115px" top="78%" left="79%" delay="1s" duration="7.5s" scale={1.05} color="mint" />
+        <GlassBubble size="65px" top="72%" left="48%" delay="3.2s" duration="8.5s" scale={0.95} color="blue" />
 
         {/* HERO CONTENT SECTION */}
-        <section
-          className="relative w-full min-h-[90vh] flex items-center justify-center overflow-hidden pt-36 pb-24 md:pt-40 md:pb-28 px-6 md:px-16"
-        >
-          {/* Abstract background graphics */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.15)_0%,transparent_50%)] pointer-events-none" />
-
-          <div className="max-w-[1280px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center relative z-10">
+        <section className="relative w-full min-h-[88vh] flex items-center justify-center overflow-hidden pt-36 pb-24 md:pt-40 md:pb-28 px-6 md:px-16 z-10">
+          <div className="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center relative z-10">
+            
             {/* Left Column: Text & CTA */}
             <div className="lg:col-span-7 flex flex-col items-start animate-on-scroll">
-              {/* Tag Pill */}
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/15 text-white rounded-full text-xs font-semibold uppercase tracking-wider border border-white/20 backdrop-blur-xs mb-8">
-                <span className="text-sm">💙</span>
-                <span className="tracking-widest">Trusted Professionals</span>
+              
+              {/* Tag / Badge Pill */}
+              <div className="inline-flex items-center gap-2.5 px-4 py-2 bg-white/90 text-[#20B8B0] rounded-full text-xs font-bold uppercase tracking-wider border border-[#20B8B0]/25 backdrop-blur-md shadow-xs mb-8">
+                <div className="w-5 h-5 rounded-full bg-[#E7F4FB] text-[#20B8B0] flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-xs font-extrabold">verified</span>
+                </div>
+                <span className="tracking-widest">TRUSTED PROFESSIONALS</span>
               </div>
 
               {/* Title */}
               <h1
-                className="text-5xl md:text-7xl font-black text-white leading-[1.05] tracking-tight mb-8 select-none"
-                style={{ fontFamily: 'var(--font-manrope), sans-serif' }}
+                className="text-5xl md:text-7xl font-extrabold text-[#10243F] leading-[1.08] tracking-tight mb-8 select-none"
+                style={{ fontFamily: 'Inter, var(--font-manrope), sans-serif', letterSpacing: '-1.5px' }}
               >
                 Advanced Care <br />
-                For Better Health
+                <span className="bg-gradient-to-r from-[#45C99A] via-[#20B8B0] to-[#238EDB] bg-clip-text text-transparent">
+                  For Better Health
+                </span>
               </h1>
 
               {/* Description */}
-              <p className="text-sm md:text-base text-white/85 leading-relaxed mb-10 max-w-[576px]">
+              <p className="text-base text-[#526780] leading-[1.75] mb-10 max-w-[576px] font-normal">
                 Discover a healthcare experience uniquely tailored to your needs. Our dedicated team is here to provide you with personalized care, ensuring your well-being at every step.
               </p>
 
-              {/* Action Buttons */}
+              {/* Action Button */}
               <div className="flex flex-col sm:flex-row gap-5 w-full sm:w-auto">
                 <a
                   href="#products"
-                  className="h-14 pl-8 pr-2 bg-white hover:bg-gray-50 text-[#3B71F3] rounded-full font-bold text-xs tracking-widest flex items-center justify-between gap-6 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 group"
+                  className="h-14 pl-8 pr-2 bg-gradient-to-r from-[#45C99A] via-[#20B8B0] to-[#238EDB] hover:opacity-95 text-white rounded-full font-bold text-xs tracking-widest flex items-center justify-between gap-6 transition-all shadow-lg shadow-teal-500/20 hover:shadow-xl hover:-translate-y-0.5 group"
                 >
                   <span>GET STARTED</span>
-                  <span className="w-10 h-10 rounded-full bg-[#4D83FD] text-white flex items-center justify-center group-hover:bg-[#3B71F3] transition-all">
-                    <span className="material-symbols-outlined text-lg">arrow_forward</span>
+                  <span className="w-10 h-10 rounded-full bg-white text-[#20B8B0] flex items-center justify-center shadow-xs group-hover:scale-105 transition-all">
+                    <span className="material-symbols-outlined text-lg font-bold">arrow_forward</span>
                   </span>
                 </a>
               </div>
@@ -581,46 +679,47 @@ function Home() {
 
             {/* Right Column: Premium Product Centerpiece & Video thumbnail */}
             <div className="lg:col-span-5 flex justify-center lg:justify-end animate-on-scroll relative">
-              {/* Central Glow Effect behind bottle */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-white/20 rounded-full blur-3xl pointer-events-none z-0" />
+              {/* Central Soft Ambient Glow behind bottle */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-88 h-88 bg-gradient-to-r from-[#45C99A]/20 via-[#20B8B0]/20 to-[#238EDB]/20 rounded-full blur-3xl pointer-events-none z-0" />
 
-              <div className="relative w-full max-w-[420px] aspect-[4/5] flex items-center justify-center z-10">
+              <div className="relative w-full max-w-[430px] aspect-[4/5] flex items-center justify-center z-10">
                 {/* Centerpiece Image */}
                 <img
                   alt="Catlin NeoQ10 Supplement Bottle"
-                  className="w-[85%] h-auto object-contain drop-shadow-[0_25px_60px_rgba(0,0,0,0.25)] hover:scale-103 transition-transform duration-1000 rotate-[3deg] select-none animate-float"
+                  className="w-[88%] h-auto object-contain drop-shadow-[0_25px_50px_rgba(32,184,176,0.18)] hover:scale-103 transition-transform duration-1000 rotate-[3deg] select-none animate-float"
                   src="/assets/catlin_supplement_bottle.png"
                 />
 
                 {/* Floating Video Preview Card */}
-                <div className="absolute right-[-20px] top-[22%] md:right-[-10px] bg-white/95 p-3 rounded-2xl shadow-xl border border-white/50 flex flex-col items-center gap-2 w-[140px] z-30 hover:scale-105 transition-all duration-300">
-                  <div className="relative rounded-xl overflow-hidden aspect-video w-full bg-gray-100 flex items-center justify-center">
+                <div className="absolute right-[-15px] top-[18%] md:right-[-5px] bg-white/95 p-2.5 rounded-2xl shadow-xl shadow-slate-900/5 border border-white flex flex-col items-center gap-2 w-[145px] z-30 hover:scale-105 transition-all duration-300">
+                  <div className="relative rounded-xl overflow-hidden aspect-video w-full bg-slate-100 flex items-center justify-center">
                     <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?q=80&w=200&auto=format&fit=crop" alt="Video preview" className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-black/10 flex items-center justify-center">
-                      <span className="w-7 h-7 rounded-full bg-[#4D83FD] text-white flex items-center justify-center shadow-md">
+                    <div className="absolute inset-0 bg-black/15 flex items-center justify-center">
+                      <span className="w-7 h-7 rounded-full bg-[#20B8B0] text-white flex items-center justify-center shadow-md">
                         <span className="material-symbols-outlined text-xs font-bold">play_arrow</span>
                       </span>
                     </div>
                   </div>
-                  <span className="text-[9px] font-bold text-gray-700 uppercase tracking-widest text-center">Formula Video</span>
+                  <span className="text-[9px] font-extrabold text-[#10243F] uppercase tracking-widest text-center">FORMULA VIDEO</span>
                 </div>
               </div>
             </div>
+
           </div>
 
           {/* Floating Vertical Social Pill */}
-          <div className="absolute bottom-8 right-8 flex flex-col gap-4 bg-white/10 border border-white/20 backdrop-blur-md px-3 py-5 rounded-full shadow-lg z-30">
-            <a href="#" aria-label="Facebook" className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[#4D83FD] hover:bg-gray-100 transition-all hover:scale-110 shadow-xs">
+          <div className="absolute bottom-8 right-8 flex flex-col gap-4 bg-white/90 border border-white/80 backdrop-blur-md px-3 py-5 rounded-full shadow-lg shadow-teal-900/5 z-30">
+            <a href="#" aria-label="Facebook" className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[#20B8B0] hover:text-[#238EDB] hover:bg-teal-50 transition-all hover:scale-110 shadow-xs border border-gray-100">
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                 <path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z" />
               </svg>
             </a>
-            <a href="#" aria-label="Instagram" className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[#4D83FD] hover:bg-gray-100 transition-all hover:scale-110 shadow-xs">
+            <a href="#" aria-label="Instagram" className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[#20B8B0] hover:text-[#238EDB] hover:bg-teal-50 transition-all hover:scale-110 shadow-xs border border-gray-100">
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                 <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
               </svg>
             </a>
-            <a href="#" aria-label="LinkedIn" className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[#4D83FD] hover:bg-gray-100 transition-all hover:scale-110 shadow-xs">
+            <a href="#" aria-label="LinkedIn" className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[#20B8B0] hover:text-[#238EDB] hover:bg-teal-50 transition-all hover:scale-110 shadow-xs border border-gray-100">
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                 <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
               </svg>
@@ -635,7 +734,7 @@ function Home() {
 
         {/* Floating Stats Bar Section */}
         <section className="bg-white py-12 px-6 md:px-16 border-b border-gray-100 rounded-3xl shadow-sm mb-16">
-          <div className="max-w-[1280px] mx-auto animate-on-scroll">
+          <div className="max-w-7xl mx-auto animate-on-scroll">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
               <div>
                 <h3 className="text-3xl md:text-4xl font-extrabold text-primary mb-1">25+</h3>
@@ -658,7 +757,7 @@ function Home() {
         </section>
 
         {/* REDESIGNED ABOUT SECTION */}
-        <section id="about" className="max-w-[1280px] mx-auto px-6 md:px-12 py-20 animate-on-scroll">
+        <section id="about" className="max-w-7xl mx-auto px-6 md:px-12 py-20 animate-on-scroll">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 
             <div className="lg:col-span-5 space-y-6">
@@ -697,6 +796,31 @@ function Home() {
 
         </section>
 
+        {/* ESTEEMED PARTNERS CAROUSEL SECTION */}
+        <section className="max-w-7xl mx-auto px-6 md:px-12 py-16 animate-on-scroll">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-[#10243F] tracking-tight">
+              Our Esteemed Partners
+            </h2>
+            <div className="w-12 h-1 bg-[#20B8B0] rounded-full mx-auto my-3" />
+            <p className="text-sm md:text-base text-[#526780]">
+              Partnering with trusted organizations to advance healthcare and wellbeing.
+            </p>
+          </div>
+
+          {/* Partners Logos Carousel / Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
+            {partnerLogos.map((partner, index) => (
+              <div
+                key={index}
+                className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md hover:border-[#20B8B0]/40 transition-all duration-300 flex items-center justify-center min-h-[96px] group select-none hover:-translate-y-0.5"
+              >
+                {partner.logo}
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* FLOWCHART SECTION: OUR JOURNEY (From Research to Patient) */}
         <section className="bg-linear-to-b from-[#FAFBFD] to-[#FFFFFF] py-24 px-6 md:px-12 border-y border-[#E2E8F0] relative overflow-hidden">
           {/* Background DNA double helix on the left */}
@@ -724,7 +848,7 @@ function Home() {
             </svg>
           </div>
 
-          <div className="max-w-[1280px] mx-auto animate-on-scroll relative z-10">
+          <div className="max-w-7xl mx-auto animate-on-scroll relative z-10">
             <div className="text-center max-w-2xl mx-auto mb-20">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#EFF6FF] text-[#2563EB] rounded-full text-xs font-bold uppercase tracking-wider mb-4">
                 <span className="material-symbols-outlined text-base">track_changes</span>
@@ -797,7 +921,7 @@ function Home() {
         </section>
 
         {/* REDESIGNED OUR PRODUCTS SECTION */}
-        <section id="products" className="max-w-[1280px] mx-auto px-6 md:px-12 py-24 relative overflow-hidden animate-on-scroll">
+        <section id="products" className="max-w-7xl mx-auto px-6 md:px-12 py-24 relative overflow-hidden animate-on-scroll">
 
           {/* Abstract Molecular Wireframe in the bottom-left corner */}
           <div className="absolute -bottom-12 -left-12 w-64 h-64 opacity-[0.22] pointer-events-none z-0 text-[#3B82F6] select-none">
@@ -821,7 +945,7 @@ function Home() {
 
             {/* Left Column */}
             <div className="lg:col-span-5 flex flex-col justify-center space-y-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#E0EAFF] text-[#1E40AF] rounded-full text-xs font-bold uppercase tracking-wider w-fit">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-100/60 text-[#1E40AF] rounded-full text-xs font-bold uppercase tracking-wider w-fit">
                 <span className="material-symbols-outlined text-sm font-bold">sell</span>
                 Our Products
               </div>
@@ -908,7 +1032,7 @@ function Home() {
                           </div>
 
                           {/* Description */}
-                          <p className="text-xs text-[#64748B] leading-relaxed max-w-[65%]">
+                          <p className="text-xs text-[#64748B] leading-relaxed max-w-xs">
                             {c.headline || media.desc}
                           </p>
                         </div>
@@ -989,7 +1113,7 @@ function Home() {
 
         {/* REDESIGNED MANUFACTURING EXCELLENCE */}
         <section id="manufacturing" className="bg-[#F8FAFC] py-20 px-6 md:px-12 border-y border-[#E2E8F0]">
-          <div className="max-w-[1280px] mx-auto animate-on-scroll">
+          <div className="max-w-7xl mx-auto animate-on-scroll">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 
               <div className="lg:col-span-5 space-y-6">
@@ -1033,7 +1157,7 @@ function Home() {
                     }
                   ].map((bullet, idx) => (
                     <div key={idx} className="flex items-start gap-4">
-                      <div className="w-10 h-10 rounded-full bg-[#E0EAFF] flex items-center justify-center text-[#1E40AF] shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-blue-100/60 flex items-center justify-center text-[#1E40AF] shrink-0">
                         <span className="material-symbols-outlined text-xl">{bullet.icon}</span>
                       </div>
                       <div className="space-y-0.5">
@@ -1077,7 +1201,7 @@ function Home() {
                         key={idx}
                         className="bg-white/95 backdrop-blur-md p-3 md:p-4 rounded-2xl border border-blue-50/50 shadow-[0_8px_30px_rgba(59,113,243,0.06)] flex items-center gap-4 transition-all duration-300 hover:scale-[1.02]"
                       >
-                        <div className="w-10 h-10 rounded-xl bg-[#E0EAFF] flex items-center justify-center text-[#1E40AF] shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-blue-100/60 flex items-center justify-center text-[#1E40AF] shrink-0">
                           <span className="material-symbols-outlined text-xl">{stat.icon}</span>
                         </div>
                         <div>
@@ -1111,7 +1235,7 @@ function Home() {
         </section>
 
         {/* REDESIGNED R&D AND INNOVATION */}
-        <section id="rd" className="max-w-[1280px] mx-auto px-6 md:px-12 py-20 animate-on-scroll">
+        <section id="rd" className="max-w-7xl mx-auto px-6 md:px-12 py-20 animate-on-scroll">
           <div className="bg-linear-to-br from-[#EBF2FF] via-[#F3F7FF] to-[#FAFBFD] rounded-3xl p-8 md:p-12 relative overflow-hidden shadow-sm border border-white/50">
             {/* Background 3D ornaments and grid meshes */}
             {/* Top-Right DNA double helix */}
@@ -1171,12 +1295,12 @@ function Home() {
                     Innovation Today, <br className="hidden md:inline" />Healthier Tomorrow
                   </h2>
                   <div className="flex items-center gap-1">
-                    <div className="w-14 h-[3px] bg-[#1E40AF] rounded-full"></div>
-                    <div className="w-[5px] h-[5px] bg-[#1E40AF] rounded-full"></div>
+                    <div className="w-14 h-0.75 bg-[#1E40AF] rounded-full"></div>
+                    <div className="w-1.25 h-1.25 bg-[#1E40AF] rounded-full"></div>
                   </div>
                 </div>
 
-                <p className="text-sm md:text-base text-[#475569] leading-relaxed max-w-[540px]">
+                <p className="text-sm md:text-base text-[#475569] leading-relaxed max-w-135">
                   Our R&D team is dedicated to discovering new molecules and improving existing formulations to address complex global health challenges with molecular precision.
                 </p>
 
@@ -1218,10 +1342,10 @@ function Home() {
               {/* Right Column */}
               <div className="lg:col-span-5 relative flex justify-center items-center">
                 {/* Rotating dashed outer ring */}
-                <div className="absolute w-[360px] h-[360px] border-[1.5px] border-dashed border-[#2563EB]/20 rounded-full animate-[spin_40s_linear_infinite] pointer-events-none select-none"></div>
+                <div className="absolute w-90 h-90 border-[1.5px] border-dashed border-[#2563EB]/20 rounded-full animate-[spin_40s_linear_infinite] pointer-events-none select-none"></div>
 
                 {/* Static decorative points on the dashed ring */}
-                <div className="absolute w-[360px] h-[360px] rounded-full pointer-events-none select-none">
+                <div className="absolute w-90 h-90 rounded-full pointer-events-none select-none">
                   <div className="absolute top-[12%] left-[12%] w-2 h-2 bg-[#2563EB]/70 rounded-full"></div>
                   <div className="absolute bottom-[20%] right-[10%] w-2 h-2 bg-[#2563EB]/70 rounded-full"></div>
                   <div className="absolute top-[50%] right-0 translate-x-1 w-2.5 h-2.5 bg-[#2563EB] rounded-full shadow-sm"></div>
@@ -1230,7 +1354,7 @@ function Home() {
                 {/* Inner solid border wrapper */}
                 <div className="relative p-3.5 rounded-full border border-[#2563EB]/15 z-10 bg-white/10 backdrop-blur-2xs">
                   {/* The main circular image container */}
-                  <div className="w-[300px] h-[300px] md:w-[320px] md:h-[320px] rounded-full overflow-hidden border-[6px] border-white shadow-2xl relative">
+                  <div className="w-75 h-75 md:w-80 md:h-80 rounded-full overflow-hidden border-[6px] border-white shadow-2xl relative">
                     {/* Light blue border glow inside the white border */}
                     <div className="absolute inset-0 rounded-full border-2 border-[#2563EB]/40 z-10 pointer-events-none"></div>
                     <img
@@ -1273,8 +1397,8 @@ function Home() {
             </svg>
           </div>
 
-          <div className="max-w-[1280px] mx-auto animate-on-scroll relative z-10">
-            <div className="text-center max-w-[576px] mx-auto mb-20">
+          <div className="max-w-7xl mx-auto animate-on-scroll relative z-10">
+            <div className="text-center max-w-144 mx-auto mb-20">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#EFF6FF] text-[#2563EB] rounded-full text-xs font-bold uppercase tracking-wider mb-4">
                 <span className="material-symbols-outlined text-base">verified_user</span>
                 Why Choose Catlin
@@ -1305,7 +1429,7 @@ function Home() {
               ].map((item, idx) => (
                 <div key={idx} className="bg-white/80 backdrop-blur-xs border border-[#E2E8F0] p-8 pt-10 pb-8 rounded-3xl flex flex-col items-center text-center relative group hover:shadow-xl hover:border-blue-100 transition-all duration-300">
                   {/* Icon Container */}
-                  <div className="w-16 h-16 rounded-full bg-[#E0EAFF] text-[#1E40AF] flex items-center justify-center mb-6 group-hover:scale-105 transition-transform duration-300">
+                  <div className="w-16 h-16 rounded-full bg-blue-100/60 text-[#1E40AF] flex items-center justify-center mb-6 group-hover:scale-105 transition-transform duration-300">
                     <span className="material-symbols-outlined text-3xl font-light">{item.icon}</span>
                   </div>
 
@@ -1313,7 +1437,7 @@ function Home() {
                   <div className="w-8 h-[2px] bg-[#2563EB] rounded-full mb-4"></div>
 
                   <h3 className="font-extrabold text-base text-[#0F172A] mb-3">{item.title}</h3>
-                  <p className="text-xs text-[#64748B] leading-relaxed max-w-[200px] mx-auto">{item.desc}</p>
+                  <p className="text-xs text-[#64748B] leading-relaxed max-w-50 mx-auto">{item.desc}</p>
 
                   {/* Faint Step Number Watermark */}
                   <div className="text-3xl font-black text-[#F1F5F9] select-none mt-6 group-hover:text-blue-50/50 transition-colors duration-300">{item.number}</div>
@@ -1337,7 +1461,7 @@ function Home() {
             </svg>
           </div>
 
-          <div className="max-w-[1280px] mx-auto animate-on-scroll relative z-10">
+          <div className="max-w-7xl mx-auto animate-on-scroll relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
 
               {/* Latest News Column */}
@@ -1353,14 +1477,14 @@ function Home() {
                       <h3 className="font-black text-3xl md:text-4xl text-[#0D304D] leading-tight" style={{ fontFamily: 'var(--font-manrope), sans-serif' }}>
                         Stay Updated with <span className="text-[#1E40AF]">Catlin</span>
                       </h3>
-                      <p className="text-sm text-[#475569] leading-relaxed max-w-[420px]">
+                      <p className="text-sm text-[#475569] leading-relaxed max-w-105">
                         Discover our latest announcements, product launches, and milestones.
                       </p>
                     </div>
 
                     <Link
                       href="/blogs"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] hover:bg-[#E0EAFF] rounded-full text-xs font-bold transition-all h-10 w-fit shrink-0 group/btn shadow-xs"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] hover:bg-blue-100/60 rounded-full text-xs font-bold transition-all h-10 w-fit shrink-0 group/btn shadow-xs"
                     >
                       <span>View All Articles</span>
                       <span className="material-symbols-outlined text-sm transition-transform group-hover/btn:translate-x-0.5">arrow_forward</span>
@@ -1387,7 +1511,7 @@ function Home() {
                   ].map((news, idx) => (
                     <div key={idx} className="bg-white border border-[#E2E8F0] p-6 rounded-2xl flex flex-col sm:flex-row gap-6 hover:shadow-md hover:border-blue-100 transition-all duration-300 relative group">
                       <div className="relative shrink-0 select-none">
-                        <div className="w-full sm:w-32 h-44 sm:h-24 md:w-36 md:h-28 rounded-2xl overflow-hidden bg-[#E0EAFF]">
+                        <div className="w-full sm:w-32 h-44 sm:h-24 md:w-36 md:h-28 rounded-2xl overflow-hidden bg-blue-100/60">
                           <img
                             src={news.img}
                             alt={news.title}
@@ -1418,7 +1542,7 @@ function Home() {
               </div>
 
               {/* Join Our Mission / Careers Column */}
-              <div id="careers" className="lg:col-span-6 bg-linear-to-br from-[#FFFFFF] to-[#F1F5F9] border border-[#E2E8F0] p-8 md:p-12 rounded-[2.5rem] flex flex-col justify-between shadow-xs relative overflow-hidden group select-none">
+              <div id="careers" className="lg:col-span-6 bg-linear-to-br from-[#FFFFFF] to-[#F1F5F9] border border-[#E2E8F0] p-8 md:p-12 rounded-4xl flex flex-col justify-between shadow-xs relative overflow-hidden group select-none">
                 {/* Background decorative elements */}
                 <img
                   src="/assets/about_dna_bg.png"
@@ -1449,7 +1573,7 @@ function Home() {
                     <div className="w-10 h-[3px] bg-[#1E40AF] rounded-full"></div>
                   </div>
 
-                  <p className="text-sm md:text-base text-[#475569] leading-relaxed max-w-[448px]">
+                  <p className="text-sm md:text-base text-[#475569] leading-relaxed max-w-112">
                     Be a part of a global team that is passionate about making healthcare accessible, reliable, and precise. Discover a platform to excel and grow with us.
                   </p>
 
@@ -1485,8 +1609,8 @@ function Home() {
         </section>
 
         {/* INQUIRY / CONTACT SECTION */}
-        <section id="contact" className="max-w-[1280px] mx-auto px-6 md:px-12 py-20 animate-on-scroll">
-          <div className="bg-[#FAFBFD] border border-[#E2E8F0] p-8 md:p-12 lg:p-16 rounded-[2.5rem] shadow-xs relative overflow-hidden">
+        <section id="contact" className="max-w-7xl mx-auto px-6 md:px-12 py-20 animate-on-scroll">
+          <div className="bg-[#FAFBFD] border border-[#E2E8F0] p-8 md:p-12 lg:p-16 rounded-4xl shadow-xs relative overflow-hidden">
             {/* Background DNA double helix near center-right */}
             <img
               src="/assets/about_dna_bg.png"
@@ -1517,7 +1641,7 @@ function Home() {
                   {/* Line Divider */}
                   <div className="w-10 h-1 bg-[#2563EB] rounded-full my-5"></div>
 
-                  <p className="text-xs md:text-sm text-[#64748B] leading-relaxed max-w-[280px]">
+                  <p className="text-xs md:text-sm text-[#64748B] leading-relaxed max-w-70">
                     Get expert advice or request product dossiers and commercial quotes.
                   </p>
 
@@ -1669,7 +1793,7 @@ function Home() {
 
       {/* FOOTER */}
       <footer className="w-full pt-16 pb-8 px-6 md:px-12 bg-white border-t border-[#E2E8F0]">
-        <div className="max-w-[1280px] mx-auto">
+        <div className="max-w-7xl mx-auto">
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-8">
             {/* Logo and Description */}
@@ -1798,13 +1922,13 @@ function Home() {
               </div>
               <div>
                 <h3 className="font-extrabold text-sm text-[#0F172A]">Stay Updated</h3>
-                <p className="text-[11px] text-[#64748B] mt-0.5 max-w-[320px] md:max-w-[420px]">
+                <p className="text-[11px] text-[#64748B] mt-0.5 max-w-80 md:max-w-105">
                   Subscribe to our newsletter to get the latest updates on our products and innovations.
                 </p>
               </div>
             </div>
 
-            <div className="relative max-w-[320px] md:max-w-[380px] w-full flex items-center z-10">
+            <div className="relative max-w-80 md:max-w-95 w-full flex items-center z-10">
               <input
                 type="email"
                 placeholder="Enter your email address"
