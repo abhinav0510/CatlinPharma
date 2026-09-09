@@ -4,6 +4,10 @@ import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useSettings } from '../hooks/useSettings';
 import { fetchApi } from '../utils/api';
+import dynamic from 'next/dynamic';
+import NavigationDrawer from '../components/NavigationDrawer';
+
+const CatlinBiotech3D = dynamic(() => import('../components/CatlinBiotech3D'), { ssr: false });
 
 
 const MolecularCanvas = () => {
@@ -466,55 +470,8 @@ function Home() {
 
   return (
     <div className="bg-[#FAFBFD] min-h-screen font-body-md text-[#1E293B] p-4 md:p-6">
-      {/* NavigationDrawer Panel */}
-      <div
-        className={`fixed inset-0 z-[60] bg-black/35 backdrop-blur-xs transition-opacity duration-500 ${isMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
-        onClick={() => setIsMenuOpen(false)}
-      ></div>
-
-      <div className={`fixed top-0 left-0 z-[61] w-[85%] max-w-[360px] h-full bg-white shadow-2xl transition-transform duration-500 ease-out flex flex-col overflow-y-auto ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="flex flex-col p-6 space-y-4 h-full relative">
-          <div className="flex justify-between items-center mb-6">
-            <div className="flex items-center gap-3">
-              <img src="/assets/catlin_logo.png" alt="Catlin Logo" className="h-9 w-auto object-contain drop-shadow-xs" />
-              <h2 className="font-headline-lg text-xl font-bold text-[#1E40AF]">Catlin Pharma</h2>
-            </div>
-            <button onClick={() => setIsMenuOpen(false)} className="p-2 text-[#64748B] hover:bg-gray-100 rounded-full">
-              <span className="material-symbols-outlined">close</span>
-            </button>
-          </div>
-          <nav className="flex flex-col space-y-2">
-            <Link href="/" className="text-[#1E293B] p-4 flex items-center gap-4 hover:bg-primary/5 rounded-xl hover:text-primary transition-colors font-medium" onClick={() => setIsMenuOpen(false)}>
-              <span className="material-symbols-outlined text-secondary">home</span>
-              <span className="font-body-lg">Home</span>
-            </Link>
-            <Link href="/about" className="text-[#1E293B] p-4 flex items-center gap-4 hover:bg-primary/5 rounded-xl hover:text-primary transition-colors font-medium" onClick={() => setIsMenuOpen(false)}>
-              <span className="material-symbols-outlined text-secondary">info</span>
-              <span className="font-body-lg">About Us</span>
-            </Link>
-            <a className="text-[#1E293B] p-4 flex items-center gap-4 hover:bg-primary/5 rounded-xl hover:text-primary transition-colors font-medium" href="#products" onClick={() => setIsMenuOpen(false)}>
-              <span className="material-symbols-outlined text-secondary">medication</span>
-              <span className="font-body-lg">Products</span>
-            </a>
-            <a className="text-[#1E293B] p-4 flex items-center gap-4 hover:bg-primary/5 rounded-xl hover:text-primary transition-colors font-medium" href="#rd" onClick={() => setIsMenuOpen(false)}>
-              <span className="material-symbols-outlined text-secondary">biotech</span>
-              <span className="font-body-lg">R&D and Innovation</span>
-            </a>
-            <a className="text-[#1E293B] p-4 flex items-center gap-4 hover:bg-primary/5 rounded-xl hover:text-primary transition-colors font-medium" href="#manufacturing" onClick={() => setIsMenuOpen(false)}>
-              <span className="material-symbols-outlined text-secondary">factory</span>
-              <span className="font-body-lg">Manufacturing</span>
-            </a>
-            <a href="#careers" className="text-[#1E293B] p-4 flex items-center gap-4 hover:bg-primary/5 rounded-xl hover:text-primary transition-colors font-medium" onClick={() => setIsMenuOpen(false)}>
-              <span className="material-symbols-outlined text-secondary">work</span>
-              <span className="font-body-lg">Careers</span>
-            </a>
-            <a className="text-[#1E293B] p-4 flex items-center gap-4 hover:bg-primary/5 rounded-xl hover:text-primary transition-colors font-medium" href="#contact" onClick={(e) => { setIsMenuOpen(false); scrollToContact(e); }}>
-              <span className="material-symbols-outlined text-secondary">mail</span>
-              <span className="font-body-lg">Contact Us</span>
-            </a>
-          </nav>
-        </div>
-      </div>
+      {/* NavigationDrawer Component */}
+      <NavigationDrawer isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
 
       {/* Fixed Sticky Header Navigation */}
       <header
@@ -561,15 +518,15 @@ function Home() {
             <a href="#products" className="text-sm font-semibold px-4 md:px-5 py-2 rounded-full text-[#10243F] hover:text-[#20B8B0] hover:bg-[#EEF8FA] transition-all">
               Products
             </a>
-            <a href="#rd" className="text-sm font-semibold px-4 md:px-5 py-2 rounded-full text-[#10243F] hover:text-[#20B8B0] hover:bg-[#EEF8FA] transition-all">
-              R&D
-            </a>
-            <a href="#careers" className="text-sm font-semibold px-4 md:px-5 py-2 rounded-full text-[#10243F] hover:text-[#20B8B0] hover:bg-[#EEF8FA] transition-all">
-              Careers
-            </a>
-            <a href="#contact" onClick={(e) => scrollToContact(e)} className="text-sm font-semibold px-4 md:px-5 py-2 rounded-full text-[#10243F] hover:text-[#20B8B0] hover:bg-[#EEF8FA] transition-all">
-              Contact
-            </a>
+            <Link href="/dealers" className="text-sm font-semibold px-4 md:px-5 py-2 rounded-full text-[#10243F] hover:text-[#20B8B0] hover:bg-[#EEF8FA] transition-all">
+              Dealers
+            </Link>
+            <Link href="/blogs" className="text-sm font-semibold px-4 md:px-5 py-2 rounded-full text-[#10243F] hover:text-[#20B8B0] hover:bg-[#EEF8FA] transition-all">
+              Blogs
+            </Link>
+            <Link href="/gallery" className="text-sm font-semibold px-4 md:px-5 py-2 rounded-full text-[#10243F] hover:text-[#20B8B0] hover:bg-[#EEF8FA] transition-all">
+              Media
+            </Link>
           </nav>
 
           {/* Right Icon Actions */}
@@ -788,7 +745,7 @@ function Home() {
             </div>
 
             <div className="lg:col-span-7 relative flex justify-center">
-              <AboutInteractiveCard />
+              <CatlinBiotech3D />
             </div>
 
           </div>
@@ -1899,6 +1856,45 @@ function Home() {
                   </a>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Stay Updated Newsletter Banner */}
+          <div className="bg-[#FAFBFD] border-y border-[#E2E8F0] py-8 my-10 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 px-6 md:px-12 rounded-2xl shadow-xs">
+            {/* Background 3D glass molecule and pill */}
+            <img
+              src="/assets/about_molecule_right.png"
+              className="absolute right-[15%] top-[-1.5rem] w-32 h-auto opacity-[0.24] pointer-events-none select-none z-0 animate-about-mol-right"
+              alt="Molecule"
+            />
+            <img
+              src="/assets/about_pill.png"
+              className="absolute right-[4%] bottom-[-1.5rem] w-24 h-auto opacity-[0.20] rotate-[15deg] pointer-events-none select-none z-0 animate-about-pill"
+              alt="Pill"
+            />
+
+            <div className="flex items-center gap-4 relative z-10 w-full md:w-auto">
+              <div className="w-12 h-12 rounded-full bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0 shadow-xs">
+                <span className="material-symbols-outlined text-xl">mail</span>
+              </div>
+              <div>
+                <h3 className="font-extrabold text-sm text-[#0F172A]">Stay Updated</h3>
+                <p className="text-[11px] text-[#64748B] mt-0.5 max-w-80 md:max-w-105">
+                  Subscribe to our newsletter to get the latest updates on our products and innovations.
+                </p>
+              </div>
+            </div>
+
+            <div className="relative max-w-80 md:max-w-95 w-full flex items-center z-10">
+              <input
+                type="email"
+                placeholder="Enter your email address"
+                className="w-full pl-5 pr-28 py-3 bg-white border border-[#E2E8F0] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] rounded-full text-[11px] outline-none transition-all placeholder:text-[#94A3B8] text-[#0F172A] font-semibold shadow-xs"
+              />
+              <button className="absolute right-1 top-1 bottom-1 bg-[#1E40AF] hover:bg-[#1D4ED8] text-white px-5 rounded-full font-bold text-[10px] flex items-center gap-1 transition-all">
+                Subscribe
+                <span className="material-symbols-outlined text-xs">arrow_forward</span>
+              </button>
             </div>
           </div>
 

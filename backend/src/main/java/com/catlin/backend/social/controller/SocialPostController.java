@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin/social")
+@RequestMapping("/api/admin/social/posts")
 public class SocialPostController {
 
     private final SocialPostService postService;
@@ -19,29 +19,29 @@ public class SocialPostController {
         this.postService = postService;
     }
 
-    @PostMapping("/posts")
+    @PostMapping
     public ResponseEntity<SocialPost> createPost(@RequestBody @NonNull SocialPostRequest request) {
         SocialPost post = postService.createPost(request);
         return ResponseEntity.ok(post);
     }
 
-    @GetMapping("/posts")
+    @GetMapping
     public ResponseEntity<List<SocialPost>> getAllPosts() {
         return ResponseEntity.ok(postService.getAllPosts());
     }
 
-    @GetMapping("/posts/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<SocialPost> getPost(@PathVariable @NonNull Long id) {
         return ResponseEntity.ok(postService.getPost(id));
     }
 
-    @PostMapping("/posts/{id}/publish")
+    @PostMapping("/{id}/publish")
     public ResponseEntity<SocialPost> publishPost(@PathVariable @NonNull Long id) {
         postService.publishPost(id);
         return ResponseEntity.ok(postService.getPost(id)); // Return updated state
     }
 
-    @PostMapping("/posts/{id}/retry")
+    @PostMapping("/{id}/retry")
     public ResponseEntity<SocialPost> retryFailed(@PathVariable @NonNull Long id) {
         postService.retryFailed(id);
         return ResponseEntity.ok(postService.getPost(id)); // Return updated state

@@ -38,6 +38,7 @@ export default function AdminLayout({ children }) {
     { name: 'Dashboard', path: '/admin/dashboard', icon: 'dashboard' },
     { name: 'Products', path: '/admin/products', icon: 'medication' },
     { name: 'Categories', path: '/admin/categories', icon: 'category' },
+    { name: 'Dealers', path: '/admin/dealers', icon: 'storefront' },
     { name: 'Blogs', path: '/admin/blogs', icon: 'article' },
     { name: 'Gallery', path: '/admin/gallery', icon: 'photo_library' },
     { name: 'Media Library', path: '/admin/media', icon: 'perm_media' },

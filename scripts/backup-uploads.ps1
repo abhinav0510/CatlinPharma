@@ -42,7 +42,7 @@ try {
 } catch {
     Write-Error "[ERROR] Exception during uploads tar integrity check: $_"
     Remove-Item $BackupPath -Force
-    exit 1
+    exit 1 
 }
 
 $FileItem = Get-Item $BackupPath

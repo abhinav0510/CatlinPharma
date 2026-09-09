@@ -20,7 +20,19 @@ export default function AdminSettings() {
     about_what_we_do: '',
     about_commitment: '',
     about_rnd: '',
-    about_values: ''
+    about_values: '',
+    stat_years: '',
+    stat_products: '',
+    stat_countries: '',
+    stat_commitment: '',
+    about_feature_1_title: '',
+    about_feature_1_desc: '',
+    about_feature_2_title: '',
+    about_feature_2_desc: '',
+    about_feature_3_title: '',
+    about_feature_3_desc: '',
+    about_feature_4_title: '',
+    about_feature_4_desc: ''
   });
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -264,6 +276,147 @@ export default function AdminSettings() {
                 onChange={handleChange} 
                 placeholder="Quality, Integrity, Innovation..." 
               />
+            </div>
+
+            {/* About Page Statistics */}
+            <div className="mt-6 border-t border-[#E2E8F0] pt-6">
+              <h3 className="text-sm font-bold text-primary mb-4 flex items-center gap-2">
+                <span className="material-symbols-outlined text-base">bar_chart</span> Statistics &amp; Metrics
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#475569] mb-1">Years of Excellence</label>
+                  <input 
+                    type="text" 
+                    name="stat_years" 
+                    value={settings.stat_years || ''} 
+                    onChange={handleChange} 
+                    placeholder="20+"
+                    className="w-full px-3 py-2 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0F172A]" 
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#475569] mb-1">Quality Products</label>
+                  <input 
+                    type="text" 
+                    name="stat_products" 
+                    value={settings.stat_products || ''} 
+                    onChange={handleChange} 
+                    placeholder="300+"
+                    className="w-full px-3 py-2 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0F172A]" 
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#475569] mb-1">Countries Served</label>
+                  <input 
+                    type="text" 
+                    name="stat_countries" 
+                    value={settings.stat_countries || ''} 
+                    onChange={handleChange} 
+                    placeholder="25+"
+                    className="w-full px-3 py-2 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0F172A]" 
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#475569] mb-1">Commitment to Quality</label>
+                  <input 
+                    type="text" 
+                    name="stat_commitment" 
+                    value={settings.stat_commitment || ''} 
+                    onChange={handleChange} 
+                    placeholder="100%"
+                    className="w-full px-3 py-2 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0F172A]" 
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* About Page Feature Cards */}
+            <div className="mt-6 border-t border-[#E2E8F0] pt-6">
+              <h3 className="text-sm font-bold text-primary mb-4 flex items-center gap-2">
+                <span className="material-symbols-outlined text-base">grid_view</span> Key Feature Cards (4 Cards)
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl space-y-2">
+                  <span className="text-xs font-bold text-[#0D9488]">Card 1</span>
+                  <input 
+                    type="text" 
+                    name="about_feature_1_title" 
+                    value={settings.about_feature_1_title || ''} 
+                    onChange={handleChange} 
+                    placeholder="Quality Assured"
+                    className="w-full px-3 py-1.5 bg-white border border-[#CBD5E1] rounded-lg text-xs font-bold" 
+                  />
+                  <input 
+                    type="text" 
+                    name="about_feature_1_desc" 
+                    value={settings.about_feature_1_desc || ''} 
+                    onChange={handleChange} 
+                    placeholder="All our products are manufactured under strict quality standards."
+                    className="w-full px-3 py-1.5 bg-white border border-[#CBD5E1] rounded-lg text-xs" 
+                  />
+                </div>
+
+                <div className="p-4 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl space-y-2">
+                  <span className="text-xs font-bold text-[#0D9488]">Card 2</span>
+                  <input 
+                    type="text" 
+                    name="about_feature_2_title" 
+                    value={settings.about_feature_2_title || ''} 
+                    onChange={handleChange} 
+                    placeholder="Scientifically Formulated"
+                    className="w-full px-3 py-1.5 bg-white border border-[#CBD5E1] rounded-lg text-xs font-bold" 
+                  />
+                  <input 
+                    type="text" 
+                    name="about_feature_2_desc" 
+                    value={settings.about_feature_2_desc || ''} 
+                    onChange={handleChange} 
+                    placeholder="Evidence-based formulations for effective and safe results."
+                    className="w-full px-3 py-1.5 bg-white border border-[#CBD5E1] rounded-lg text-xs" 
+                  />
+                </div>
+
+                <div className="p-4 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl space-y-2">
+                  <span className="text-xs font-bold text-[#0D9488]">Card 3</span>
+                  <input 
+                    type="text" 
+                    name="about_feature_3_title" 
+                    value={settings.about_feature_3_title || ''} 
+                    onChange={handleChange} 
+                    placeholder="Advanced Manufacturing"
+                    className="w-full px-3 py-1.5 bg-white border border-[#CBD5E1] rounded-lg text-xs font-bold" 
+                  />
+                  <input 
+                    type="text" 
+                    name="about_feature_3_desc" 
+                    value={settings.about_feature_3_desc || ''} 
+                    onChange={handleChange} 
+                    placeholder="State-of-the-art facilities and cutting-edge technology."
+                    className="w-full px-3 py-1.5 bg-white border border-[#CBD5E1] rounded-lg text-xs" 
+                  />
+                </div>
+
+                <div className="p-4 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl space-y-2">
+                  <span className="text-xs font-bold text-[#0D9488]">Card 4</span>
+                  <input 
+                    type="text" 
+                    name="about_feature_4_title" 
+                    value={settings.about_feature_4_title || ''} 
+                    onChange={handleChange} 
+                    placeholder="Better Health Outcomes"
+                    className="w-full px-3 py-1.5 bg-white border border-[#CBD5E1] rounded-lg text-xs font-bold" 
+                  />
+                  <input 
+                    type="text" 
+                    name="about_feature_4_desc" 
+                    value={settings.about_feature_4_desc || ''} 
+                    onChange={handleChange} 
+                    placeholder="Committed to delivering products that improve and save lives."
+                    className="w-full px-3 py-1.5 bg-white border border-[#CBD5E1] rounded-lg text-xs" 
+                  />
+                </div>
+              </div>
             </div>
             
             {/* Custom About Fields */}

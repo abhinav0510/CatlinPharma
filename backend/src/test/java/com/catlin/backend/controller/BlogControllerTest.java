@@ -2,12 +2,14 @@ package com.catlin.backend.controller;
 
 import com.catlin.backend.entity.Blog;
 import com.catlin.backend.repository.BlogRepository;
+import com.catlin.backend.service.HtmlSanitizerService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.mockito.Spy;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -28,6 +30,9 @@ class BlogControllerTest {
 
     @Mock
     private BlogRepository blogRepository;
+
+    @Spy
+    private HtmlSanitizerService htmlSanitizerService = new HtmlSanitizerService();
 
     @InjectMocks
     private BlogController blogController;
