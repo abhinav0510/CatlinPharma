@@ -16,9 +16,9 @@ if (Test-Path $EnvFile) {
     }
 }
 
-$DbContainer = if ($env:DB_CONTAINER) { $env:DB_CONTAINER } else { "catlin-mysql" }
-$DbName = if ($env:DB_NAME) { $env:DB_NAME } else { "catlin_cms" }
-$DbUser = if ($env:DB_USER) { $env:DB_USER } else { "catlin_user" }
+$DbContainer = if ($env:DB_CONTAINER) { $env:DB_CONTAINER } else { "pharma-mysql" }
+$DbName = if ($env:DB_NAME) { $env:DB_NAME } else { "pharma_cms" }
+$DbUser = if ($env:DB_USER) { $env:DB_USER } else { "pharma_user" }
 $DbPassword = $env:DB_PASSWORD
 $BackupDir = if ($env:BACKUP_DIR) { $env:BACKUP_DIR } else { Join-Path $ProjectDir "backups\db" }
 $ManifestFile = if ($env:MANIFEST_FILE) { $env:MANIFEST_FILE } else { Join-Path $ProjectDir "backups\manifest.log" }
@@ -32,7 +32,7 @@ New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $ManifestFile) | Out-Null
 
 $Timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
-$BackupFilename = "catlin_db_${Timestamp}.sql.gz"
+$BackupFilename = "pharma_db_${Timestamp}.sql.gz"
 $BackupPath = Join-Path $BackupDir $BackupFilename
 
 Write-Host "[INFO] Starting database backup for '${DbName}' from container '${DbContainer}'..."

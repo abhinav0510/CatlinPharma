@@ -1,0 +1,104 @@
+"use client";
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { apiJson } from '../../../utils/api';
+import { money } from '../../../utils/billing';
+import { Card, Notice } from '../../../components/admin/ui';
+import { startPage } from '../../../components/admin/roles';
+import { TYPE_LABELS } from '../../../components/admin/inquiryLabels';
+
+export default function AdminDashboard() {
+  const router = useRouter();
+  const [stats, setStats] = useState(null);
+  const [settings, setSettings] = useState({});
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    Promise.all([apiJson('/api/settings'), apiJson('/api/account')])
+      .then(async ([c, me]) => {
+        // Factory and field staff have their own start page
+        const other = startPage(me, c);
+        if (other) { router.replace(other); return; }
+        setSettings(c);
+        setStats(await apiJson('/api/dashboard/stats'));
+      })
+      .catch((e) => setError(e.message));
+  }, [router]);
+
+  if (error) return <Notice notice={{ ok: false, text: error }} />;
+  if (!stats) return <p className="text-sm text-[#64748B]">Loading...</p>;
+
+  const isAdmin = Array.isArray(stats.recentInquiries);
+  const stock = settings.billing_enabled !== 'false' && stats.stock;
+  const tiles = [
+    ...(stock ? [
+      ['Sales today', money(stock.salesToday), '/admin/billing'],
+      ['Money due', money(stock.outstanding), '/admin/billing'],
+      ['Low stock', stock.lowStock, '/admin/stock', stock.lowStock > 0],
+      ['Batches expired / within 90 days', `${stock.expired} / ${stock.expiringSoon}`, '/admin/stock', stock.expired > 0],
+    ] : []),
+  ];
+  // The billing counter has no access to the website pages
+  if (!stats.stock || isAdmin) tiles.push(
+    ['Active products', `${stats.activeProducts} of ${stats.totalProducts}`, '/admin/products'],
+    ['Dealers', stats.dealers, '/admin/dealers'],
+  );
+  if (isAdmin) tiles.push(
+    ['Unread inquiries', stats.pendingInquiries, '/admin/inquiries'],
+    ['Open safety reports', stats.openSafetyReports, '/admin/inquiries', stats.openSafetyReports > 0],
+  );
+  const todo = isAdmin ? [
+    [settings.site_name, 'Enter your company name, logo and colours', '/admin/settings'],
+    [settings.contact_email && settings.contact_phone && settings.office_address, 'Add your contact e-mail, phone and address', '/admin/settings'],
+    [settings.drug_license, 'Add your drug licence number', '/admin/settings'],
+    [!stock || settings.company_gstin, 'Add your GSTIN (without it, invoices are issued without GST)', '/admin/settings'],
+    [stats.activeProducts > 0, 'Publish your first product', '/admin/products'],
+    [settings.privacy_policy, 'Review the draft privacy policy with your lawyer and save your own version', '/admin/settings'],
+    [stats.emailAlertsConfigured, 'Set up e-mail alerts for new inquiries (SMTP settings on the server, see README)', null],
+  ].filter(([done]) => !done) : [];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {tiles.map(([label, value, href, alert]) => (
+          <Link key={label} href={href} className={`bg-white rounded-2xl border p-6 shadow-sm hover:shadow-md transition-shadow ${alert ? 'border-red-300' : 'border-[#E2E8F0]'}`}>
+            <p className="text-sm text-[#64748B] font-medium">{label}</p>
+            <p className={`text-3xl font-bold mt-1 ${alert ? 'text-red-600' : 'text-[#0F172A]'}`}>{value}</p>
+          </Link>
+        ))}
+      </div>
+
+      {todo.length > 0 && (
+        <Card title="Before you go live">
+          <ul className="space-y-2 text-sm text-[#334155]">
+            {todo.map(([, text, href]) => (
+              <li key={text} className="flex items-start gap-2">
+                <span className="material-symbols-outlined text-base text-amber-600">radio_button_unchecked</span>
+                {href ? <Link href={href} className="hover:underline">{text}</Link> : text}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {isAdmin && (
+        <Card title="Latest inquiries">
+          {stats.recentInquiries.length === 0 ? <p className="text-sm text-[#64748B]">No inquiries yet.</p> : (
+            <ul className="divide-y divide-[#E2E8F0]">
+              {stats.recentInquiries.map((i) => (
+                <li key={i.id}>
+                  <Link href={`/admin/inquiries?id=${i.id}`} className="py-3 flex flex-wrap justify-between gap-2 text-sm hover:text-secondary">
+                    <span><strong>{i.name}</strong> - {i.subject || TYPE_LABELS[i.type]}</span>
+                    <span className="text-[#64748B]">{TYPE_LABELS[i.type]}, {new Date(i.createdAt).toLocaleString()}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
+    </div>
+  );
+}

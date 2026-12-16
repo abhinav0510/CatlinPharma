@@ -11,7 +11,7 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ProjectDir = Split-Path -Parent $ScriptDir
 
 Write-Host "=========================================================="
-Write-Host " CATLIN PRODUCTION CONTENT IMPORT PIPELINE"
+Write-Host " PHARMA PRODUCTION CONTENT IMPORT PIPELINE"
 Write-Host "=========================================================="
 
 if (-not (Test-Path $BundlePath)) {
@@ -50,9 +50,9 @@ if ($DbDumpHash -ne $ManifestData.db_dump_sha256) {
 
 # Step 3: Check Production DB State (Detect empty / non-empty)
 Write-Host "[STEP 3/10] Inspecting production database state..."
-$DbContainer = if ($env:DB_CONTAINER) { $env:DB_CONTAINER } else { "catlin-mysql" }
-$DbName = if ($env:DB_NAME) { $env:DB_NAME } else { "catlin_cms" }
-$DbUser = if ($env:DB_USER) { $env:DB_USER } else { "catlin_user" }
+$DbContainer = if ($env:DB_CONTAINER) { $env:DB_CONTAINER } else { "pharma-mysql" }
+$DbName = if ($env:DB_NAME) { $env:DB_NAME } else { "pharma_cms" }
+$DbUser = if ($env:DB_USER) { $env:DB_USER } else { "pharma_user" }
 $DbPassword = $env:DB_PASSWORD
 
 if ($ManifestData.missing_files.Count -gt 0) {

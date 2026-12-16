@@ -17,7 +17,7 @@ if (-not (Test-Path $DbBackupDir)) {
     exit 1
 }
 
-$LatestDb = Get-ChildItem -Path $DbBackupDir -File | Where-Object { $_.Name -like "catlin_db_*.sql.gz" } | Sort-Object LastWriteTime | Select-Object -Last 1
+$LatestDb = Get-ChildItem -Path $DbBackupDir -File | Where-Object { $_.Name -like "pharma_db_*.sql.gz" } | Sort-Object LastWriteTime | Select-Object -Last 1
 if (-not $LatestDb) {
     Write-Error "[HEALTH CHECK FAILED] No DB backup files found in '$DbBackupDir'."
     exit 1
@@ -48,7 +48,7 @@ if (-not (Test-Path $UploadsBackupDir)) {
     exit 1
 }
 
-$LatestUploads = Get-ChildItem -Path $UploadsBackupDir -File | Where-Object { $_.Name -like "catlin_uploads_*.tar.gz" } | Sort-Object LastWriteTime | Select-Object -Last 1
+$LatestUploads = Get-ChildItem -Path $UploadsBackupDir -File | Where-Object { $_.Name -like "pharma_uploads_*.tar.gz" } | Sort-Object LastWriteTime | Select-Object -Last 1
 if (-not $LatestUploads) {
     Write-Error "[HEALTH CHECK FAILED] No Uploads backup files found in '$UploadsBackupDir'."
     exit 1

@@ -19,7 +19,7 @@ if (-not (Test-Path $TargetDir)) {
 
 Write-Host "[INFO] Pruning retention in '$TargetDir' (Dry Run: $($DryRun.IsPresent))..."
 
-$Files = Get-ChildItem -Path $TargetDir -File | Where-Object { $_.Name -like "catlin_*.sql.gz" -or $_.Name -like "catlin_*.tar.gz" } | Sort-Object LastWriteTime
+$Files = Get-ChildItem -Path $TargetDir -File | Where-Object { $_.Name -like "pharma_*.sql.gz" -or $_.Name -like "pharma_*.tar.gz" } | Sort-Object LastWriteTime
 
 if ($Files.Count -le 1) {
     Write-Host "[INFO] Only $($Files.Count) backup file(s) present. Preserving all backups."

@@ -11,8 +11,8 @@ $ProjectDir = Split-Path -Parent $ScriptDir
 $DbBackupDir = if ($env:DB_BACKUP_DIR) { $env:DB_BACKUP_DIR } else { Join-Path $ProjectDir "backups\db" }
 $UploadsBackupDir = if ($env:UPLOADS_BACKUP_DIR) { $env:UPLOADS_BACKUP_DIR } else { Join-Path $ProjectDir "backups\uploads" }
 
-$LatestDb = Get-ChildItem -Path $DbBackupDir -File | Where-Object { $_.Name -like "catlin_db_*.sql.gz" } | Sort-Object LastWriteTime | Select-Object -Last 1
-$LatestUploads = Get-ChildItem -Path $UploadsBackupDir -File | Where-Object { $_.Name -like "catlin_uploads_*.tar.gz" } | Sort-Object LastWriteTime | Select-Object -Last 1
+$LatestDb = Get-ChildItem -Path $DbBackupDir -File | Where-Object { $_.Name -like "pharma_db_*.sql.gz" } | Sort-Object LastWriteTime | Select-Object -Last 1
+$LatestUploads = Get-ChildItem -Path $UploadsBackupDir -File | Where-Object { $_.Name -like "pharma_uploads_*.tar.gz" } | Sort-Object LastWriteTime | Select-Object -Last 1
 
 if (-not $LatestDb) {
     Write-Error "[ERROR] No DB backup files found in '$DbBackupDir'."
@@ -63,19 +63,19 @@ if ($Production) {
 
 # ISOLATED RESTORE TEST MODE
 Write-Host "[INFO] Running Disaster Recovery Restore Test in ISOLATED mode..."
-$TestContainer = "catlin-mysql-restore-test"
+$TestContainer = "pharma-mysql-restore-test"
 $TestUploadsDir = Join-Path $ProjectDir "backups\temp_restore_test"
 
 New-Item -ItemType Directory -Force -Path $TestUploadsDir | Out-Null
 
 # Remove any old container if present
-$Existing = docker ps -a -q -f "name=catlin-mysql-restore-test"
+$Existing = docker ps -a -q -f "name=pharma-mysql-restore-test"
 if ($Existing) {
     docker rm -f $TestContainer | Out-Null
 }
 
 # Start isolated MySQL test container
-$StartResult = Start-Process -FilePath "docker" -ArgumentList "run -d --name $TestContainer -e MYSQL_ALLOW_EMPTY_PASSWORD=1 -e MYSQL_DATABASE=catlin_cms mysql:8.0" -NoNewWindow -PassThru -Wait
+$StartResult = Start-Process -FilePath "docker" -ArgumentList "run -d --name $TestContainer -e MYSQL_ALLOW_EMPTY_PASSWORD=1 -e MYSQL_DATABASE=pharma_cms mysql:8.0" -NoNewWindow -PassThru -Wait
 if ($StartResult.ExitCode -ne 0) {
     Write-Error "[ERROR] Failed to start isolated MySQL test container."
     exit 1
@@ -105,8 +105,8 @@ if (-not $Healthy) {
 # Wait 3 seconds for main server process to bind socket and port
 Start-Sleep -Seconds 3
 
-Write-Host "[INFO] Ensuring database 'catlin_cms' exists in isolated container..."
-docker exec $TestContainer mysql -uroot -e "CREATE DATABASE IF NOT EXISTS catlin_cms;"
+Write-Host "[INFO] Ensuring database 'pharma_cms' exists in isolated container..."
+docker exec $TestContainer mysql -uroot -e "CREATE DATABASE IF NOT EXISTS pharma_cms;"
 
 Write-Host "[INFO] Decompressing and restoring SQL dump into isolated container..."
 $TempDecompressedSql = Join-Path $TestUploadsDir "temp_dump.sql"
@@ -119,7 +119,7 @@ $FsOut.Close()
 $GzIn.Close()
 $FsIn.Close()
 
-$RestoreProcess = Start-Process -FilePath "docker" -ArgumentList "exec -i $TestContainer mysql -uroot catlin_cms" -NoNewWindow -RedirectStandardInput $TempDecompressedSql -PassThru -Wait
+$RestoreProcess = Start-Process -FilePath "docker" -ArgumentList "exec -i $TestContainer mysql -uroot pharma_cms" -NoNewWindow -RedirectStandardInput $TempDecompressedSql -PassThru -Wait
 Remove-Item $TempDecompressedSql -Force
 
 if ($RestoreProcess.ExitCode -ne 0) {
@@ -129,7 +129,7 @@ if ($RestoreProcess.ExitCode -ne 0) {
 }
 
 Write-Host "[INFO] Querying isolated database for record verification..."
-$RestoredCounts = docker exec $TestContainer mysql -uroot catlin_cms -e "SELECT 'users' AS tablename, COUNT(*) FROM users UNION ALL SELECT 'products', COUNT(*) FROM products UNION ALL SELECT 'categories', COUNT(*) FROM categories UNION ALL SELECT 'blogs', COUNT(*) FROM blogs UNION ALL SELECT 'gallery_posts', COUNT(*) FROM gallery_posts UNION ALL SELECT 'jobs', COUNT(*) FROM jobs UNION ALL SELECT 'inquiries', COUNT(*) FROM inquiries UNION ALL SELECT 'settings', COUNT(*) FROM settings UNION ALL SELECT 'media', COUNT(*) FROM media;"
+$RestoredCounts = docker exec $TestContainer mysql -uroot pharma_cms -e "SELECT 'users' AS tablename, COUNT(*) FROM users UNION ALL SELECT 'products', COUNT(*) FROM products UNION ALL SELECT 'categories', COUNT(*) FROM categories UNION ALL SELECT 'blogs', COUNT(*) FROM blogs UNION ALL SELECT 'gallery_posts', COUNT(*) FROM gallery_posts UNION ALL SELECT 'jobs', COUNT(*) FROM jobs UNION ALL SELECT 'inquiries', COUNT(*) FROM inquiries UNION ALL SELECT 'settings', COUNT(*) FROM settings UNION ALL SELECT 'media', COUNT(*) FROM media;"
 
 Write-Host "[VERIFICATION] Restored Database Record Counts:"
 Write-Host $RestoredCounts

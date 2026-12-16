@@ -10,15 +10,15 @@ if [ -f "${PROJECT_DIR}/.env" ]; then
     set +a
 fi
 
-UPLOADS_VOLUME="${UPLOADS_VOLUME:-catlin_uploads}"
-BACKUP_DIR="${BACKUP_DIR:-/var/backups/catlin/uploads}"
-MANIFEST_FILE="${MANIFEST_FILE:-/var/backups/catlin/manifest.log}"
+UPLOADS_VOLUME="${UPLOADS_VOLUME:-${COMPOSE_PROJECT_NAME:-pharma}_uploads}"
+BACKUP_DIR="${BACKUP_DIR:-/var/backups/pharma/uploads}"
+MANIFEST_FILE="${MANIFEST_FILE:-/var/backups/pharma/manifest.log}"
 
 mkdir -p "${BACKUP_DIR}"
 mkdir -p "$(dirname "${MANIFEST_FILE}")"
 
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
-BACKUP_FILENAME="catlin_uploads_${TIMESTAMP}.tar.gz"
+BACKUP_FILENAME="pharma_uploads_${TIMESTAMP}.tar.gz"
 BACKUP_PATH="${BACKUP_DIR}/${BACKUP_FILENAME}"
 
 echo "[INFO] Starting media uploads backup from Docker volume '${UPLOADS_VOLUME}'..."

@@ -12,12 +12,12 @@ if [ -f "${PROJECT_DIR}/.env" ]; then
     set +a
 fi
 
-DB_CONTAINER="${DB_CONTAINER:-catlin-mysql}"
-DB_NAME="${DB_NAME:-catlin_cms}"
-DB_USER="${DB_USER:-catlin_user}"
+DB_CONTAINER="${DB_CONTAINER:-${COMPOSE_PROJECT_NAME:-pharma}-mysql}"
+DB_NAME="${DB_NAME:-pharma_cms}"
+DB_USER="${DB_USER:-pharma_user}"
 DB_PASSWORD="${DB_PASSWORD:-}"
-BACKUP_DIR="${BACKUP_DIR:-/var/backups/catlin/db}"
-MANIFEST_FILE="${MANIFEST_FILE:-/var/backups/catlin/manifest.log}"
+BACKUP_DIR="${BACKUP_DIR:-/var/backups/pharma/db}"
+MANIFEST_FILE="${MANIFEST_FILE:-/var/backups/pharma/manifest.log}"
 
 if [ -z "${DB_PASSWORD}" ]; then
     echo "[ERROR] Database password (DB_PASSWORD) is not set." >&2
@@ -29,7 +29,7 @@ mkdir -p "${BACKUP_DIR}"
 mkdir -p "$(dirname "${MANIFEST_FILE}")"
 
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
-BACKUP_FILENAME="catlin_db_${TIMESTAMP}.sql.gz"
+BACKUP_FILENAME="pharma_db_${TIMESTAMP}.sql.gz"
 BACKUP_PATH="${BACKUP_DIR}/${BACKUP_FILENAME}"
 
 echo "[INFO] Starting database backup for '${DB_NAME}' from container '${DB_CONTAINER}'..."

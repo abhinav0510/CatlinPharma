@@ -21,13 +21,13 @@ if (Test-Path $EnvFile) {
 
 $DbHost = if ($env:SPRING_DATASOURCE_HOST) { $env:SPRING_DATASOURCE_HOST } else { "localhost" }
 $DbPort = if ($env:SPRING_DATASOURCE_PORT) { $env:SPRING_DATASOURCE_PORT } else { "3306" }
-$DbName = if ($env:SPRING_DATASOURCE_DB) { $env:SPRING_DATASOURCE_DB } else { "catlin_cms_dev" }
+$DbName = if ($env:SPRING_DATASOURCE_DB) { $env:SPRING_DATASOURCE_DB } else { "pharma_cms_dev" }
 $DbUser = if ($env:SPRING_DATASOURCE_USERNAME) { $env:SPRING_DATASOURCE_USERNAME } else { "root" }
-$DbPassword = if ($env:SPRING_DATASOURCE_PASSWORD) { $env:SPRING_DATASOURCE_PASSWORD } else { "abhinavsql" }
+$DbPassword = if ($env:SPRING_DATASOURCE_PASSWORD) { $env:SPRING_DATASOURCE_PASSWORD } else { "" }
 $UploadDir = if ($env:FILE_UPLOAD_DIR) { $env:FILE_UPLOAD_DIR } else { Join-Path $ProjectDir "dev-data\uploads" }
 
 Write-Host "=========================================================="
-Write-Host " CATLIN CONTENT MIGRATION EXPORTER (FAIL-CLOSED VALIDATION)"
+Write-Host " PHARMA CONTENT MIGRATION EXPORTER (FAIL-CLOSED VALIDATION)"
 if ($DryRun) {
     Write-Host " MODE: DRY-RUN (READ-ONLY AUDIT & REPORTING)" -ForegroundColor Yellow
 } else {
@@ -181,7 +181,7 @@ $DumpSqlFile = Join-Path $MigrationDir "database_dump.sql"
 $DumpGzFile = Join-Path $MigrationDir "database_dump.sql.gz"
 $UploadsTarFile = Join-Path $MigrationDir "uploads_archive.tar.gz"
 $ManifestJsonFile = Join-Path $MigrationDir "content_manifest.json"
-$BundleZipFile = Join-Path (Split-Path -Parent $MigrationDir) "catlin_content_migration_${Timestamp}.zip"
+$BundleZipFile = Join-Path (Split-Path -Parent $MigrationDir) "pharma_content_migration_${Timestamp}.zip"
 
 Write-Host ""
 Write-Host "[INFO] Generating database dump for '$DbName'..."

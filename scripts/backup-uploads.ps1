@@ -4,7 +4,7 @@ $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ProjectDir = Split-Path -Parent $ScriptDir
 
-$UploadsVolume = if ($env:UPLOADS_VOLUME) { $env:UPLOADS_VOLUME } else { "catlin_uploads" }
+$UploadsVolume = if ($env:UPLOADS_VOLUME) { $env:UPLOADS_VOLUME } else { "pharma_uploads" }
 $BackupDir = if ($env:BACKUP_DIR) { $env:BACKUP_DIR } else { Join-Path $ProjectDir "backups\uploads" }
 $ManifestFile = if ($env:MANIFEST_FILE) { $env:MANIFEST_FILE } else { Join-Path $ProjectDir "backups\manifest.log" }
 
@@ -12,7 +12,7 @@ New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $ManifestFile) | Out-Null
 
 $Timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
-$BackupFilename = "catlin_uploads_${Timestamp}.tar.gz"
+$BackupFilename = "pharma_uploads_${Timestamp}.tar.gz"
 $BackupPath = Join-Path $BackupDir $BackupFilename
 
 Write-Host "[INFO] Starting media uploads backup from volume '${UploadsVolume}'..."

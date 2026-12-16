@@ -10,9 +10,9 @@ if [ -f "${PROJECT_DIR}/.env" ]; then
     set +a
 fi
 
-DB_BACKUP_DIR="${DB_BACKUP_DIR:-/var/backups/catlin/db}"
-UPLOADS_BACKUP_DIR="${UPLOADS_BACKUP_DIR:-/var/backups/catlin/uploads}"
-MANIFEST_FILE="${MANIFEST_FILE:-/var/backups/catlin/manifest.log}"
+DB_BACKUP_DIR="${DB_BACKUP_DIR:-/var/backups/pharma/db}"
+UPLOADS_BACKUP_DIR="${UPLOADS_BACKUP_DIR:-/var/backups/pharma/uploads}"
+MANIFEST_FILE="${MANIFEST_FILE:-/var/backups/pharma/manifest.log}"
 MAX_AGE_HOURS="${BACKUP_MAX_AGE_HOURS:-26}"
 
 echo "[INFO] Running backup health check (Max Allowed Age: ${MAX_AGE_HOURS} hours)..."
@@ -23,7 +23,7 @@ if [ ! -d "${DB_BACKUP_DIR}" ]; then
     exit 1
 fi
 
-LATEST_DB=$(find "${DB_BACKUP_DIR}" -type f -name "catlin_db_*.sql.gz" | sort | tail -n 1)
+LATEST_DB=$(find "${DB_BACKUP_DIR}" -type f -name "pharma_db_*.sql.gz" | sort | tail -n 1)
 if [ -z "${LATEST_DB}" ]; then
     echo "[HEALTH CHECK FAILED] No DB backup file found in '${DB_BACKUP_DIR}'." >&2
     exit 1
@@ -51,7 +51,7 @@ if [ ! -d "${UPLOADS_BACKUP_DIR}" ]; then
     exit 1
 fi
 
-LATEST_UPLOADS=$(find "${UPLOADS_BACKUP_DIR}" -type f -name "catlin_uploads_*.tar.gz" | sort | tail -n 1)
+LATEST_UPLOADS=$(find "${UPLOADS_BACKUP_DIR}" -type f -name "pharma_uploads_*.tar.gz" | sort | tail -n 1)
 if [ -z "${LATEST_UPLOADS}" ]; then
     echo "[HEALTH CHECK FAILED] No Uploads backup file found in '${UPLOADS_BACKUP_DIR}'." >&2
     exit 1

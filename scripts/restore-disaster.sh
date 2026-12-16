@@ -29,12 +29,12 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-DB_BACKUP_DIR="${DB_BACKUP_DIR:-/var/backups/catlin/db}"
-UPLOADS_BACKUP_DIR="${UPLOADS_BACKUP_DIR:-/var/backups/catlin/uploads}"
+DB_BACKUP_DIR="${DB_BACKUP_DIR:-/var/backups/pharma/db}"
+UPLOADS_BACKUP_DIR="${UPLOADS_BACKUP_DIR:-/var/backups/pharma/uploads}"
 
 # Locate latest valid backups
-LATEST_DB=$(find "${DB_BACKUP_DIR}" -type f -name "catlin_db_*.sql.gz" 2>/dev/null | sort | tail -n 1)
-LATEST_UPLOADS=$(find "${UPLOADS_BACKUP_DIR}" -type f -name "catlin_uploads_*.tar.gz" 2>/dev/null | sort | tail -n 1)
+LATEST_DB=$(find "${DB_BACKUP_DIR}" -type f -name "pharma_db_*.sql.gz" 2>/dev/null | sort | tail -n 1)
+LATEST_UPLOADS=$(find "${UPLOADS_BACKUP_DIR}" -type f -name "pharma_uploads_*.tar.gz" 2>/dev/null | sort | tail -n 1)
 
 if [ -z "${LATEST_DB}" ] || [ ! -f "${LATEST_DB}" ]; then
     echo "[ERROR] No valid DB backup file found in '${DB_BACKUP_DIR}'." >&2
@@ -70,8 +70,8 @@ fi
 
 # Default ISOLATED RESTORE TEST MODE
 echo "[INFO] Running Disaster Recovery Restore Test in ISOLATED mode..."
-TEST_CONTAINER="catlin-mysql-restore-test"
-TEST_UPLOADS_DIR="/tmp/catlin_uploads_restore_test"
+TEST_CONTAINER="pharma-mysql-restore-test"
+TEST_UPLOADS_DIR="/tmp/pharma_uploads_restore_test"
 
 mkdir -p "${TEST_UPLOADS_DIR}"
 
@@ -82,7 +82,7 @@ docker rm -f "${TEST_CONTAINER}" 2>/dev/null || true
 docker run -d \
     --name "${TEST_CONTAINER}" \
     -e MYSQL_ALLOW_EMPTY_PASSWORD=1 \
-    -e MYSQL_DATABASE=catlin_cms \
+    -e MYSQL_DATABASE=pharma_cms \
     mysql:8.0 >/dev/null
 
 echo "[INFO] Waiting for isolated test MySQL container initialization to complete..."
@@ -95,17 +95,17 @@ done
 
 sleep 3
 
-echo "[INFO] Ensuring database 'catlin_cms' exists in isolated container..."
-docker exec "${TEST_CONTAINER}" mysql -uroot -e "CREATE DATABASE IF NOT EXISTS catlin_cms;"
+echo "[INFO] Ensuring database 'pharma_cms' exists in isolated container..."
+docker exec "${TEST_CONTAINER}" mysql -uroot -e "CREATE DATABASE IF NOT EXISTS pharma_cms;"
 
 echo "[INFO] Restoring database dump into isolated test container..."
-gzip -dc "${LATEST_DB}" | docker exec -i "${TEST_CONTAINER}" mysql -uroot catlin_cms
+gzip -dc "${LATEST_DB}" | docker exec -i "${TEST_CONTAINER}" mysql -uroot pharma_cms
 
 echo "[INFO] Restoring uploads tarball into temporary isolated directory..."
 tar -xzf "${LATEST_UPLOADS}" -C "${TEST_UPLOADS_DIR}"
 
 echo "[INFO] Querying isolated database for record verification..."
-RESTORED_COUNTS=$(docker exec "${TEST_CONTAINER}" mysql -uroot catlin_cms -e \
+RESTORED_COUNTS=$(docker exec "${TEST_CONTAINER}" mysql -uroot pharma_cms -e \
     "SELECT 'users', COUNT(*) FROM users UNION ALL SELECT 'products', COUNT(*) FROM products UNION ALL SELECT 'categories', COUNT(*) FROM categories UNION ALL SELECT 'blogs', COUNT(*) FROM blogs UNION ALL SELECT 'gallery_posts', COUNT(*) FROM gallery_posts UNION ALL SELECT 'jobs', COUNT(*) FROM jobs UNION ALL SELECT 'inquiries', COUNT(*) FROM inquiries UNION ALL SELECT 'settings', COUNT(*) FROM settings UNION ALL SELECT 'media', COUNT(*) FROM media;")
 
 echo "[VERIFICATION] Restored Database Record Counts:"

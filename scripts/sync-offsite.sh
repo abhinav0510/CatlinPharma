@@ -10,7 +10,7 @@ if [ -f "${PROJECT_DIR}/.env" ]; then
     set +a
 fi
 
-LOCAL_BACKUP_DIR="${LOCAL_BACKUP_DIR:-/var/backups/catlin}"
+LOCAL_BACKUP_DIR="${LOCAL_BACKUP_DIR:-/var/backups/pharma}"
 OFFSITE_TYPE="${OFFSITE_TYPE:-none}"
 OFFSITE_DESTINATION="${OFFSITE_DESTINATION:-}"
 

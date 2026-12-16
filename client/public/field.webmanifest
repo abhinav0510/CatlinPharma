@@ -1,0 +1,10 @@
+{
+  "name": "My day - field staff",
+  "short_name": "My day",
+  "start_url": "/admin/field",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#FAFBFD",
+  "theme_color": "#2563EB",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

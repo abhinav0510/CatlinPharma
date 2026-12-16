@@ -1,4 +1,6 @@
-name: Catlin Production Deployment
+# Every push to main is tested. It is only deployed when the repository has the variable DEPLOY_PATH
+# (Settings > Secrets and variables > Actions), e.g. /opt/pharma, plus the three VPS_* secrets.
+name: Test and deploy
 
 on:
   push:
@@ -6,8 +8,35 @@ on:
       - main
 
 jobs:
+  test:
+    name: Test server and client
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-password
+        ports: ["3306:3306"]
+        options: --health-cmd="mysqladmin ping -pci-password" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17, cache: maven }
+      - name: Server tests
+        working-directory: server
+        run: sh ./mvnw -B test
+        env:
+          SPRING_DATASOURCE_PASSWORD: ci-password
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: client/package-lock.json }
+      - name: Client lint and build
+        working-directory: client
+        run: npm ci && npx eslint --quiet src && npm run build
+
   deploy:
     name: Deploy to Production VPS
+    needs: test
+    if: vars.DEPLOY_PATH != ''
     runs-on: ubuntu-latest
 
     steps:
@@ -21,10 +50,8 @@ jobs:
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
-            cd /opt/catlin
+            set -e
+            cd "${{ vars.DEPLOY_PATH }}"
             git pull origin main
-            docker compose down --remove-orphans
-            docker compose up -d --build
-            docker exec catlin-nginx nginx -t
-            docker exec catlin-nginx nginx -s reload
+            docker compose up -d --build --remove-orphans
             docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"

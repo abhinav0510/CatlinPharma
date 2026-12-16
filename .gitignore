@@ -28,10 +28,12 @@ dist-ssr
 # Uploads directory
 uploads/
 dev-data/
+temp/
 
 # Backups and archive artifacts
 backups/
 *.sql
+!server/src/main/resources/db/migration/*.sql
 *.sql.gz
 *.tar.gz
 *.zip

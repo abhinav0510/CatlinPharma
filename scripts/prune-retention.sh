@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-TARGET_DIR="${1:-/var/backups/catlin/db}"
+TARGET_DIR="${1:-/var/backups/pharma/db}"
 DRY_RUN="${DRY_RUN:-false}"
 
 if [ "${1:-}" = "--dry-run" ] || [ "${2:-}" = "--dry-run" ]; then
@@ -19,7 +19,7 @@ fi
 echo "[INFO] Pruning retention in '${TARGET_DIR}' (Dry Run: ${DRY_RUN})..."
 
 # Find all matching backup files sorted chronologically (newest last)
-mapfile -t BACKUP_FILES < <(find "${TARGET_DIR}" -type f \( -name "catlin_*.sql.gz" -o -name "catlin_*.tar.gz" \) | sort)
+mapfile -t BACKUP_FILES < <(find "${TARGET_DIR}" -type f \( -name "pharma_*.sql.gz" -o -name "pharma_*.tar.gz" \) | sort)
 
 TOTAL_FILES=${#BACKUP_FILES[@]}
 

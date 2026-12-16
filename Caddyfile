@@ -1,0 +1,20 @@
+# Public entrance of one installation. DOMAIN comes from .env; Caddy gets and renews the HTTPS certificates itself.
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 30MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy frontend:3000 {
+		# The login and form limits count per visitor address. Always overwrite what the visitor sent.
+		header_up X-Real-IP {remote_host}
+	}
+}
