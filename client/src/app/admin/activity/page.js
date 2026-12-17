@@ -6,7 +6,7 @@ import { Card, Notice, Table, plainBtn } from '../../../components/admin/ui';
 
 const VERBS = { POST: 'Added or sent', PUT: 'Changed', DELETE: 'Deleted' };
 const describe = ({ method, path }) => {
-  if (path === '/api/auth/login') return 'Signed in';
+  if (path === '/api/auth/login') return method === 'FAILED' ? <span className="text-red-600 font-semibold">Sign-in failed</span> : 'Signed in';
   if (path === '/api/account/password') return 'Changed own password';
   if (path === '/api/settings') return 'Changed settings';
   return `${VERBS[method] || method}: ${path.replace(/^\/api\/(admin\/)?/, '').replace(/\//g, ' ')}`;

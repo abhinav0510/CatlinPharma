@@ -75,6 +75,8 @@ public class SuperAdminCommand {
 
         user.setPassword(new BCryptPasswordEncoder().encode(password));
         user.setRole(Role.ROLE_SUPER_ADMIN);
+        user.setActive(true);
+        user.setPasswordTemporary(false);
         if (user.getId() != null) user.setPasswordChangedAt(LocalDateTime.now()); // signs out older sessions
         users.save(user);
         System.out.println("\nDone. " + email + " can now sign in at /admin as super admin.");

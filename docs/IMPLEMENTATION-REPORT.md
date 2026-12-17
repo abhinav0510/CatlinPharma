@@ -8,12 +8,31 @@
 |---|---|
 | Server unit tests | 38 of 38 passed |
 | API checks of the earlier features | 144 of 144 passed |
-| API checks of the new features (permissions, approvals, limits, simultaneous requests) | 50 of 50 passed |
-| Browser journeys of the earlier features | 32 of 32 passed |
+| API checks of the new features (permissions, approvals, limits, simultaneous requests, sign-in security) | 53 of 53 passed |
+| Browser journeys of the earlier features | 33 of 33 passed |
 | Browser journeys of the new features, including phone size and work without a connection | 25 of 25 passed |
 | Upgrade of a database filled by the previous version | customer, batch and invoice unchanged; new sale and return on the old batch work |
 
 All browser tests used Microsoft Edge.
+
+## Made ready for production on 17 December 2026
+
+No new features; what existed was made dependable.
+
+| Area | Before | Now |
+|---|---|---|
+| Restore | `restore-disaster.sh --production` printed success and **restored nothing** | `restore.sh` restores. Tried here against a real database: changed and deleted data came back, damaged backups and a wrong confirmation were refused |
+| Backup | two scripts, old ones never thinned out, encryption left the readable file | one script: checked, encrypted, thinned out, copied elsewhere, warning on the dashboard |
+| Speed with two years of data | analytics took over 4 minutes, orders did not finish | analytics for a month about 1 second, for a year about 6, orders under 0.1 |
+| Many people at once | not known | 50 representatives together on a laptop: 95% of requests under 0.2 seconds, no errors |
+| Supported versions | Spring Boot 3.4, MySQL 8.0 and Node 20 no longer get security fixes | Spring Boot 4.1 (until July 2027), MySQL 8.4 (until 2032), Node 24 (until 2028) |
+| Passwords | administrators knew the passwords of their staff | own password at the first sign-in |
+| Attacks | failed sign-ins left no trace, no content security policy | recorded; injected code cannot load scripts from or send data to other sites |
+| Long lists | stock history ended at 300 entries, orders at 500 without a word | period and search; the screen says when there is more |
+| Social publishing | a screen that could not publish | removed from the menu until it works |
+| Docker | application ran as root, logs could fill the disk | own user, limited logs |
+
+The speed was measured with 100,000 invoices, 300,000 visits, 50,000 orders, 20,000 doctors and 5,000 customers (`scripts/qa/load-data.sql`).
 
 ## What was there before
 
@@ -24,7 +43,7 @@ All browser tests used Microsoft Edge.
 | Customers, GST invoices, returns, payments, credit limit | works; only 4 customer types, no territories |
 | Stock by batch and expiry, production, quality, recall | works; one warehouse only |
 | Products | no brand, generic name, strength, SKU, price list or larger packs |
-| Social publishing | screens exist, sending to the networks does not |
+| Social publishing | screens existed, sending to the networks did not; now hidden |
 | Doctors, territories, field force, tour plans, RCPA, samples, promotion, leads, quotations, orders, schemes, stockist statements, analytics | missing |
 
 ## What is built now
@@ -81,9 +100,9 @@ There is no function for gifts, hospitality or payments to doctors. The yearly d
 
 ## Before the first sale
 
-1. Trial installation with Docker, the domain, HTTPS, a backup and a **restore**. None of this has been tested yet.
+1. Trial installation on a rented server with Docker, the domain and HTTPS, then `restore.sh --test`. Docker is not available on the development computer. The GitHub workflow installs, backs up and restores with Docker at every push: look at its result under "Actions".
 2. Use "My day" for a week with two representatives on real Android phones and an iPhone. Location and work without a connection need HTTPS.
-3. Test with a customer's real amount of data. Customers are loaded as one list; some thousands should be tried first. There was no load test.
+3. Test with a customer's real amount of data. The customer list was measured with 5,000 entries.
 4. Have an independent security test done.
 5. Agree with the customer on the notice to employees about location data, and on how long it is kept. Nothing is deleted automatically.
 

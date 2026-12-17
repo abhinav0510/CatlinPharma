@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { apiJson } from '../../../utils/api';
-import { CUSTOMER_TYPES, daysFromNow, isoDay, money, monthStart, showDate } from '../../../utils/billing';
+import { CUSTOMER_TYPES, daysFromNow, isoDay, money, quarterStart, showDate } from '../../../utils/billing';
 import { downloadCsv } from '../../../utils/csv';
 import { Badge, Period, Tabs, useAction, useApi } from '../../../components/admin/kit';
 import { Card, Field, Notice, Table, inputCls, plainBtn, primaryBtn } from '../../../components/admin/ui';
@@ -11,7 +11,7 @@ import { Card, Field, Notice, Table, inputCls, plainBtn, primaryBtn } from '../.
 const monthName = (d) => new Date(`${d}T00:00`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
 
 const Performance = () => {
-  const [period, setPeriod] = useState({ from: monthStart(), to: isoDay() });
+  const [period, setPeriod] = useState({ from: quarterStart(), to: isoDay() });
   const [list, , error] = useApi(`/api/distributors?${new URLSearchParams(period)}`);
   const soon = daysFromNow(60);
   return (

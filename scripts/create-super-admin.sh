@@ -9,4 +9,5 @@ if [[ "${1:-}" == "--local" ]]; then
   cd server
   exec java -jar target/backend-*.jar --create-super-admin
 fi
-exec docker compose exec backend java -jar app.jar --create-super-admin
+tty=(); [ -t 0 ] || tty=(-T) # input from a pipe
+exec docker compose exec "${tty[@]}" backend java -jar app.jar --create-super-admin

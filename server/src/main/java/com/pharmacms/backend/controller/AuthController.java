@@ -26,7 +26,11 @@ public class AuthController {
     private final RateLimiter rateLimiter;
     private final JwtTokenProvider jwtTokenProvider;
 
-    public AuthController(AuthenticationManager authenticationManager, JwtTokenProvider jwtTokenProvider, RateLimiter rateLimiter) {
+    private final com.pharmacms.backend.activity.ActivityInterceptor activity;
+
+    public AuthController(AuthenticationManager authenticationManager, JwtTokenProvider jwtTokenProvider, RateLimiter rateLimiter,
+                          com.pharmacms.backend.activity.ActivityInterceptor activity) {
+        this.activity = activity;
         this.rateLimiter = rateLimiter;
         this.authenticationManager = authenticationManager;
         this.jwtTokenProvider = jwtTokenProvider;
@@ -64,6 +68,7 @@ public class AuthController {
         } catch (AuthenticationException e) {
             rateLimiter.tryAcquire(accountKey, 5, LOCKOUT);
             rateLimiter.tryAcquire(ipKey, 20, LOCKOUT);
+            activity.signInFailed(loginRequest.getEmail().trim(), ip);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Invalid email or password"));
         }

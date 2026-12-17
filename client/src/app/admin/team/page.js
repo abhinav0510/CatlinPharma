@@ -5,14 +5,14 @@ import { apiJson } from '../../../utils/api';
 import { ROLES, managedBy } from '../../../components/admin/roles';
 import { Card, Field, Notice, inputCls, primaryBtn } from '../../../components/admin/ui';
 
-const EMPTY = { name: '', email: '', password: '', role: 'ROLE_EDITOR' };
+const EMPTY = { name: '', email: '', password: '', role: 'ROLE_EDITOR', temporaryPassword: true };
 
 export default function AdminTeam() {
   const [me, setMe] = useState(null);
   const [users, setUsers] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [notice, setNotice] = useState(null);
-  const managed = managedBy(me?.role);
+  const managed = me?.passwordTemporary ? [] : managedBy(me?.role);
   const isAdmin = managed.length > 0;
 
   const run = async (action, success) => {
@@ -29,7 +29,7 @@ export default function AdminTeam() {
     apiJson('/api/account')
       .then((account) => {
         setMe(account);
-        return managedBy(account.role).length ? loadUsers() : null;
+        return managedBy(account.role).length && !account.passwordTemporary ? loadUsers() : null;
       })
       .catch((e) => setNotice({ ok: false, text: e.message }));
   }, [loadUsers]);
@@ -43,6 +43,7 @@ export default function AdminTeam() {
       const result = await apiJson('/api/account/password', { method: 'PUT', body: { currentPassword: data.get('current'), newPassword: data.get('next') } });
       localStorage.setItem('token', result.accessToken);
       target.reset();
+      if (me.passwordTemporary) window.location.assign('/admin');
     }, 'Password changed. Other devices have been signed out.');
   };
 
@@ -56,8 +57,8 @@ export default function AdminTeam() {
   };
 
   const resetPassword = (user) => {
-    const password = window.prompt(`New password for ${user.email} (at least 10 characters):`);
-    if (password) run(() => apiJson(`/api/users/${user.id}`, { method: 'PUT', body: { password } }), `Password reset for ${user.email}.`);
+    const password = window.prompt(`New password for ${user.email} (at least 10 characters). The person must replace it at the next sign-in:`);
+    if (password) run(() => apiJson(`/api/users/${user.id}`, { method: 'PUT', body: { password, temporaryPassword: true } }), `Password reset for ${user.email}.`);
   };
 
   const changeRole = (user, role) => run(async () => {
@@ -82,6 +83,7 @@ export default function AdminTeam() {
   return (
     <div className="space-y-6">
       <Notice notice={notice} />
+      {me?.passwordTemporary && <p role="status" className="p-4 rounded-xl border text-sm bg-amber-50 border-amber-200 text-amber-800">Your password was chosen by an administrator. Choose your own now; after that everything else opens.</p>}
       <Card title="Change my password">
         <form onSubmit={changePassword} className="grid sm:grid-cols-3 gap-4 items-end">
           <Field label="Current password"><input name="current" type="password" required autoComplete="current-password" className={inputCls} /></Field>
@@ -106,6 +108,7 @@ export default function AdminTeam() {
                 </Field>
               </div>
               <ul className="text-xs text-[#64748B] space-y-1">{managed.map((r) => <li key={r}><strong>{ROLES[r].label}:</strong> {ROLES[r].help}</li>)}</ul>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.temporaryPassword} onChange={(e) => setForm({ ...form, temporaryPassword: e.target.checked })} /> The person must choose an own password at the first sign-in</label>
               <button className={primaryBtn}>Create account</button>
             </form>
           </Card>

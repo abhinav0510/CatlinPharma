@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { apiJson } from '../../../utils/api';
 import { MOVEMENTS, daysFromNow, isoDay, money, showDate } from '../../../utils/billing';
 import { Card, Field, Notice, Table, inputCls, plainBtn, primaryBtn } from '../../../components/admin/ui';
+import { Period, useApi, useLater } from '../../../components/admin/kit';
 
 const TABS = { products: 'Products', batches: 'Batches and expiry', receive: 'Goods bought in', warehouses: 'Warehouses', history: 'History' };
 const ADJUSTMENTS = ['DAMAGED', 'EXPIRED', 'RETURNED_TO_SUPPLIER', 'COUNT_CORRECTION'];
@@ -37,11 +38,28 @@ const TradeForm = ({ product, products, packs, divisions, onSave, onCancel }) =>
   </Card>
 );
 
+const History = () => {
+  const [filter, setFilter] = useState({ from: daysFromNow(-30), to: isoDay(), q: '' });
+  const query = useLater(filter);
+  const [movements, , error] = useApi(`/api/stock/movements?${new URLSearchParams(query)}`);
+  return (
+    <Card title="Stock changes">
+      <div className="space-y-5">
+        <Notice notice={error && { ok: false, text: error }} />
+        <Period value={filter} onChange={setFilter}><Field label="Search"><input className={inputCls} value={filter.q} onChange={(e) => setFilter({ ...filter, q: e.target.value })} placeholder="Product, batch or reference" /></Field></Period>
+        <Table limit={500} empty="No changes in this period." rows={movements} head={['Date', 'Product', 'Batch', 'Warehouse', 'Change', 'Left', 'Reason', 'Details', 'By']} row={(m) => [
+          showDate(m.createdAt), m.productName, m.batchNumber, m.warehouse, <span key="c" className={m.changeQty < 0 ? 'text-red-600' : 'text-green-700'}>{m.changeQty > 0 ? `+${m.changeQty}` : m.changeQty}</span>, m.balance,
+          MOVEMENTS[m.reason], [m.supplier, m.reference, m.note].filter(Boolean).join(', ') || '-', m.createdBy,
+        ]} />
+      </div>
+    </Card>
+  );
+};
+
 export default function Stock() {
   const [tab, setTab] = useState('products');
   const [products, setProducts] = useState(null);
   const [batches, setBatches] = useState([]);
-  const [movements, setMovements] = useState(null);
   const [warehouses, setWarehouses] = useState([]);
   const [packs, setPacks] = useState([]);
   const [divisions, setDivisions] = useState([]);
@@ -50,8 +68,8 @@ export default function Stock() {
   const [adjusting, setAdjusting] = useState(null);
   const [notice, setNotice] = useState(null);
 
-  const load = useCallback(() => Promise.all([apiJson('/api/stock/products'), apiJson('/api/stock/batches'), apiJson('/api/stock/movements'), apiJson('/api/stock/warehouses'), apiJson('/api/stock/packs'), apiJson('/api/org')])
-    .then(([p, b, m, w, k, o]) => { setProducts(p); setBatches(b); setMovements(m); setWarehouses(w); setPacks(k); setDivisions(o.divisions); })
+  const load = useCallback(() => Promise.all([apiJson('/api/stock/products'), apiJson('/api/stock/batches'), apiJson('/api/stock/warehouses'), apiJson('/api/stock/packs'), apiJson('/api/org')])
+    .then(([p, b, w, k, o]) => { setProducts(p); setBatches(b); setWarehouses(w); setPacks(k); setDivisions(o.divisions); })
     .catch((e) => setNotice({ ok: false, text: e.message })), []);
   useEffect(() => { load(); }, [load]);
 
@@ -186,14 +204,7 @@ export default function Stock() {
         </Card>
       )}
 
-      {tab === 'history' && (
-        <Card title="Last 300 stock changes">
-          <Table empty="Nothing yet." rows={movements} head={['Date', 'Product', 'Batch', 'Warehouse', 'Change', 'Left', 'Reason', 'Details', 'By']} row={(m) => [
-            showDate(m.createdAt), m.productName, m.batchNumber, m.warehouse, <span key="c" className={m.changeQty < 0 ? 'text-red-600' : 'text-green-700'}>{m.changeQty > 0 ? `+${m.changeQty}` : m.changeQty}</span>, m.balance,
-            MOVEMENTS[m.reason], [m.supplier, m.reference, m.note].filter(Boolean).join(', ') || '-', m.createdBy,
-          ]} />
-        </Card>
-      )}
+      {tab === 'history' && <History />}
     </div>
   );
 }

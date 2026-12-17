@@ -38,6 +38,8 @@ public class AccountController {
             throw new IllegalArgumentException("Current password is incorrect");
         }
         UserController.checkPassword(change.newPassword());
+        if (change.newPassword().equals(change.currentPassword())) throw new IllegalArgumentException("Choose a password that is different from the current one");
+        user.setPasswordTemporary(false);
         user.setPassword(passwordEncoder.encode(change.newPassword()));
         user.setPasswordChangedAt(LocalDateTime.now());
         userRepository.save(user);

@@ -46,6 +46,11 @@ export default function AdminLayout({ children }) {
       .catch(() => {});
   }, [signedIn]);
 
+  const mustChoose = signedIn && account?.passwordTemporary;
+  useEffect(() => {
+    if (mustChoose && pathname !== '/admin/team') router.replace('/admin/team');
+  }, [mustChoose, pathname, router]);
+
   const handleLogout = () => {
     forgetFieldData();
     localStorage.removeItem('token');
@@ -80,7 +85,6 @@ export default function AdminLayout({ children }) {
     { name: 'Blogs', path: '/admin/blogs', icon: 'article' },
     { name: 'Gallery', path: '/admin/gallery', icon: 'photo_library' },
     { name: 'Media Library', path: '/admin/media', icon: 'perm_media' },
-    { name: 'Social', path: '/admin/social', icon: 'share' },
     { name: 'Careers', path: '/admin/careers', icon: 'work' },
     { group: 'Company', name: 'Organisation', path: '/admin/organisation', icon: 'account_tree', for: 'SAM' },
     { name: 'Import', path: '/admin/import', icon: 'upload_file', for: 'SA' },

@@ -20,10 +20,12 @@ public class DashboardController {
     private final DealerRepository dealerRepository;
     private final InquiryNotificationService notifications;
     private final StockService stock;
+    private final com.pharmacms.backend.core.Sql sql;
 
     public DashboardController(ProductRepository productRepository, CategoryRepository categoryRepository,
                                InquiryRepository inquiryRepository, DealerRepository dealerRepository,
-                               InquiryNotificationService notifications, StockService stock) {
+                               InquiryNotificationService notifications, StockService stock, com.pharmacms.backend.core.Sql sql) {
+        this.sql = sql;
         this.stock = stock;
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
@@ -47,6 +49,7 @@ public class DashboardController {
         if (StaffAccess.isAdmin()) {
             stats.put("recentInquiries", inquiryRepository.findTop5ByTypeNotOrderByCreatedAtDesc("NEWSLETTER"));
             stats.put("emailAlertsConfigured", notifications.isConfigured());
+            sql.find("SELECT finished_at, offsite, finished_at < NOW() - INTERVAL 2 DAY AS old FROM backup_log ORDER BY id DESC LIMIT 1").ifPresent(b -> stats.put("backup", b));
         }
         return stats;
     }

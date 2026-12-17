@@ -83,6 +83,8 @@ Company data comes from `useSettings()`. Leave `app/admin` alone, then every cus
 
 One account can have several roles (Team & password > Additional roles). An account that is switched off keeps its records; a person with records cannot be deleted.
 
+The first password of a new account is temporary: the person chooses an own one at the first sign-in, so nobody else knows it. Failed sign-ins appear in the activity log.
+
 Nobody can approve a lot they received or release a batch they recorded, not even a super admin. Every customer therefore needs **at least two accounts**.
 
 ## How an order runs

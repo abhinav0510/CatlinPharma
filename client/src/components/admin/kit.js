@@ -17,6 +17,16 @@ export const useApi = (endpoint) => {
   return [state.data, load, state.error];
 };
 
+/** The value once it has stopped changing for a moment, so that typing does not send a request per letter. */
+export const useLater = (value) => {
+  const [later, setLater] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setLater(value), 300);
+    return () => clearTimeout(timer);
+  }, [value]);
+  return later;
+};
+
 /** notice for <Notice>, and run(action, text): shows the result and then reloads. Resolves to the answer, or false. */
 export const useAction = (reload) => {
   const [notice, setNotice] = useState(null);

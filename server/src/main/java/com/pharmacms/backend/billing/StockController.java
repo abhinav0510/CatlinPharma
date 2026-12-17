@@ -1,6 +1,7 @@
 package com.pharmacms.backend.billing;
 
 import com.pharmacms.backend.service.HtmlSanitizerService;
+import com.pharmacms.backend.core.Sql;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
@@ -139,12 +140,15 @@ public class StockController {
         return Map.of("message", "Saved");
     }
 
+    /** Newest 500 of the period. q searches product, batch and reference. */
     @GetMapping("/movements")
-    public List<Movement> movements() {
+    public List<Movement> movements(@RequestParam LocalDate from, @RequestParam LocalDate to, @RequestParam(defaultValue = "") String q) {
         return db.sql("""
                 SELECT m.*, p.name AS product_name, b.batch_number, w.name AS warehouse FROM stock_movements m
                 JOIN stock_batches b ON b.id = m.batch_id JOIN warehouses w ON w.id = b.warehouse_id JOIN products p ON p.id = b.product_id
-                ORDER BY m.id DESC LIMIT 300""").query(Movement.class).list();
+                WHERE m.created_at >= :from AND m.created_at < :to AND (:q = '%%' OR p.name LIKE :q OR b.batch_number LIKE :q OR m.reference LIKE :q)
+                ORDER BY m.id DESC LIMIT 500""")
+                .param("from", from.atStartOfDay()).param("to", to.plusDays(1).atStartOfDay()).param("q", Sql.like(q)).query(Movement.class).list();
     }
 
     private void requireProduct(long id) {

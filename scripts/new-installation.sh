@@ -20,15 +20,17 @@ umask 077
 sed -e "s|^DOMAIN=.*|DOMAIN=${domain}|" \
     -e "s|^DB_PASSWORD=.*|DB_PASSWORD=$(secret 20)|" \
     -e "s|^DB_ROOT_PASSWORD=.*|DB_ROOT_PASSWORD=$(secret 20)|" \
+    -e "s|^BACKUP_PASSWORD=.*|BACKUP_PASSWORD=$(secret 20)|" \
     -e "s|^JWT_SECRET=.*|JWT_SECRET=$(secret 48)|" \
     .env.example > .env
 
 cat <<EOF
 
-.env is ready for ${domain}. Keep a copy in a safe place: without it the database cannot be opened.
+.env is ready for ${domain}. Keep a copy in a safe place: without it neither the database nor the encrypted backups can be opened.
 Next:
   1. Point the DNS records of ${domain} and www.${domain} to this server.
-  2. docker compose up -d --build
+  2. docker compose up -d --build --wait
   3. ./scripts/create-super-admin.sh
   4. Open https://${domain}/admin
+  5. Set OFFSITE_TYPE in .env, add scripts/backup.sh to cron and try ./scripts/restore.sh --test (README, "Backup")
 EOF

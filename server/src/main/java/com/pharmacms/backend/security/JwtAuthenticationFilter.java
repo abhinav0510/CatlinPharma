@@ -37,15 +37,27 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String token = header.substring(7);
             if (jwtTokenProvider.validateToken(token)) {
                 // A removed account is simply not signed in; it must not turn into a server error
-                userRepository.findByEmail(jwtTokenProvider.getUsername(token))
+                User user = userRepository.findByEmail(jwtTokenProvider.getUsername(token))
                         .filter(User::isActive)
-                        .filter(user -> issuedAfterPasswordChange(token, user))
-                        .ifPresent(user -> SecurityContextHolder.getContext().setAuthentication(
-                                new UsernamePasswordAuthenticationToken(user.getEmail(), null,
-                                        user.authorities())));
+                        .filter(u -> issuedAfterPasswordChange(token, u)).orElse(null);
+                if (user != null && user.isPasswordTemporary() && needsOwnPassword(request)) {
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    response.setContentType("application/json");
+                    response.getWriter().write("{\"error\":\"Choose your own password first (Team & password)\"}");
+                    return;
+                }
+                if (user != null) {
+                    SecurityContextHolder.getContext().setAuthentication(
+                            new UsernamePasswordAuthenticationToken(user.getEmail(), null, user.authorities()));
+                }
             }
         }
         filterChain.doFilter(request, response);
+    }
+
+    private static boolean needsOwnPassword(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return path.startsWith("/api/") && !path.startsWith("/api/auth/") && !path.equals("/api/account") && !path.startsWith("/api/account/") && !path.equals("/api/settings");
     }
 
     /** Changing a password signs out every session that existed before the change. */

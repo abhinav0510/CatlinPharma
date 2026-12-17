@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { CUSTOMER_TYPES, isoDay, money, monthStart } from '../../../utils/billing';
+import { CUSTOMER_TYPES, isoDay, money, quarterStart } from '../../../utils/billing';
 import { downloadCsv } from '../../../utils/csv';
 import ColumnChart from '../../../components/admin/ColumnChart';
 import { Period, useApi, words } from '../../../components/admin/kit';
@@ -13,7 +13,7 @@ const ORDERS = { QUOTE: 'Quotations (turned into orders)', PRIMARY: 'Primary ord
 const monthName = (m) => new Date(`${m}-01T00:00`).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
 
 export default function Analytics() {
-  const [period, setPeriod] = useState({ from: monthStart(), to: isoDay() });
+  const [period, setPeriod] = useState({ from: quarterStart(), to: isoDay() });
   const [r, , error] = useApi(`/api/analytics?${new URLSearchParams(period)}`);
   const csv = (name, rows) => <button className={`${plainBtn} mt-4`} onClick={() => downloadCsv(`${name}-${period.from}-to-${period.to}`, Object.keys(rows[0]).filter((k) => k !== 'id'), rows)}>Download (CSV)</button>;
   const t = r?.totals;

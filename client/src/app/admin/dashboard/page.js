@@ -56,11 +56,14 @@ export default function AdminDashboard() {
     [!stock || settings.company_gstin, 'Add your GSTIN (without it, invoices are issued without GST)', '/admin/settings'],
     [stats.activeProducts > 0, 'Publish your first product', '/admin/products'],
     [settings.privacy_policy, 'Review the draft privacy policy with your lawyer and save your own version', '/admin/settings'],
+    [stats.backup, 'Set up the daily backup on the server (see README)', null],
+    [!stats.backup || stats.backup.offsite, 'Backups are only on this server: copy them to another place too (OFFSITE_TYPE, see README)', null],
     [stats.emailAlertsConfigured, 'Set up e-mail alerts for new inquiries (SMTP settings on the server, see README)', null],
   ].filter(([done]) => !done) : [];
 
   return (
     <div className="space-y-6">
+      {stats.backup?.old > 0 && <Notice notice={{ ok: false, text: `The last backup is from ${new Date(stats.backup.finishedAt).toLocaleDateString('en-IN')}. Have the server checked: the daily backup does not run.` }} />}
       <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {tiles.map(([label, value, href, alert]) => (
           <Link key={label} href={href} className={`bg-white rounded-2xl border p-6 shadow-sm hover:shadow-md transition-shadow ${alert ? 'border-red-300' : 'border-[#E2E8F0]'}`}>

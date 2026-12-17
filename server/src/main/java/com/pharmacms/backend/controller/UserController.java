@@ -19,11 +19,11 @@ import java.util.NoSuchElementException;
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
-    public record UserRequest(String name, String email, String password, Role role, List<Role> extraRoles, Boolean active) {}
+    public record UserRequest(String name, String email, String password, Role role, List<Role> extraRoles, Boolean active, Boolean temporaryPassword) {}
 
-    public record UserView(Long id, String name, String email, Role role, List<Role> extraRoles, boolean active, LocalDateTime createdAt) {
+    public record UserView(Long id, String name, String email, Role role, List<Role> extraRoles, boolean active, LocalDateTime createdAt, boolean passwordTemporary) {
         static UserView of(User u) {
-            return new UserView(u.getId(), u.getName(), u.getEmail(), u.getRole(), u.extraRoleList(), u.isActive(), u.getCreatedAt());
+            return new UserView(u.getId(), u.getName(), u.getEmail(), u.getRole(), u.extraRoleList(), u.isActive(), u.getCreatedAt(), u.isPasswordTemporary());
         }
     }
 
@@ -71,6 +71,7 @@ public class UserController {
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setRole(role);
+        user.setPasswordTemporary(Boolean.TRUE.equals(request.temporaryPassword()));
         setExtraRoles(user, request.extraRoles(), auth);
         return UserView.of(userRepository.save(user));
     }
@@ -90,6 +91,7 @@ public class UserController {
             checkPassword(request.password());
             user.setPassword(passwordEncoder.encode(request.password()));
             user.setPasswordChangedAt(LocalDateTime.now());
+            user.setPasswordTemporary(Boolean.TRUE.equals(request.temporaryPassword()));
         }
         return UserView.of(userRepository.save(user));
     }

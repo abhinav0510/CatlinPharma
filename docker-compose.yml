@@ -1,10 +1,19 @@
 # COMPOSE_PROJECT_NAME in .env names the containers and volumes; the backup scripts use the same name
 
+# Without a limit the logs of a container grow until the disk is full
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }
+
 services:
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4
+    # Give the buffer about half of the server's memory; binary logs are only needed for replication
+    command: --innodb-buffer-pool-size=${DB_MEMORY:-1G} --skip-log-bin --innodb-stats-method=nulls_ignored
+    stop_grace_period: 2m
     container_name: ${COMPOSE_PROJECT_NAME:?Set COMPOSE_PROJECT_NAME in .env}-mysql
     restart: unless-stopped
+    logging: *logging
     environment:
       MYSQL_DATABASE: ${DB_NAME:-pharma_cms}
       MYSQL_USER: ${DB_USER:-pharma_user}
@@ -13,10 +22,12 @@ services:
     volumes:
       - db-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      # Over TCP: during the first set-up MySQL answers on the socket only, before it is ready
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 5m
 
   backend:
     build:
@@ -24,6 +35,7 @@ services:
       dockerfile: Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:?Set COMPOSE_PROJECT_NAME in .env}-backend
     restart: unless-stopped
+    logging: *logging
     depends_on:
       mysql:
         condition: service_healthy
@@ -37,6 +49,7 @@ services:
       # Every web address visitors use. Forms and login answer 403 from any other address.
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://${DOMAIN:?Set DOMAIN in .env}}
       TZ: ${TZ:-Asia/Kolkata}
+      JAVA_TOOL_OPTIONS: -Xmx${SERVER_MEMORY:-1g}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
@@ -48,9 +61,10 @@ services:
       - app-logs:/var/log/app
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
-      interval: 30s
+      interval: 10s
       timeout: 10s
       retries: 3
+      start_period: 3m
 
   frontend:
     build:
@@ -58,10 +72,12 @@ services:
       dockerfile: Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:?Set COMPOSE_PROJECT_NAME in .env}-frontend
     restart: unless-stopped
+    logging: *logging
     depends_on:
       backend:
         condition: service_healthy
     environment:
+      TZ: ${TZ:-Asia/Kolkata}
       BACKEND_URL: http://backend:8080
       SITE_URL: ${SITE_URL:-https://${DOMAIN}}
     ports:
@@ -79,6 +95,7 @@ services:
     image: caddy:2-alpine
     container_name: ${COMPOSE_PROJECT_NAME}-caddy
     restart: unless-stopped
+    logging: *logging
     depends_on:
       frontend:
         condition: service_healthy

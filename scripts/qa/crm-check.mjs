@@ -384,5 +384,25 @@ await t('connector: signed message about an invoice, private addresses refused i
   return ok([[h, 200], [await call(admin.t, 'DELETE', `/api/webhooks/${h.b.id}`), 200]], got.length === 1 && got[0].h['x-signature'] === 'sha256=' + createHmac('sha256', h.b.secret).update(got[0].b).digest('hex') && JSON.parse(got[0].b).event === 'invoice.created', got);
 });
 await t('a person with records cannot be deleted', async () => ok([[await call(admin.t, 'DELETE', `/api/users/${rep.id}`), 409]]));
+
+// ---- sign-in security ----
+await t('a password chosen by the administrator must be replaced first', async () => {
+  const email = 'fresh@qa.test', first = 'Given#1234567', own = 'Chosen#1234567';
+  const made = await call(S, 'POST', '/api/users', { name: 'Fresh', email, password: first, role: 'ROLE_MR', temporaryPassword: true });
+  const token = await login(email, first), me = await call(token, 'GET', '/api/account'), blocked = await call(token, 'GET', '/api/field/today');
+  const same = await call(token, 'PUT', '/api/account/password', { currentPassword: first, newPassword: first });
+  const changed = await call(token, 'PUT', '/api/account/password', { currentPassword: first, newPassword: own });
+  return ok([[made, 200], [me, 200], [blocked, 403], [same, 400], [changed, 200], [await call(changed.b.accessToken, 'GET', '/api/field/today'), 200]], me.b.passwordTemporary === true);
+});
+await t('failed sign-ins are in the activity log', async () => {
+  await call(null, 'POST', '/api/auth/login', { email: 'intruder@qa.test', password: 'wrong' });
+  const log = await call(S, 'GET', '/api/activity');
+  return ok([[log, 200]], log.b.some((e) => e.userEmail === 'intruder@qa.test' && e.method === 'FAILED'));
+});
+await t('orders and stock history can be searched', async () => {
+  const all = await call(S, 'GET', '/api/orders?' + range), hit = all.b[0] && await call(S, 'GET', '/api/orders?' + range + '&q=' + encodeURIComponent(all.b[0].number)), none = await call(S, 'GET', '/api/orders?' + range + '&q=%25');
+  return ok([[all, 200], [hit, 200], [none, 200], [await call(S, 'GET', '/api/stock/movements?' + range + '&q=zzz'), 200]], hit.b.length >= 1 && none.b.length === 0);
+});
+
 console.log(`\nCRM checks: ${pass + fail}  PASS ${pass}  FAIL ${fail}`);
 process.exitCode = fail ? 1 : 0;

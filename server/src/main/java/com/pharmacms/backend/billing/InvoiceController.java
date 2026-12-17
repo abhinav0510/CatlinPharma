@@ -1,5 +1,6 @@
 package com.pharmacms.backend.billing;
 
+import com.pharmacms.backend.core.Sql;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -25,13 +26,12 @@ public class InvoiceController {
     @GetMapping
     public List<InvoiceService.Invoice> list(@RequestParam LocalDate from, @RequestParam LocalDate to,
                                              @RequestParam(defaultValue = "") String q, @RequestParam(defaultValue = "false") boolean unpaid) {
-        String like = "%" + q.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
         return db.sql("""
                 SELECT * FROM invoices WHERE created_at >= :from AND created_at < :to
                   AND (number LIKE :q OR customer_name LIKE :q OR customer_phone LIKE :q)
                   AND (:unpaid = FALSE OR (status = 'ISSUED' AND total - returned - paid > 0))
                 ORDER BY id DESC LIMIT 500""")
-                .param("from", from.atStartOfDay()).param("to", to.plusDays(1).atStartOfDay()).param("q", like).param("unpaid", unpaid)
+                .param("from", from.atStartOfDay()).param("to", to.plusDays(1).atStartOfDay()).param("q", Sql.like(q)).param("unpaid", unpaid)
                 .query(InvoiceService.Invoice.class).list();
     }
 

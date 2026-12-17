@@ -44,11 +44,10 @@ export default function Invoices() {
         <Link href="/admin/billing/new" className={`${primaryBtn} sm:ml-auto`}>New invoice</Link>
       </div>
       <Card>
-        <Table empty="No invoices in this period." rows={invoices} head={['Number', 'Date', 'Customer', 'Total', 'Status']} row={(i) => [
+        <Table limit={500} empty="No invoices in this period." rows={invoices} head={['Number', 'Date', 'Customer', 'Total', 'Status']} row={(i) => [
           <Link key="n" href={`/admin/billing/${i.id}`} className="font-semibold text-secondary hover:underline whitespace-nowrap">{i.number}</Link>,
           showDate(i.createdAt), i.customerName, money(i.total), <Status key="s" invoice={i} />,
         ]} />
-        {invoices?.length === 500 && <p className="text-xs text-[#64748B] mt-4">Only the newest 500 are shown. Choose a shorter period to see the others.</p>}
       </Card>
     </div>
   );

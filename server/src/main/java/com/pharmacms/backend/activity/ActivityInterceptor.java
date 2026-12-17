@@ -32,10 +32,18 @@ public class ActivityInterceptor implements HandlerInterceptor {
         if (request.getMethod().equals("GET") || response.getStatus() >= 400
                 || user == null || user instanceof AnonymousAuthenticationToken) return;
         String path = request.getRequestURI();
+        record(user.getName(), request.getMethod(), path, RateLimiter.clientIp(request));
+    }
+
+    /** Failed sign-ins are recorded too: many of them show that somebody is trying passwords. */
+    public void signInFailed(String email, String ip) {
+        record(email.substring(0, Math.min(email.length(), 255)), "FAILED", "/api/auth/login", ip);
+    }
+
+    private void record(String email, String method, String path, String ip) {
         try {
             db.sql("INSERT INTO activity_log (created_at, user_email, method, path, ip) VALUES (?, ?, ?, ?, ?)")
-                    .params(LocalDateTime.now(), user.getName(), request.getMethod(),
-                            path.substring(0, Math.min(path.length(), 500)), RateLimiter.clientIp(request))
+                    .params(LocalDateTime.now(), email, method, path.substring(0, Math.min(path.length(), 500)), ip)
                     .update();
         } catch (RuntimeException e) {
             logger.error("Could not write the activity log", e); // the change itself already succeeded

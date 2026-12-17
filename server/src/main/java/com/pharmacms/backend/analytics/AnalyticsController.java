@@ -17,8 +17,15 @@ import java.util.*;
  */
 @RestController
 public class AnalyticsController {
-    /** One row per sold or returned line of trade and other customers */
+    /** One row per invoice and per credit note. Every figure that does not need products uses this, it is several times faster than the lines. */
     private static final String SALES = """
+            (SELECT i.created_at AS at, i.customer_id, i.rep_id, i.territory_id, i.taxable FROM invoices i
+              WHERE i.status = 'ISSUED' AND i.created_at >= :start AND i.created_at < :end
+             UNION ALL
+             SELECT n.created_at, i.customer_id, i.rep_id, i.territory_id, -n.taxable FROM credit_notes n JOIN invoices i ON i.id = n.invoice_id
+              WHERE n.created_at >= :start AND n.created_at < :end) s""";
+    /** One row per sold or returned line */
+    private static final String LINES = """
             (SELECT i.created_at AS at, i.customer_id, i.rep_id, i.territory_id, b.product_id, l.quantity, l.taxable FROM invoice_items l JOIN invoices i ON i.id = l.invoice_id JOIN stock_batches b ON b.id = l.batch_id
               WHERE i.status = 'ISSUED' AND i.created_at >= :start AND i.created_at < :end
              UNION ALL
@@ -56,7 +63,7 @@ public class AnalyticsController {
                 + " (SELECT COALESCE(SUM(e.amount), 0) FROM expenses e WHERE e.status IN ('APPROVED', 'PAID') AND e.day BETWEEN :from AND :to AND " + Scope.staff("e.user_id") + ") AS expenses", p));
         r.put("trend", sql.rows("SELECT month AS id, month, SUM(primary_sales) AS primary_sales, SUM(secondary_sales) AS secondary_sales FROM (SELECT DATE_FORMAT(s.at, '%Y-%m') AS month, s.taxable AS primary_sales, 0 AS secondary_sales FROM " + SALES + mine
                 + " UNION ALL SELECT DATE_FORMAT(s.month, '%Y-%m'), 0, s.sold * s.rate FROM stockist_statements s" + mine + " AND s.month BETWEEN :first AND :to) x GROUP BY month ORDER BY month", p));
-        r.put("products", sql.rows("SELECT pr.id, pr.name, SUM(x.q1) AS primary_units, SUM(x.v1) AS primary_sales, SUM(x.q2) AS secondary_units, SUM(x.v2) AS secondary_sales FROM (SELECT s.product_id, s.quantity AS q1, s.taxable AS v1, 0 AS q2, 0 AS v2 FROM " + SALES + mine
+        r.put("products", sql.rows("SELECT pr.id, pr.name, SUM(x.q1) AS primary_units, SUM(x.v1) AS primary_sales, SUM(x.q2) AS secondary_units, SUM(x.v2) AS secondary_sales FROM (SELECT s.product_id, s.quantity AS q1, s.taxable AS v1, 0 AS q2, 0 AS v2 FROM " + LINES + mine
                 + " UNION ALL SELECT s.product_id, 0, 0, s.sold, s.sold * s.rate FROM stockist_statements s" + mine + " AND s.month BETWEEN :first AND :to) x JOIN products pr ON pr.id = x.product_id GROUP BY pr.id, pr.name ORDER BY primary_sales DESC, pr.name LIMIT 200", p));
         r.put("customers", sql.rows("SELECT c.id, c.name, c.type, SUM(s.taxable) AS primary_sales FROM " + SALES + " JOIN customers c ON c.id = s.customer_id" + mine + " GROUP BY c.id, c.name, c.type ORDER BY primary_sales DESC LIMIT 50", p));
         r.put("territories", territories(p, mine));
@@ -76,27 +83,29 @@ public class AnalyticsController {
     private List<Row> territories(Map<String, Object> p, String mine) {
         // Sales are booked on the territory; a region or zone is the sum of everything below it
         return sql.rows("WITH RECURSIVE tree AS (SELECT id AS top, id FROM org_units UNION SELECT t.top, u.id FROM org_units u JOIN tree t ON u.parent_id = t.id)"
-                + " SELECT o.id, o.name, o.level, SUM(x.v1) AS primary_sales, SUM(x.v2) AS secondary_sales FROM (SELECT s.territory_id, s.taxable AS v1, 0 AS v2 FROM " + SALES + mine
-                + " UNION ALL SELECT s.territory_id, 0, s.sold * s.rate FROM stockist_statements s" + mine + " AND s.month BETWEEN :first AND :to) x JOIN tree t ON t.id = x.territory_id JOIN org_units o ON o.id = t.top GROUP BY o.id, o.name, o.level ORDER BY o.level, primary_sales DESC", p);
+                + " SELECT o.id, o.name, o.level, SUM(x.v1) AS primary_sales, SUM(x.v2) AS secondary_sales FROM (SELECT s.territory_id, SUM(s.taxable) AS v1, 0 AS v2 FROM " + SALES + mine
+                + " GROUP BY s.territory_id UNION ALL SELECT s.territory_id, 0, SUM(s.sold * s.rate) FROM stockist_statements s" + mine + " AND s.month BETWEEN :first AND :to GROUP BY s.territory_id) x JOIN tree t ON t.id = x.territory_id JOIN org_units o ON o.id = t.top GROUP BY o.id, o.name, o.level ORDER BY o.level, primary_sales DESC", p);
     }
 
     /** Of the active records of each kind: how many were visited in the period */
     private List<Row> coverage(Map<String, Object> p) {
-        String visited = " AND v.day BETWEEN :from AND :to AND " + Scope.staff("v.user_id");
-        return sql.rows("SELECT 'DOCTOR' AS id, COUNT(*) AS total, COALESCE(SUM(EXISTS(SELECT 1 FROM visits v WHERE v.doctor_id = d.id" + visited + ")), 0) AS visited FROM doctors d WHERE d.is_active AND " + Scope.partner("d")
-                + " UNION ALL SELECT x.kind, COUNT(*), COALESCE(SUM(x.seen), 0) FROM (SELECT CASE WHEN c.type = 'PHARMACY' THEN 'CHEMIST' WHEN c.type IN ('DISTRIBUTOR', 'STOCKIST', 'WHOLESALER', 'CNF') THEN 'STOCKIST' ELSE 'INSTITUTION' END AS kind,"
-                + " EXISTS(SELECT 1 FROM visits v WHERE v.customer_id = c.id" + visited + ") AS seen FROM customers c WHERE c.is_active AND c.status = 'APPROVED' AND c.type <> 'PATIENT' AND " + Scope.partner("c") + ") x GROUP BY x.kind", p);
+        // The visited records are collected once; asking per record read the whole visits table again and again
+        String visited = " FROM visits v WHERE v.day BETWEEN :from AND :to AND " + Scope.staff("v.user_id") + ") s ON s.id = ";
+        return sql.rows("SELECT 'DOCTOR' AS id, COUNT(*) AS total, COUNT(s.id) AS visited FROM doctors d LEFT JOIN (SELECT DISTINCT v.doctor_id AS id" + visited + "d.id WHERE d.is_active AND " + Scope.partner("d")
+                + " UNION ALL SELECT x.kind, COUNT(*), COUNT(x.seen) FROM (SELECT CASE WHEN c.type = 'PHARMACY' THEN 'CHEMIST' WHEN c.type IN ('DISTRIBUTOR', 'STOCKIST', 'WHOLESALER', 'CNF') THEN 'STOCKIST' ELSE 'INSTITUTION' END AS kind,"
+                + " s.id AS seen FROM customers c LEFT JOIN (SELECT DISTINCT v.customer_id AS id" + visited + "c.id WHERE c.is_active AND c.status = 'APPROVED' AND c.type <> 'PATIENT' AND " + Scope.partner("c") + ") x GROUP BY x.kind", p);
     }
 
     private List<Row> reps(Map<String, Object> p) {
-        String visits = "SELECT COUNT(*) FROM visits v WHERE v.user_id = u.id AND v.day BETWEEN :from AND :to";
-        return sql.rows("SELECT u.id, u.name, t.name AS territory, (SELECT COUNT(*) FROM attendance a WHERE a.user_id = u.id AND a.day BETWEEN :from AND :to) AS days, (" + visits + ") AS visits, (" + visits + " AND v.doctor_id IS NOT NULL) AS doctor_visits,"
-                + " (" + visits + " AND v.flags <> '') AS warnings, (" + visits + " AND v.planned) AS planned_done,"
+        return sql.rows("SELECT u.id, u.name, t.name AS territory, (SELECT COUNT(*) FROM attendance a WHERE a.user_id = u.id AND a.day BETWEEN :from AND :to) AS days, COALESCE(done.visits, 0) AS visits, COALESCE(done.doctor_visits, 0) AS doctor_visits,"
+                + " COALESCE(done.warnings, 0) AS warnings, COALESCE(done.planned_done, 0) AS planned_done,"
                 + " (SELECT COUNT(*) FROM tour_plan_entries e JOIN tour_plans tp ON tp.id = e.plan_id WHERE tp.user_id = u.id AND tp.status = 'APPROVED' AND e.activity = 'VISIT' AND e.day BETWEEN :from AND :to) AS planned,"
-                + " (SELECT COALESCE(SUM(s.taxable), 0) FROM " + SALES + " WHERE s.rep_id = u.id) AS sales,"
+                + " COALESCE(sold.sales, 0) AS sales,"
                 + " (SELECT SUM(value) FROM targets g WHERE g.user_id = u.id AND g.metric = 'SALES' AND g.month BETWEEN :first AND :to) AS sales_target,"
                 + " (SELECT SUM(value) FROM targets g WHERE g.user_id = u.id AND g.metric = 'DOCTOR_VISITS' AND g.month BETWEEN :first AND :to) AS doctor_target,"
                 + " (SELECT COALESCE(SUM(e.amount), 0) FROM expenses e WHERE e.user_id = u.id AND e.status IN ('APPROVED', 'PAID') AND e.day BETWEEN :from AND :to) AS expenses"
-                + " FROM users u LEFT JOIN staff_profiles sp ON sp.user_id = u.id LEFT JOIN org_units t ON t.id = sp.unit_id WHERE (u.role IN ('ROLE_MR', 'ROLE_MANAGER') OR FIND_IN_SET('ROLE_MR', u.extra_roles)) AND " + Scope.staff("u.id") + " ORDER BY sales DESC, u.name", p);
+                + " FROM users u LEFT JOIN staff_profiles sp ON sp.user_id = u.id LEFT JOIN org_units t ON t.id = sp.unit_id LEFT JOIN (SELECT s.rep_id, SUM(s.taxable) AS sales FROM " + SALES + " GROUP BY s.rep_id) sold ON sold.rep_id = u.id"
+                + " LEFT JOIN (SELECT v.user_id, COUNT(*) AS visits, COUNT(v.doctor_id) AS doctor_visits, SUM(v.flags <> '') AS warnings, SUM(v.planned) AS planned_done FROM visits v WHERE v.day BETWEEN :from AND :to GROUP BY v.user_id) done ON done.user_id = u.id"
+                + " WHERE (u.role IN ('ROLE_MR', 'ROLE_MANAGER') OR FIND_IN_SET('ROLE_MR', u.extra_roles)) AND " + Scope.staff("u.id") + " ORDER BY sales DESC, u.name", p);
     }
 }

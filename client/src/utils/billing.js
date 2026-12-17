@@ -4,6 +4,11 @@ export const money = (value) => rupees.format(Number(value) || 0);
 /** YYYY-MM-DD of the local day. toISOString() would give yesterday until 5:30 in the morning in India. */
 export const isoDay = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 export const monthStart = () => `${isoDay().slice(0, 8)}01`;
+/** The first day of the month before last: three months show a trend, also on the 1st of a month */
+export const quarterStart = () => {
+  const today = new Date();
+  return isoDay(new Date(today.getFullYear(), today.getMonth() - 2, 1));
+};
 export const daysFromNow = (days) => {
   const date = new Date();
   date.setDate(date.getDate() + days);

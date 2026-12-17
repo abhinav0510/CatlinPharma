@@ -81,14 +81,15 @@ public class DistributorController {
     public List<Row> distributors(@RequestParam LocalDate from, @RequestParam LocalDate to) {
         return sql.rows("""
                 SELECT c.id, c.name, c.type, c.city, c.phone, c.status, c.credit_limit, c.drug_license, c.license_expiry, t.name AS territory, r.name AS rep,
-                  (SELECT COALESCE(SUM(i.taxable), 0) FROM invoices i WHERE i.customer_id = c.id AND i.status = 'ISSUED' AND i.created_at >= :start AND i.created_at < :end)
-                    - (SELECT COALESCE(SUM(n.taxable), 0) FROM credit_notes n JOIN invoices i ON i.id = n.invoice_id WHERE i.customer_id = c.id AND n.created_at >= :start AND n.created_at < :end) AS primary_sales,
-                  (SELECT COALESCE(SUM(s.sold * s.rate), 0) FROM stockist_statements s WHERE s.customer_id = c.id AND s.month BETWEEN :first AND :to) AS secondary_sales,
+                  COALESCE(sales.taxable, 0) - COALESCE(refunds.taxable, 0) AS primary_sales, COALESCE(reported.value, 0) AS secondary_sales,
                   (SELECT COALESCE(SUM(i.total - i.returned - i.paid), 0) FROM invoices i WHERE i.customer_id = c.id AND i.status = 'ISSUED') AS due,
                   (SELECT MAX(o.created_at) FROM sales_orders o WHERE o.customer_id = c.id AND o.kind = 'ORDER') AS last_order,
                   (SELECT MAX(s.month) FROM stockist_statements s WHERE s.customer_id = c.id) AS last_statement,
                   (SELECT SUM(s.closing * s.rate) FROM stockist_statements s WHERE s.customer_id = c.id AND s.month = (SELECT MAX(x.month) FROM stockist_statements x WHERE x.customer_id = c.id)) AS reported_stock
                 FROM customers c LEFT JOIN org_units t ON t.id = c.territory_id LEFT JOIN users r ON r.id = c.assigned_rep_id
+                  LEFT JOIN (SELECT i.customer_id, SUM(i.taxable) AS taxable FROM invoices i WHERE i.status = 'ISSUED' AND i.created_at >= :start AND i.created_at < :end GROUP BY i.customer_id) sales ON sales.customer_id = c.id
+                  LEFT JOIN (SELECT i.customer_id, SUM(n.taxable) AS taxable FROM credit_notes n JOIN invoices i ON i.id = n.invoice_id WHERE n.created_at >= :start AND n.created_at < :end GROUP BY i.customer_id) refunds ON refunds.customer_id = c.id
+                  LEFT JOIN (SELECT s.customer_id, SUM(s.sold * s.rate) AS value FROM stockist_statements s WHERE s.month BETWEEN :first AND :to GROUP BY s.customer_id) reported ON reported.customer_id = c.id
                 WHERE c.is_active AND c.type IN (:types) AND\s""" + Scope.partner("c") + " ORDER BY c.name",
                 "start", from.atStartOfDay(), "end", to.plusDays(1).atStartOfDay(), "first", from.withDayOfMonth(1), "to", to, "types", CustomerController.STOCKISTS, scope.me().params());
     }

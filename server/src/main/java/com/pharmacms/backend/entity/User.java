@@ -69,6 +69,12 @@ public class User {
         return all;
     }
 
+    /** Chosen by an administrator; the person must replace it before anything else works. */
+    private boolean passwordTemporary;
+
+    public boolean isPasswordTemporary() { return passwordTemporary; }
+    public void setPasswordTemporary(boolean passwordTemporary) { this.passwordTemporary = passwordTemporary; }
+
     private LocalDateTime passwordChangedAt;
 
     public LocalDateTime getPasswordChangedAt() { return passwordChangedAt; }

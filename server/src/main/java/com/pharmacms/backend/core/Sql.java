@@ -113,4 +113,9 @@ public class Sql {
     public String setting(String key, String fallback) {
         return settings.findById(key).map(Setting::getValue).filter(v -> !v.isBlank()).orElse(fallback);
     }
+
+    /** Text for LIKE that finds q anywhere; "%%" when q is empty */
+    public static String like(String q) {
+        return "%" + q.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+    }
 }

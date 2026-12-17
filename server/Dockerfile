@@ -1,24 +1,18 @@
-# Stage 1: Build the application
-FROM maven:3.9.6-eclipse-temurin-17 AS builder
+# Stage 1: build. The tests run in the GitHub workflow, where a database exists.
+FROM maven:3.9-eclipse-temurin-17 AS builder
 WORKDIR /app
 COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
 COPY src ./src
-# Build the application, skipping tests to speed up the process in production
-RUN mvn clean package -DskipTests
+RUN mvn -B clean package -DskipTests
 
-# Stage 2: Run the application
+# Stage 2: run
 FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
-# Copy the built JAR file from the builder stage
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10001 app && mkdir -p /app/uploads /var/log/app
 COPY --from=builder /app/target/*.jar app.jar
-
-# Install curl for healthchecks and create directories for uploads and logs
-RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/* && \
-    mkdir -p /app/uploads /var/log/app && \
-    chmod -R 777 /app/uploads /var/log/app
-
-# Expose the application port
+ENV SPRING_PROFILES_ACTIVE=prod
 EXPOSE 8080
-
-# Run the application with the prod profile active
-ENTRYPOINT ["java", "-jar", "-Dspring.profiles.active=prod", "app.jar"]
+# The volumes of earlier versions belong to root, so they are handed over at the start. The application itself runs without root rights.
+ENTRYPOINT ["sh", "-c", "chown -R app /app/uploads /var/log/app && exec setpriv --reuid=app --regid=app --init-groups java -jar app.jar"]
