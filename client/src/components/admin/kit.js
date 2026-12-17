@@ -101,7 +101,7 @@ export const AutoForm = ({ fields, initial = {}, onSave, submit = 'Save', onCanc
 export const Tabs = ({ tabs, value, onChange }) => (
   <div className="flex flex-wrap gap-2" role="tablist">
     {Object.entries(tabs).map(([key, label]) => (
-      <button key={key} type="button" role="tab" aria-selected={value === key} onClick={() => onChange(key)} className={`px-4 py-2 rounded-lg text-sm font-semibold ${value === key ? 'bg-secondary text-white' : 'bg-white border border-line text-muted'}`}>{label}</button>
+      <button key={key} type="button" role="tab" aria-selected={value === key} onClick={() => onChange(key)} className={`px-5 py-2.5 rounded-full text-sm font-semibold ${value === key ? 'bg-secondary text-white' : 'bg-background hover:bg-foil'}`}>{label}</button>
     ))}
   </div>
 );

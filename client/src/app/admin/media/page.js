@@ -97,7 +97,7 @@ export default function AdminMedia() {
           <button 
             onClick={() => fileInputRef.current.click()}
             disabled={uploading}
-            className="bg-primary text-white border border-primary/20 px-6 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 hover:bg-primary/95 transition-colors disabled:opacity-50 shadow-sm"
+            className="bg-primary text-white border border-primary/20 px-6 py-2.5 rounded-full font-semibold text-sm flex items-center gap-2 hover:bg-primary/95 transition-colors disabled:opacity-50 shadow-sm"
           >
             <span className="material-symbols-outlined text-sm">{uploading ? 'hourglass_empty' : 'upload'}</span>
             {uploading ? 'Uploading...' : 'Upload Files'}
@@ -113,7 +113,7 @@ export default function AdminMedia() {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
         {media.map((item) => (
-          <div key={item.id} className="glass-panel bg-white rounded-2xl overflow-hidden border border-line shadow-sm group hover:shadow-md transition-all">
+          <div key={item.id} className="rounded-2xl overflow-hidden bg-background group">
             <div className="h-40 bg-background flex items-center justify-center relative p-2">
               {item.fileType?.startsWith('image/') ? (
                 <img src={`${item.fileUrl}`} alt={item.fileName} className="w-full h-full object-contain rounded-lg" />

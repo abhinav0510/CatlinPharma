@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 /** Shared look of the newer admin screens. */
-export const inputCls = 'w-full px-3.5 py-2.5 bg-white border border-[#AEB8C2] rounded-lg focus:outline-none focus:border-secondary focus:ring-3 focus:ring-secondary/20 text-sm shadow-[inset_0_2px_3px_rgb(16_23_30/0.06)]';
+export const inputCls = 'w-full px-4 py-2.5 bg-white border border-[#8A949E] rounded-xl focus:outline-none focus:border-secondary focus:ring-3 focus:ring-secondary/20 text-sm';
 export const primaryBtn = 'btn min-h-0! py-2.5! px-5! text-sm!';
 export const plainBtn = 'btn-quiet min-h-0! py-2.5! px-5! text-sm!';
 
@@ -15,8 +15,8 @@ export const Field = ({ label, children }) => (
 );
 
 export const Card = ({ title, children }) => (
-  <section className="min-w-0 bg-white rounded-2xl border border-line p-4 sm:p-6 shadow-sm">
-    {title && <h2 className="text-lg font-bold text-ink mb-4">{title}</h2>}
+  <section className="min-w-0 border-t border-line pt-6 pb-4 first:border-0 first:pt-0">
+    {title && <h2 className="title-sm text-2xl text-ink mb-5">{title}</h2>}
     {children}
   </section>
 );
@@ -30,9 +30,9 @@ export const Table = ({ rows, head, row, empty, limit }) => {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm text-left">
-        <thead className="text-xs text-muted"><tr>{head.map((h, i) => <th key={i} className="py-2 pr-4 whitespace-nowrap">{h}</th>)}</tr></thead>
+        <thead className="text-xs text-muted bg-background"><tr>{head.map((h, i) => <th key={i} className="py-2.5 px-3 font-semibold whitespace-nowrap first:rounded-l-full first:pl-5 last:rounded-r-full">{h}</th>)}</tr></thead>
         <tbody>
-          {rows.slice(0, shown).map((item) => <tr key={item.id} className="border-t border-line">{row(item).map((cell, i) => <td key={i} className="py-3 pr-4">{cell}</td>)}</tr>)}
+          {rows.slice(0, shown).map((item) => <tr key={item.id} className="border-b border-line last:border-0 hover:bg-background/60">{row(item).map((cell, i) => <td key={i} className="py-3.5 px-3 first:pl-5">{cell}</td>)}</tr>)}
         </tbody>
       </table>
       {rows.length > shown && <button type="button" className={`${plainBtn} mt-4`} onClick={() => setShown(shown + 200)}>Show more ({rows.length - shown} left)</button>}

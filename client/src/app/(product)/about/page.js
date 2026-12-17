@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import PageHero from '../../../components/site/PageHero';
-import Render from '../../../components/three/Render';
 import { useSettings } from '../../../hooks/useSettings';
 
 /** Text from the admin editor, with or without formatting */
@@ -31,39 +30,38 @@ export default function About() {
 
   return (
     <main>
-      <PageHero title={`About ${brand.short}`} render="about">
+      <PageHero title={`About ${brand.short}`} render="about" look="capsule">
         <div className="max-w-xl w-full"><Text content={filled('about_company_details') || `${brand.name} supplies medicines and healthcare products.`} className="text-lg" /></div>
       </PageHero>
 
       {chapters.length > 0 && (
-        <section className="max-w-7xl mx-auto px-5 md:px-10 py-20 md:py-28 divide-y divide-line border-b border-line">
+        <section className="max-w-[90rem] mx-auto px-5 md:px-10 py-20 md:py-32 space-y-20 md:space-y-28">
           {chapters.map(([title, text]) => (
-            <div key={title} className="py-12 first:pt-0 grid lg:grid-cols-[1fr_1.6fr] gap-x-12 gap-y-5">
-              <h2 className="title text-3xl md:text-4xl text-ink">{title}</h2>
-              <Text content={text} className="text-lg max-w-2xl" />
+            <div key={title} className="grid lg:grid-cols-[1fr_1.25fr] gap-x-12 gap-y-5">
+              <h2 className="title text-5xl md:text-6xl text-secondary max-w-md">{title}</h2>
+              <Text content={text} className="text-xl max-w-2xl" />
             </div>
           ))}
         </section>
       )}
 
-      <section className="bg-foil">
-        <div className="max-w-7xl mx-auto px-5 md:px-10 py-20 md:py-28">
-          <h2 className="title text-4xl md:text-6xl text-ink">What we hold on to</h2>
-          {filled('about_values') && <Text content={settings.about_values} className="mt-6 text-lg max-w-3xl" />}
-          <dl className="mt-12 foil p-6 md:p-10 grid sm:grid-cols-2 lg:grid-cols-5 gap-x-8 gap-y-10">
+      <section className="on-colour bg-secondary text-white overflow-hidden">
+        <div className="max-w-[90rem] mx-auto px-5 md:px-10 py-20 md:py-32">
+          <h2 className="title text-5xl md:text-8xl">What we hold on to</h2>
+          {filled('about_values') && <Text content={settings.about_values} className="mt-6 text-lg max-w-3xl text-white/85!" />}
+          <dl className="mt-16">
             {VALUES.map(([name, text], i) => (
-              <div key={name}>
-                <span className="cavity w-24 mb-5" aria-hidden="true"><Render name={i % 2 ? 'capsules' : 'tablets'} className="w-[80%]" /></span>
-                <dt className="title-sm text-xl text-ink">{name}</dt>
-                <dd className="mt-2 text-muted leading-relaxed">{text}</dd>
+              <div key={name} className="grid md:grid-cols-[1fr_1.1fr] gap-x-12 gap-y-1 items-baseline py-4" style={{ '--i': i }}>
+                <dt className="title text-4xl md:text-7xl lg:pl-[calc(var(--i)*3.2vw)]">{name}</dt>
+                <dd className="text-lg text-white/85 max-w-md">{text}</dd>
               </div>
             ))}
           </dl>
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-5 md:px-10 py-20 md:py-28 flex flex-wrap items-center justify-between gap-8">
-        <h2 className="title text-4xl md:text-5xl text-ink max-w-2xl">See what we make, or write to us</h2>
+      <section className="max-w-[90rem] mx-auto px-5 md:px-10 py-20 md:py-32 flex flex-wrap items-center justify-between gap-8">
+        <h2 className="title text-5xl md:text-7xl max-w-3xl">See what we make, or write to us</h2>
         <div className="flex flex-wrap gap-4">
           <Link href="/products" className="btn">Our products</Link>
           <Link href="/#contact" className="btn-quiet">Contact us</Link>

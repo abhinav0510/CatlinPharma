@@ -206,7 +206,7 @@ export default function AdminCareers() {
               <button 
                 type="submit" 
                 disabled={loading}
-                className="bg-secondary hover:bg-secondary-dark text-white px-5 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 grow shadow-sm"
+                className="bg-secondary hover:bg-secondary-dark text-white px-5 py-3 rounded-full font-semibold text-sm transition-colors disabled:opacity-50 grow shadow-sm"
               >
                 {loading ? 'Saving...' : (isEditing ? 'Update Job' : 'Post Job')}
               </button>
@@ -214,7 +214,7 @@ export default function AdminCareers() {
                 <button 
                   type="button" 
                   onClick={handleCancel} 
-                  className="bg-white border border-line text-muted hover:bg-background px-4 py-3 rounded-xl font-semibold text-sm transition-colors"
+                  className="btn-quiet min-h-0! py-2.5! px-5! text-sm!"
                 >
                   Cancel
                 </button>
@@ -252,7 +252,7 @@ export default function AdminCareers() {
                     <td className="py-4 px-4 text-muted text-sm font-semibold">{job.location}</td>
                     <td className="py-4 px-4 text-muted text-sm font-semibold">{job.experience}</td>
                     <td className="py-4 px-4 text-muted text-sm font-mono font-semibold">{job.salary}</td>
-                    <td className="py-4 px-4 text-right space-x-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <td className="py-4 px-4 text-right space-x-3 opacity-100">
                       <button 
                         onClick={() => handleEdit(job)} 
                         className="text-secondary hover:text-secondary/80 font-semibold text-sm transition-colors"

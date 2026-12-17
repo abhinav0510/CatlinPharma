@@ -46,10 +46,10 @@ export default function AdminLogin() {
       <div className="flex flex-col px-6 sm:px-12 lg:px-16 py-10">
         <Link href="/" className="flex items-center gap-3 w-fit">
           <BrandLogo brand={brand} className="h-10" />
-          <span className="title-sm text-lg">{brand.name}</span>
+          <span className="title-sm text-2xl">{brand.name}</span>
         </Link>
         <div className="my-auto py-12 w-full max-w-md">
-          <h1 className="title text-5xl md:text-6xl">Sign in</h1>
+          <h1 className="title text-7xl md:text-8xl">Sign in</h1>
           <form onSubmit={handleLogin} className="mt-10 space-y-5">
             {error && <p role="alert" className="bg-red-50 text-red-800 p-4 rounded-xl text-sm font-semibold">{error}</p>}
             <label className="block font-semibold">E-mail
@@ -68,7 +68,8 @@ export default function AdminLogin() {
           <p className="mt-6 text-sm text-muted">No access or forgotten password? Ask your administrator.</p>
         </div>
       </div>
-      <div className="max-lg:hidden bg-foil relative overflow-hidden grid place-items-center">
+      <div className="max-lg:hidden bg-brand relative overflow-hidden grid place-items-center">
+        <span aria-hidden="true" className="absolute disc bg-white w-[56vw] -right-[12vw] top-1/2 -translate-y-1/2" />
         <Tilt className="w-full max-w-2xl"><Render name="login" priority className="max-h-[94vh] mx-auto" /></Tilt>
       </div>
     </main>

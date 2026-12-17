@@ -112,29 +112,29 @@ export default function AdminLayout({ children }) {
   }
 
   return (
-    <div className="flex h-screen bg-background text-ink font-body-md antialiased overflow-hidden print:block print:h-auto print:overflow-visible print:bg-white">
+    <div className="office flex h-screen bg-foil text-ink font-body-md antialiased overflow-hidden print:block print:h-auto print:overflow-visible print:bg-white">
       {/* Sidebar */}
-      <aside className={`print:hidden bg-night text-white flex flex-col transition-all duration-300 shrink-0 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:shadow-xl ${sidebarOpen ? 'w-64' : 'w-20 max-md:hidden'}`}>
-        <div className="h-16 flex items-center justify-between px-4 border-b border-night-line">
-          {sidebarOpen && <span className="title-sm text-lg truncate">{brand.short}</span>}
-          <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2 hover:bg-white/10 rounded-lg mx-auto" aria-label="Collapse menu">
+      <aside className={`print:hidden bg-foil text-ink flex flex-col transition-all duration-300 shrink-0 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:shadow-xl ${sidebarOpen ? 'w-64' : 'w-20 max-md:hidden'}`}>
+        <div className="h-20 flex items-center justify-between gap-2 pl-7 pr-4">
+          {sidebarOpen && <span className="title-sm text-2xl truncate">{brand.short}</span>}
+          <button onClick={() => setSidebarOpen(!sidebarOpen)} className={`p-2 hover:bg-white rounded-full ${sidebarOpen ? '' : '-ml-2.5 mx-auto'}`} aria-label="Collapse menu">
             <span className="material-symbols-outlined">menu</span>
           </button>
         </div>
         
-        <nav className="flex-1 overflow-y-auto py-4">
+        <nav className="flex-1 overflow-y-auto pb-4">
           <ul className="space-y-1 px-3">
             {menuItems.map((item, i) => {
               const isActive = isAt(item.path);
               return (
                 <li key={item.name}>
-                  {item.group && item.group !== menuItems[i - 1]?.group && (sidebarOpen ? <p className="print px-3 pt-5 pb-1 text-sm text-white/60">{item.group}</p> : <hr className="my-2 border-night-line" />)}
+                  {item.group && item.group !== menuItems[i - 1]?.group && (sidebarOpen ? <p className="px-4 pt-6 pb-1.5 text-sm text-muted">{item.group}</p> : <hr className="my-2 mx-3 border-line" />)}
                   <Link
                     href={item.path}
                     onClick={closeOnPhone}
                     title={item.name}
-                    className={`flex items-center px-3 py-2.5 rounded-lg transition-colors ${
-                      isActive ? 'bg-white text-ink font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white'
+                    className={`flex items-center px-4 py-2 rounded-full transition-colors ${
+                      isActive ? 'bg-secondary text-white font-semibold' : 'hover:bg-white'
                     }`}
                   >
                     <span className="material-symbols-outlined">{item.icon}</span>
@@ -146,30 +146,30 @@ export default function AdminLayout({ children }) {
           </ul>
         </nav>
 
-        <div className="p-4 border-t border-night-line">
-          <button onClick={handleLogout} className="flex items-center w-full px-3 py-2 text-white/80 hover:bg-white/10 hover:text-white rounded-lg transition-colors">
+        <div className="p-3">
+          <button onClick={handleLogout} className="flex items-center w-full px-4 py-2 hover:bg-white rounded-full transition-colors">
             <span className="material-symbols-outlined">logout</span>
             {sidebarOpen && <span className="ml-4 font-label-md">Logout</span>}
           </button>
         </div>
       </aside>
 
-      {sidebarOpen && <button aria-label="Close menu" onClick={() => setSidebarOpen(false)} className="md:hidden print:hidden fixed inset-0 z-30 bg-slate-900/40" />}
+      {sidebarOpen && <button aria-label="Close menu" onClick={() => setSidebarOpen(false)} className="md:hidden print:hidden fixed inset-0 z-30 bg-night/50" />}
       {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden print:block print:overflow-visible">
-        <header className="print:hidden h-16 bg-white border-b border-line flex items-center justify-between px-4 sm:px-8 gap-4 shadow-sm shrink-0">
+      <div className="flex-1 min-w-0 flex flex-col overflow-hidden bg-white md:my-3 md:mr-3 md:rounded-4xl print:block print:m-0 print:overflow-visible">
+        <header className="print:hidden pt-3 sm:pt-6 pb-2 flex items-center justify-between px-4 sm:px-10 gap-4 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <button onClick={() => setSidebarOpen(true)} className="md:hidden p-2 -ml-2 text-secondary" aria-label="Open menu"><span className="material-symbols-outlined">menu</span></button>
-            <h2 className="title-sm text-xl text-ink truncate">{menuItems.find((item) => isAt(item.path))?.name || 'Admin Portal'}</h2>
+            <h2 className="title-sm text-3xl sm:text-4xl text-ink truncate pb-1">{menuItems.find((item) => isAt(item.path))?.name || 'Admin Portal'}</h2>
           </div>
           <div className="flex items-center gap-2">
             {account && <Bell />}
-            <span className="max-sm:hidden print text-ink">
+            <span className="max-sm:hidden text-sm text-muted">
               {account ? `${account.name} (${ROLES[account.role].label})` : 'Signed in'}
             </span>
           </div>
         </header>
-        <main className="grow overflow-y-auto p-4 sm:p-8 bg-background print:overflow-visible print:p-0 print:bg-white">
+        <main className="grow overflow-y-auto p-4 sm:px-10 sm:pt-6 sm:pb-12 bg-white print:overflow-visible print:p-0 print:bg-white">
           {children}
         </main>
       </div>

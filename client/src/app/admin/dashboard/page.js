@@ -68,14 +68,16 @@ export default function AdminDashboard() {
   ].filter(([done]) => !done) : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {stats.backup?.old > 0 && <Notice notice={{ ok: false, text: `The last backup is from ${new Date(stats.backup.finishedAt).toLocaleDateString('en-IN')}. Have the server checked: the daily backup does not run.` }} />}
       <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {tiles.map(([label, value, href, alert]) => (
-          <Link key={label} href={href} className={`pop board relative overflow-hidden p-5 min-h-40 flex flex-col justify-between ${alert ? 'outline-2 outline-red-500' : ''}`}>
-            <span className="text-muted pr-24 leading-snug">{label}</span>
-            <strong className={`title relative z-10 text-2xl 2xl:text-3xl ${alert ? 'text-red-700' : 'text-ink'}`}>{value}</strong>
-            <Render name={OBJECTS[label] || 'strip'} className="absolute! -right-3 -top-1 w-28" />
+        {tiles.map(([label, value, href, alert], i) => (
+          <Link key={label} href={href} className={`pop rounded-full flex items-center gap-3 p-2 pr-6 ${i === 0 ? 'bg-secondary text-white' : 'bg-background'} ${alert ? 'outline-2 outline-red-600' : ''}`}>
+            <span className="disc w-24 shrink-0 bg-white"><Render name={OBJECTS[label] || 'strip'} className="w-[88%]" /></span>
+            <span className="min-w-0">
+              <strong className={`title-sm block text-2xl ${alert && i ? 'text-red-700' : ''}`}>{value}</strong>
+              <span className={`block mt-0.5 text-sm leading-tight ${i ? 'text-muted' : ''}`}>{label}</span>
+            </span>
           </Link>
         ))}
       </div>

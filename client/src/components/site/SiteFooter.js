@@ -11,7 +11,7 @@ import SocialLinks from './SocialLinks';
 
 const Column = ({ title, children }) => (
   <div>
-    <h4 className="title-sm text-lg text-white mb-4">{title}</h4>
+    <h4 className="title-sm text-2xl text-white mb-4">{title}</h4>
     {children}
   </div>
 );
@@ -38,16 +38,16 @@ const Newsletter = () => {
   };
 
   return (
-    <div className="border-y border-night-line py-8 my-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div className="py-8 my-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
       <div>
-        <h3 className="title-sm text-xl text-white">Stay updated</h3>
+        <h3 className="title-sm text-4xl text-white">Stay updated</h3>
         <p className="text-white/70 mt-1">News about our products, by e-mail.</p>
         {state.text && (
-          <p role="status" className={`text-xs font-semibold mt-2 ${state.status === 'done' ? 'text-green-300' : 'text-red-300'}`}>{state.text}</p>
+          <p role="status" className={`text-sm font-semibold mt-2 ${state.status === 'done' ? 'text-green-300' : 'text-red-300'}`}>{state.text}</p>
         )}
       </div>
       <form onSubmit={subscribe} className="w-full md:max-w-md space-y-2">
-        <div className="flex gap-2">
+        <div className="flex gap-5 text-white">
           <input
             type="email"
             name="email"
@@ -56,7 +56,7 @@ const Newsletter = () => {
             placeholder="Your e-mail address"
             className="field flex-1 min-w-0"
           />
-          <button disabled={state.status === 'sending'} className="btn-quiet">
+          <button disabled={state.status === 'sending'} className="btn-quiet text-white">
             {state.status === 'sending' ? 'Sending...' : 'Subscribe'}
           </button>
         </div>
@@ -75,13 +75,13 @@ export default function SiteFooter() {
   const certifications = parseList(settings.certifications);
 
   return (
-    <footer className="w-full pt-16 pb-10 bg-night text-white/75">
-      <div className="max-w-7xl mx-auto px-5 md:px-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+    <footer className="w-full pt-20 pb-10 bg-night text-white/75">
+      <div className="max-w-[90rem] mx-auto px-5 md:px-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr] gap-10">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <BrandLogo brand={brand} className="h-10" />
-              <span className="title-sm text-xl text-white">{brand.name}</span>
+              <span className="title-sm text-3xl text-white">{brand.name}</span>
             </div>
             {settings.about_text && <p className="leading-relaxed">{settings.about_text}</p>}
             <SocialLinks settings={settings} className="flex gap-3 pt-2" />
@@ -129,7 +129,7 @@ export default function SiteFooter() {
         {certifications.length > 0 && (
           <div className="flex flex-wrap gap-3 mb-6">
             {certifications.map((c, i) => (
-              <span key={i} className="inline-flex items-center gap-2 border border-night-line px-4 py-2 rounded-lg text-sm font-semibold text-white">
+              <span key={i} className="inline-flex items-center gap-2 bg-night-line px-5 py-2.5 rounded-full text-sm font-semibold text-white">
                 <span className="material-symbols-outlined text-base">verified</span>
                 {c.name}{c.number ? ` (${c.number})` : ''}
               </span>

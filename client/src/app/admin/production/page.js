@@ -115,7 +115,7 @@ export default function Production() {
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2" role="tablist">
         {Object.entries(TABS).filter(([key]) => mayRecord || !RECORDS.includes(key)).map(([key, label]) => (
-          <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`px-4 py-2 rounded-lg text-sm font-semibold ${tab === key ? 'bg-secondary text-white' : 'bg-white border border-line text-muted'}`}>{label}</button>
+          <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`px-5 py-2.5 rounded-full text-sm font-semibold ${tab === key ? 'bg-secondary text-white' : 'bg-background hover:bg-foil'}`}>{label}</button>
         ))}
       </div>
       <Notice notice={notice} />

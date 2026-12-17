@@ -113,12 +113,12 @@ export default function AdminInquiries() {
         <button className={plainBtn} disabled={visible.length === 0} onClick={() => downloadCsv(`inquiries-${new Date().toISOString().slice(0, 10)}`, COLUMNS, visible)}>Export CSV ({visible.length})</button>
       </div>
       <Notice notice={notice} />
-      <div className="bg-white rounded-2xl border border-line shadow-sm grid lg:grid-cols-[340px_1fr] overflow-hidden lg:h-[calc(100vh-230px)]">
+      <div className="bg-background rounded-3xl grid lg:grid-cols-[340px_1fr] overflow-hidden lg:h-[calc(100vh-230px)]">
         <ul className="border-r border-line overflow-y-auto max-h-80 lg:max-h-none">
           {visible.length === 0 && <li className="p-6 text-sm text-muted">No inquiries match.</li>}
           {visible.map((i) => (
             <li key={i.id}>
-              <button onClick={() => open(i)} className={`w-full text-left p-4 border-b border-line hover:bg-background ${i.id === selectedId ? 'bg-[#EBF3F9]' : ''}`}>
+              <button onClick={() => open(i)} className={`w-full text-left p-4 border-b border-line hover:bg-background ${i.id === selectedId ? 'bg-foil' : ''}`}>
                 <span className="flex justify-between gap-2 text-sm">
                   <span className={`truncate ${i.read ? 'text-muted' : 'font-bold text-ink'}`}>{i.name || i.email}</span>
                   <span className="text-xs text-muted shrink-0">{new Date(i.createdAt).toLocaleDateString()}</span>

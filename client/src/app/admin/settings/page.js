@@ -108,7 +108,7 @@ export default function AdminSettings() {
         <button 
           onClick={handleSubmit} 
           disabled={saving || !loaded} 
-          className="bg-secondary hover:bg-secondary-dark text-white px-8 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 flex items-center gap-2 shadow-sm"
+          className="bg-secondary hover:bg-secondary-dark text-white px-8 py-3 rounded-full font-semibold text-sm transition-colors disabled:opacity-50 flex items-center gap-2 shadow-sm"
         >
           <span className="material-symbols-outlined text-base">save</span>
           {saving ? 'Saving...' : 'Save All Settings'}
@@ -347,7 +347,7 @@ export default function AdminSettings() {
                 <button 
                   type="button" 
                   onClick={addCustomField} 
-                  className="bg-[#EBF3F9] text-secondary border border-primary/20 px-4 py-2 rounded-xl font-semibold text-xs flex items-center gap-1.5 hover:bg-primary/10 transition-colors select-none"
+                  className="bg-foil text-secondary px-4 py-2 rounded-full font-semibold text-xs flex items-center gap-1.5 hover:bg-primary/10 transition-colors select-none"
                 >
                   <span className="material-symbols-outlined text-sm font-bold">add</span> Add Field
                 </button>
@@ -360,7 +360,7 @@ export default function AdminSettings() {
               ) : (
                 <div className="space-y-6">
                   {customFields.map(key => (
-                    <div key={key} className="flex gap-4 items-start bg-background p-5 rounded-2xl border border-line">
+                    <div key={key} className="flex gap-4 items-start bg-background p-5 rounded-2xl">
                       <div className="grow space-y-4">
                         <input 
                           type="text" 

@@ -1,6 +1,5 @@
 "use client";
 
-import BrandLogo from './BrandLogo';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSettings } from '../../hooks/useSettings';
@@ -24,47 +23,43 @@ export default function SiteMenu({ open, onClose }) {
   const categories = useCategories();
 
   const links = [
-    { href: '/', icon: 'home', label: 'Home' },
-    { href: '/about', icon: 'info', label: 'About us' },
-    { href: '/products', icon: 'medication', label: 'All products' },
+    { href: '/', label: 'Home' },
+    { href: '/about', label: 'About us' },
+    { href: '/products', label: 'All products' },
     ...categories.map((c) => ({ href: `/${c.slug}`, label: c.name, nested: true })),
-    { href: '/dealers', icon: 'storefront', label: 'Dealer network' },
-    parseList(settings.leadership).length > 0 && { href: '/founders', icon: 'groups', label: 'Leadership' },
-    { href: '/blogs', icon: 'article', label: 'News & blogs' },
-    { href: '/gallery', icon: 'photo_library', label: 'Gallery' },
-    { href: '/careers', icon: 'work', label: 'Careers' },
-    { href: '/#contact', icon: 'mail', label: 'Contact us' },
-    { href: '/report-side-effect', icon: 'emergency_home', label: 'Report a side effect' },
+    { href: '/dealers', label: 'Dealer network' },
+    parseList(settings.leadership).length > 0 && { href: '/founders', label: 'Leadership' },
+    { href: '/blogs', label: 'News & blogs' },
+    { href: '/gallery', label: 'Gallery' },
+    { href: '/careers', label: 'Careers' },
+    { href: '/#contact', label: 'Contact us' },
+    { href: '/report-side-effect', label: 'Report a side effect' },
   ].filter(Boolean);
 
   return (
     <>
       <div
-        className={`fixed inset-0 z-[60] bg-black/35 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed inset-0 z-[60] bg-night/60 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         onClick={onClose}
       />
       <div
-        className={`fixed top-0 left-0 z-[61] w-[85%] max-w-[360px] h-full bg-white shadow-2xl transition-transform duration-300 ease-out overflow-y-auto p-6 ${open ? 'translate-x-0' : '-translate-x-full invisible'}`}
+        className={`fixed on-colour top-0 right-0 z-[61] w-[88%] max-w-xl h-full bg-secondary text-white transition-transform duration-500 ease-[cubic-bezier(0.2,1,0.3,1)] overflow-y-auto px-7 py-5 md:px-12 ${open ? 'translate-x-0' : 'translate-x-full invisible'}`}
         aria-hidden={!open}
       >
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center gap-3 min-w-0">
-            <BrandLogo brand={brand} className="h-9" />
-            <span className="text-lg title-sm text-ink truncate">{brand.name}</span>
-          </div>
-          <button onClick={onClose} aria-label="Close menu" className="p-2 text-muted hover:bg-gray-100 rounded-full">
+        <div className="flex justify-between items-center mb-10">
+          <span className="title-sm text-xl truncate">{brand.name}</span>
+          <button onClick={onClose} aria-label="Close menu" className="p-2 hover:bg-white/15 rounded-full">
             <span className="material-symbols-outlined block">close</span>
           </button>
         </div>
-        <nav className="flex flex-col gap-1">
+        <nav className="flex flex-col">
           {links.map((link) => (
             <Link
               key={link.href + link.label}
               href={link.href}
               onClick={onClose}
-              className={`flex items-center gap-4 rounded-xl text-ink font-medium hover:bg-foil transition-colors ${link.nested ? 'pl-14 pr-4 py-2 text-sm' : 'px-4 py-3'}`}
+              className={`transition-transform hover:translate-x-2 ${link.nested ? 'pl-7 py-1.5 text-lg text-white/80 hover:text-white' : 'title-sm py-2 text-3xl md:text-4xl'}`}
             >
-              {link.icon && <span className="material-symbols-outlined text-secondary">{link.icon}</span>}
               {link.label}
             </Link>
           ))}

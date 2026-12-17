@@ -48,7 +48,7 @@ export default function Leads() {
             <section key={stage} aria-label={label} className="bg-background rounded-2xl p-3 space-y-3">
               <h2 className="font-bold text-sm flex justify-between"><span>{label} ({list.length})</span><span className="font-normal text-muted">{money(list.reduce((n, l) => n + (Number(l.expectedValue) || 0), 0))}</span></h2>
               {list.map((l) => (
-                <article key={l.id} className="bg-white border border-line rounded-xl p-3 text-sm space-y-1.5">
+                <article key={l.id} className="bg-background rounded-2xl p-4 text-sm space-y-1.5">
                   <p className="font-bold">{l.company}</p>
                   <p className="text-xs text-muted">{[l.contactPerson, l.city, l.source, l.owner].filter(Boolean).join(', ')}</p>
                   {l.interest && <p className="line-clamp-3">{l.interest}</p>}

@@ -107,7 +107,7 @@ const GalleryCard = ({ post, onClick }) => {
       onClick={onClick}
     >
       {/* Thumbnail */}
-      <div className="relative rounded-2xl overflow-hidden bg-primary-container mb-3" style={{ aspectRatio: '4/3' }}>
+      <div className="relative rounded-4xl overflow-hidden bg-foil mb-3" style={{ aspectRatio: '4/3' }}>
         {thumb ? (
           <img
             src={thumb}
@@ -209,18 +209,18 @@ const Gallery = () => {
       
     >
       {/* ═══ HERO ═══════════════════════════════════════════════════════════════ */}
-      <PageHero title="Gallery" text={`Pictures from ${brand.name}: people, places and events.`} render="strip" />
+      <PageHero title="Gallery" text={`Pictures from ${brand.name}: people, places and events.`} render="strip" look="disc" />
 
       {/* ═══ FILTER + SEARCH ════════════════════════════════════════════════════ */}
-      <section className="px-5 md:px-10 py-5 bg-background">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center gap-3 pt-6">
+      <section className="px-5 md:px-10 py-6">
+        <div className="max-w-[90rem] mx-auto flex flex-wrap items-center gap-3 pt-6">
           {/* tabs */}
           <div className="flex items-center gap-1 flex-wrap flex-1">
             {CATEGORIES.map(cat => (
               <button
                 key={cat.key}
                 onClick={() => setActiveTab(cat.key)}
-                className={`px-4 py-2.5 rounded-lg font-semibold transition-colors ${
+                className={`px-5 py-2.5 rounded-full font-semibold transition-colors ${
                   activeTab === cat.key
                     ? 'bg-secondary text-white'
                     : 'text-muted hover:bg-foil hover:text-ink'
@@ -233,13 +233,13 @@ const Gallery = () => {
 
           {/* search */}
           <div className="relative w-full md:w-56">
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-xl text-muted z-10">search</span>
+            <span className="material-symbols-outlined absolute left-0 top-1/2 -translate-y-1/2 text-xl text-muted z-10">search</span>
             <input
               type="text"
               placeholder="Search gallery..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="field pl-10!"
+              className="field pl-8!"
             />
           </div>
         </div>
@@ -247,7 +247,7 @@ const Gallery = () => {
 
       {/* ═══ GRID ═══════════════════════════════════════════════════════════════ */}
       <section className="px-5 md:px-10 pb-10">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-[90rem] mx-auto">
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {[1,2,3,4,5,6,7,8].map(n => <SkeletonCard key={n} />)}

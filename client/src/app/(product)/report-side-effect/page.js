@@ -47,11 +47,11 @@ export default function ReportSideEffect() {
 
   return (
     <main className="max-w-3xl mx-auto px-5 pt-32 pb-20">
-      <h1 className="title text-4xl md:text-6xl text-ink mb-6">Report a side effect</h1>
+      <h1 className="title text-5xl md:text-7xl mb-6">Report a side effect</h1>
       <p className="text-lg text-muted leading-relaxed mb-6">
         Tell us if you or a patient had an unwanted reaction to one of our medicines. Patients, carers, doctors and pharmacists can all report.
       </p>
-      <div className="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-5 text-sm leading-relaxed mb-8">
+      <div className="bg-red-50 text-red-800 rounded-3xl px-7 py-5 text-sm leading-relaxed mb-8">
         <strong>If this is an emergency, do not use this form.</strong> Call 112 or go to the nearest hospital.
         {settings.contact_phone && <> You can also call us on <a className="underline font-semibold" href={`tel:${settings.contact_phone.replace(/[^+\d]/g, '')}`}>{settings.contact_phone}</a>.</>}
       </div>
@@ -62,7 +62,7 @@ export default function ReportSideEffect() {
           <p className="text-sm">Thank you. Our team will contact you if more details are needed. Please ask your doctor before changing your treatment.</p>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="board p-6 md:p-8 space-y-5">
+        <form onSubmit={handleSubmit} className="board p-7 md:p-12 space-y-5">
           <div className="grid md:grid-cols-2 gap-5">
             <Field label="Medicine name *" name="product" required maxLength={200} />
             <Field label="Batch number (on the pack)" name="batch" maxLength={100} />

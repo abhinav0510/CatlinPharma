@@ -77,7 +77,7 @@ const BlogDetail = ({ params }) => {
   }
 
   return (
-    <main className="grow pt-28 pb-20 px-5 max-w-3xl mx-auto w-full">
+    <main className="grow pt-28 pb-20 px-5 max-w-4xl mx-auto w-full">
       <style dangerouslySetInnerHTML={{ __html: `
         .blog-rich-content a {
           color: var(--color-secondary);
@@ -133,13 +133,13 @@ const BlogDetail = ({ params }) => {
         </Link>
       </div>
 
-      <article className="board p-6 md:p-12">
+      <article className="pt-4">
         <div className="flex items-center gap-2 mb-4 print text-muted">
           <span className="material-symbols-outlined text-sm text-primary">calendar_month</span>
           {formatDate(blog.createdAt)}
         </div>
 
-        <h1 className="title text-4xl md:text-6xl text-ink mb-8">
+        <h1 className="title text-5xl md:text-7xl mb-8">
           {blog.title}
         </h1>
 
@@ -148,7 +148,7 @@ const BlogDetail = ({ params }) => {
         </div>
 
         {blog.imageUrl && (
-          <div className="mb-8 rounded-2xl overflow-hidden border border-outline-variant/30 bg-surface-container-low max-h-115 flex items-center justify-center">
+          <div className="mb-8 rounded-4xl overflow-hidden bg-surface-container-low max-h-115 flex items-center justify-center">
             {blog.imageLink ? (
               <a 
                 href={blog.imageLink} 

@@ -26,7 +26,7 @@ export default function Analytics() {
         <>
           <div className="grid sm:grid-cols-2 xl:grid-cols-5 gap-4">
             {[['Primary sales', money(t.primarySales), 'our invoices minus returns, before tax'], ['Secondary sales', money(t.secondarySales), 'as reported by stockists, whole months'], ['Money due today', money(t.due), 'all open invoices of customers'], ['New customers', t.newCustomers, 'added and approved'], ['Expenses', money(t.expenses), 'approved or paid']].map(([label, value, hint]) => (
-              <div key={label} className="bg-white rounded-2xl border border-line p-5 shadow-sm"><p className="text-sm text-muted font-medium">{label}</p><p className="text-xl font-bold mt-1 text-ink">{value}</p><p className="text-xs text-muted mt-1">{hint}</p></div>
+              <div key={label} className="border-t-2 border-ink pt-3"><p className="text-sm text-muted font-medium">{label}</p><p className="title text-3xl 2xl:text-4xl my-1.5 text-ink">{value}</p><p className="text-xs text-muted mt-1">{hint}</p></div>
             ))}
           </div>
           <Card title="Sales per month">

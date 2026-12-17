@@ -274,7 +274,6 @@ loadProducts();
 
   return (
     <div className="max-w-6xl mx-auto">
-      <h1 className="text-2xl font-bold text-secondary mb-8 font-headline-lg">Manage Products</h1>
 
       {message && (
         <div className={`p-4 mb-6 rounded-xl border text-sm ${message.includes('successfully')
@@ -373,7 +372,7 @@ loadProducts();
                       setModalUploadError('');
                       setShowMediaModal(true);
                     }}
-                    className="bg-[#EBF3F9] text-secondary border border-primary/20 px-5 py-2.5 rounded-xl hover:bg-primary/10 transition-colors font-semibold text-xs shrink-0 select-none flex items-center gap-1.5"
+                    className="bg-foil text-secondary px-5 py-2.5 rounded-full hover:bg-primary/10 transition-colors font-semibold text-xs shrink-0 select-none flex items-center gap-1.5"
                   >
                     <span className="material-symbols-outlined text-sm">photo_library</span>
                     Browse Media
@@ -412,7 +411,7 @@ loadProducts();
                     setModalUploadError('');
                     setShowMediaModal(true);
                   }}
-                  className="bg-[#EBF3F9] text-secondary border border-primary/20 px-5 py-2.5 rounded-xl hover:bg-primary/10 transition-colors font-semibold text-xs shrink-0 select-none flex items-center gap-1.5"
+                  className="bg-foil text-secondary px-5 py-2.5 rounded-full hover:bg-primary/10 transition-colors font-semibold text-xs shrink-0 select-none flex items-center gap-1.5"
                 >
                   <span className="material-symbols-outlined text-sm">picture_as_pdf</span>
                   Browse PDF
@@ -523,7 +522,7 @@ loadProducts();
             <button
               type="submit"
               disabled={isSubmitting}
-              className="bg-secondary hover:bg-secondary-dark text-white px-8 py-3 rounded-xl font-semibold text-sm transition-colors shadow-sm disabled:opacity-50"
+              className="bg-secondary hover:bg-secondary-dark text-white px-8 py-3 rounded-full font-semibold text-sm transition-colors shadow-sm disabled:opacity-50"
             >
               {isSubmitting ? (isEditing ? 'Updating...' : 'Saving...') : (isEditing ? 'Update Product' : 'Save Product')}
             </button>
@@ -531,7 +530,7 @@ loadProducts();
               <button
                 type="button"
                 onClick={() => { setIsEditing(false); setFormData(initialForm); setMessage(''); }}
-                className="bg-white border border-line text-muted hover:bg-background px-6 py-3 rounded-xl font-semibold text-sm transition-colors"
+                className="btn-quiet min-h-0! py-2.5! px-5! text-sm!"
               >
                 Cancel
               </button>
@@ -594,7 +593,7 @@ loadProducts();
                       {p.isActive ? 'Active' : 'Hidden'}
                     </span>
                   </td>
-                  <td className="py-3 px-6 text-right space-x-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <td className="py-3 px-6 text-right space-x-3 opacity-100">
                     <button
                       onClick={() => handleEdit(p)}
                       className="text-secondary hover:text-secondary/80 font-semibold text-sm transition-colors"
@@ -625,7 +624,7 @@ loadProducts();
       {/* Media Selection Modal */}
       {showMediaModal && (
         <div className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-line">
+          <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
             <div className="p-5 border-b border-line flex justify-between items-center bg-background">
               <div>
                 <h2 className="text-lg font-bold text-ink">
@@ -643,7 +642,7 @@ loadProducts();
 
             {/* Upload & Filter Bar */}
             <div className="p-4 border-b border-line bg-white flex flex-wrap justify-between items-center gap-4">
-              <label className="bg-secondary hover:bg-secondary-dark text-white px-5 py-2.5 rounded-xl cursor-pointer transition-colors inline-flex items-center gap-2 font-semibold text-xs shadow-sm">
+              <label className="bg-secondary hover:bg-secondary-dark text-white px-5 py-2.5 rounded-full cursor-pointer transition-colors inline-flex items-center gap-2 font-semibold text-xs shadow-sm">
                 <span className="material-symbols-outlined text-sm">upload</span>
                 Upload File (Image or PDF)
                 <input

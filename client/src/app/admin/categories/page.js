@@ -176,7 +176,7 @@ export default function AdminCategories() {
                   onChange={(e) => setFormData({...formData, icon: e.target.value})} 
                   placeholder="/uploads/..." 
                 />
-                <label className="bg-[#EBF3F9] text-secondary px-4 py-2.5 rounded-xl cursor-pointer hover:bg-primary/10 transition-colors flex items-center justify-center font-semibold text-xs shrink-0 select-none border border-primary/20">
+                <label className="bg-foil text-secondary px-4 py-2.5 rounded-full cursor-pointer hover:bg-primary/10 transition-colors flex items-center justify-center font-semibold text-xs shrink-0 select-none">
                   <input type="file" className="hidden" accept="image/*" onChange={handleIconUpload} disabled={uploading} />
                   <span className="material-symbols-outlined text-sm mr-1">{uploading ? 'hourglass_empty' : 'upload'}</span>
                   {uploading ? '...' : 'Upload'}
@@ -213,7 +213,7 @@ export default function AdminCategories() {
               <button 
                 type="submit" 
                 disabled={submitting}
-                className="bg-secondary hover:bg-secondary-dark text-white px-4 py-3 rounded-xl font-semibold text-sm flex-1 transition-colors shadow-sm disabled:opacity-50"
+                className="bg-secondary hover:bg-secondary-dark text-white px-4 py-3 rounded-full font-semibold text-sm flex-1 transition-colors shadow-sm disabled:opacity-50"
               >
                 {submitting ? 'Saving...' : (isEditing ? 'Update Category' : 'Add Category')}
               </button>
@@ -221,7 +221,7 @@ export default function AdminCategories() {
                 <button 
                   type="button" 
                   onClick={() => { setIsEditing(false); setFormData({id:null, name:'', slug:'', icon:'', headline:'', description:''}); }} 
-                  className="bg-white border border-line text-muted hover:bg-background px-4 py-3 rounded-xl font-semibold text-sm transition-colors"
+                  className="btn-quiet min-h-0! py-2.5! px-5! text-sm!"
                 >
                   Cancel
                 </button>
@@ -261,7 +261,7 @@ export default function AdminCategories() {
                     </td>
                     <td className="py-3 px-4 font-bold text-ink">{c.name}</td>
                     <td className="py-3 px-4 text-muted font-mono text-sm">{c.slug}</td>
-                    <td className="py-3 px-4 text-right space-x-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <td className="py-3 px-4 text-right space-x-3 opacity-100">
                       <button 
                         onClick={() => handleEdit(c)} 
                         className="text-secondary hover:text-secondary/80 font-semibold text-sm transition-colors"

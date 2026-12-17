@@ -116,7 +116,6 @@ export default function AdminBlogs() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <h1 className="text-2xl font-bold text-secondary mb-8 font-headline-lg">Manage Blogs</h1>
       
       {message && (
         <div className={`p-4 mb-6 rounded-xl border text-sm ${
@@ -202,7 +201,7 @@ export default function AdminBlogs() {
                   <button 
                     type="button" 
                     onClick={() => setShowMediaModal(true)} 
-                    className="bg-[#EBF3F9] text-secondary border border-primary/20 px-5 py-2.5 rounded-xl hover:bg-primary/10 transition-colors font-semibold text-xs shrink-0 select-none"
+                    className="bg-foil text-secondary px-5 py-2.5 rounded-full hover:bg-primary/10 transition-colors font-semibold text-xs shrink-0 select-none"
                   >
                     Browse Media
                   </button>
@@ -257,7 +256,7 @@ export default function AdminBlogs() {
           <div className="flex gap-3 pt-6 border-t border-line">
             <button 
               type="submit" 
-              className="bg-secondary hover:bg-secondary-dark text-white px-8 py-3 rounded-xl font-semibold text-sm transition-colors shadow-sm"
+              className="bg-secondary hover:bg-secondary-dark text-white px-8 py-3 rounded-full font-semibold text-sm transition-colors shadow-sm"
             >
               {isEditing ? 'Update Post' : 'Publish Post'}
             </button>
@@ -265,7 +264,7 @@ export default function AdminBlogs() {
               <button 
                 type="button" 
                 onClick={() => { setIsEditing(false); setFormData(initialForm); }} 
-                className="bg-white border border-line text-muted hover:bg-background px-6 py-3 rounded-xl font-semibold text-sm transition-colors"
+                className="btn-quiet min-h-0! py-2.5! px-5! text-sm!"
               >
                 Cancel
               </button>
@@ -328,7 +327,7 @@ export default function AdminBlogs() {
                       {b.isActive ? 'Published' : 'Draft'}
                     </span>
                   </td>
-                  <td className="py-3 px-6 text-right space-x-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <td className="py-3 px-6 text-right space-x-3 opacity-100">
                     <button 
                       onClick={() => handleEdit(b)} 
                       className="text-secondary hover:text-secondary/80 font-semibold text-sm transition-colors"
@@ -359,7 +358,7 @@ export default function AdminBlogs() {
       {/* Media Selection Modal */}
       {showMediaModal && (
         <div className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-line">
+          <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
             <div className="p-5 border-b border-line flex justify-between items-center bg-background">
               <h2 className="text-lg font-bold text-ink">Select Image from Media Library</h2>
               <button 
@@ -371,7 +370,7 @@ export default function AdminBlogs() {
             </div>
             
             <div className="p-4 border-b border-line bg-white">
-              <label className="bg-secondary hover:bg-secondary-dark text-white px-5 py-2.5 rounded-xl cursor-pointer transition-colors inline-flex items-center gap-2 font-semibold text-xs shadow-sm">
+              <label className="bg-secondary hover:bg-secondary-dark text-white px-5 py-2.5 rounded-full cursor-pointer transition-colors inline-flex items-center gap-2 font-semibold text-xs shadow-sm">
                 <span className="material-symbols-outlined text-sm">upload</span>
                 Upload New Image
                 <input 

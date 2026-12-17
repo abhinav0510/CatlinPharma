@@ -69,23 +69,23 @@ const Careers = () => {
 
   return (
     <main>
-      <PageHero title="Work with us" hanging render="careers" text="In the laboratory, in production, in the field and in the office. Look through the open positions or send us your details for later.">
+      <PageHero title="Work with us" look="hanging" render="careers" text="In the laboratory, in production, in the field and in the office. Look through the open positions or send us your details for later.">
         <a href="#application-form" className="btn">Apply now</a>
       </PageHero>
-      <div className="max-w-7xl mx-auto px-5 md:px-10 py-16 md:py-24 grid lg:grid-cols-[1.1fr_1fr] gap-14 items-start">
+      <div className="max-w-[90rem] mx-auto px-5 md:px-10 py-16 md:py-28 grid lg:grid-cols-[1.1fr_1fr] gap-x-24 gap-y-16 items-start">
         <section>
-          <h2 className="title text-4xl text-ink">Open positions</h2>
+          <h2 className="title text-5xl md:text-6xl">Open positions</h2>
           {jobsLoading ? <p className="mt-6 text-muted">Loading...</p> : availablePositions.length === 0 ? (
             <div className="mt-8 flex items-center gap-6">
               <Render name="clipboard" className="w-32 shrink-0" />
               <p className="text-lg text-muted leading-relaxed">No position is open at the moment. Send us your details with the form, and we will think of you when one opens.</p>
             </div>
           ) : (
-            <ul className="mt-8 divide-y divide-line border-y border-line">
+            <ul className="mt-8 divide-y divide-line">
               {availablePositions.map((job) => (
                 <li key={job.id} className="py-7 flex flex-wrap gap-5 items-start justify-between">
                   <div className="min-w-0 max-w-md">
-                    <h3 className="title-sm text-2xl text-ink">{job.position}</h3>
+                    <h3 className="title-sm text-3xl">{job.position}</h3>
                     <p className="print text-muted mt-1">{[job.location, job.experience, job.salary].filter(Boolean).join(', ')}</p>
                     <p className="mt-3 text-muted leading-relaxed whitespace-pre-line">{job.description}</p>
                   </div>
@@ -96,9 +96,9 @@ const Careers = () => {
           )}
         </section>
 
-        <form id="application-form" onSubmit={handleGeneralApplication} className="board scroll-mt-24 p-6 md:p-10 space-y-5">
+        <form id="application-form" onSubmit={handleGeneralApplication} className="board scroll-mt-24 p-7 md:p-12 space-y-5">
           <div>
-            <h2 className="title-sm text-2xl text-ink">{role || 'Your application'}</h2>
+            <h2 className="title-sm text-4xl">{role || 'Your application'}</h2>
             <p className="mt-1 text-muted">{role ? <>For this position. <button type="button" className="underline" onClick={() => setRole('')}>Apply without a position</button></> : 'Without a certain position.'}</p>
           </div>
           {message && <p role="status" className={`p-4 rounded-xl text-sm font-semibold ${message.includes('successfully') ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>{message}</p>}

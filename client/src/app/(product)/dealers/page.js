@@ -120,10 +120,10 @@ export default function DealerNetworkPage() {
 
   return (
     <main>
-      <PageHero title="Our dealer network" text="Find an authorised dealer near you, or apply to distribute our products in your area." render="dealers">
+      <PageHero title="Our dealer network" text="Find an authorised dealer near you, or apply to distribute our products in your area." render="dealers" look="dawn">
         <a href="#apply" className="btn">Become a dealer</a>
       </PageHero>
-      <div className="max-w-7xl mx-auto px-5 md:px-10 py-16 space-y-16">
+      <div className="max-w-[90rem] mx-auto px-5 md:px-10 py-16 md:py-24 space-y-16">
 
       {status === 'loading' && <p className="text-center text-sm text-muted py-10">Loading dealers...</p>}
       {status === 'error' && <p role="alert" className="text-center text-sm text-red-600 py-10">The dealer list could not be loaded. Please try again later.</p>}

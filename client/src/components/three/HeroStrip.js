@@ -48,9 +48,9 @@ const painter = (canvas) => {
 };
 
 const LAYERS = [
-  { name: 'Clear film', text: 'One formed cavity for every tablet', style: { top: '2%', right: '0%' } },
-  { name: 'Tablet', text: 'One dose, with a break line', style: { top: '34%', left: '-2%' } },
-  { name: 'Aluminium foil', text: 'Keeps light and moisture out', style: { bottom: '8%', right: '4%' } },
+  { name: 'Clear film', text: 'One formed cavity for every tablet', style: { top: '13%', left: '88%' } },
+  { name: 'Tablet', text: 'One dose, with a break line', style: { top: '42%', left: '88%' } },
+  { name: 'Aluminium foil', text: 'Keeps light and moisture out', style: { top: '68%', left: '88%' } },
 ];
 
 /** The opening picture: a strip taken apart. It closes while the visitor scrolls past `track`. Phones and slow connections keep the still picture. */
@@ -100,7 +100,7 @@ export default function HeroStrip({ track }) {
       <canvas ref={canvasRef} width={860} height={860} aria-hidden="true" className={`absolute inset-0 w-full h-full ${live ? '' : 'invisible'}`} />
       <dl ref={labelsRef} className="max-md:hidden absolute inset-0">
         {LAYERS.map((l) => (
-          <div key={l.name} className="absolute max-w-52 border-l-2 border-ink pl-3" style={l.style}>
+          <div key={l.name} className="absolute w-28 max-xl:hidden" style={l.style}>
             <dt className="print text-base font-semibold text-ink leading-tight">{l.name}</dt>
             <dd className="print text-sm text-muted leading-snug">{l.text}</dd>
           </div>
