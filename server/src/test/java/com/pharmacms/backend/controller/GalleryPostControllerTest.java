@@ -2,7 +2,7 @@ package com.pharmacms.backend.controller;
 
 import com.pharmacms.backend.entity.GalleryPost;
 import com.pharmacms.backend.repository.GalleryPostRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;

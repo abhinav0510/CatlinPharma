@@ -1,16 +1,16 @@
 package com.pharmacms.backend.config;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.module.SimpleModule;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -24,17 +24,17 @@ import java.time.format.DateTimeParseException;
 @Configuration
 public class JacksonConfig {
     @Bean
-    Jackson2ObjectMapperBuilderCustomizer offsetAwareDates() {
-        return builder -> builder
-                .serializerByType(LocalDateTime.class, new JsonSerializer<LocalDateTime>() {
+    JsonMapperBuilderCustomizer offsetAwareDates() {
+        return builder -> builder.addModule(new SimpleModule()
+                .addSerializer(LocalDateTime.class, new ValueSerializer<LocalDateTime>() {
                     @Override
-                    public void serialize(LocalDateTime value, JsonGenerator gen, SerializerProvider sp) throws IOException {
+                    public void serialize(LocalDateTime value, JsonGenerator gen, SerializationContext sp) {
                         gen.writeString(value.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
                     }
                 })
-                .deserializerByType(LocalDateTime.class, new JsonDeserializer<LocalDateTime>() {
+                .addDeserializer(LocalDateTime.class, new ValueDeserializer<LocalDateTime>() {
                     @Override
-                    public LocalDateTime deserialize(JsonParser p, DeserializationContext ctx) throws IOException {
+                    public LocalDateTime deserialize(JsonParser p, DeserializationContext ctx) {
                         String text = p.getValueAsString();
                         if (text == null || text.isBlank()) return null;
                         try {
@@ -45,6 +45,6 @@ public class JacksonConfig {
                             return (LocalDateTime) ctx.handleWeirdStringValue(LocalDateTime.class, text, "invalid date-time");
                         }
                     }
-                });
+                }));
     }
 }

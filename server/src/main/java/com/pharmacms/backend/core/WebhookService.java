@@ -1,7 +1,7 @@
 package com.pharmacms.backend.core;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -45,7 +45,7 @@ public class WebhookService {
             try {
                 String payload = json.writeValueAsString(Map.of("event", event, "at", LocalDateTime.now(), "data", data));
                 sql.insert("webhook_deliveries", "webhook_id", hook.id("id"), "event", event, "payload", payload, "next_at", LocalDateTime.now(), "created_at", LocalDateTime.now());
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new IllegalArgumentException("Could not write the event", e);
             }
         }

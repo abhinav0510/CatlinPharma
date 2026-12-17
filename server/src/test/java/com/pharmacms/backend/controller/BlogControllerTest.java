@@ -2,7 +2,7 @@ package com.pharmacms.backend.controller;
 
 import com.pharmacms.backend.entity.Blog;
 import com.pharmacms.backend.repository.BlogRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
