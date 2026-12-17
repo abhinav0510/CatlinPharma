@@ -13,11 +13,31 @@ import java.util.Date;
 @Component
 public class JwtTokenProvider {
 
-    @Value("${jwt.secret}")
-    private String jwtSecret;
+    private final SecretKey key;
+    private final long jwtExpirationDate;
 
-    @Value("${jwt.expiration}")
-    private long jwtExpirationDate;
+    public JwtTokenProvider(@Value("${jwt.secret}") String secret, @Value("${jwt.expiration}") long expiration) {
+        this.key = keyFrom(secret.trim());
+        this.jwtExpirationDate = expiration;
+    }
+
+    /** Any text of 32 characters or more. Checked at the start: otherwise the first sign-in would fail, with a right password. */
+    static SecretKey keyFrom(String secret) {
+        if (secret.length() < 32) {
+            throw new IllegalStateException("JWT_SECRET is too short: it needs 32 characters or more. Make one with: openssl rand -hex 48");
+        }
+        try {
+            byte[] decoded = Decoders.BASE64.decode(secret); // as always, so that existing sign-ins stay valid
+            if (decoded.length >= 32) return Keys.hmacShaKeyFor(decoded);
+        } catch (io.jsonwebtoken.io.DecodingException e) {
+            // not base64: plain text
+        }
+        try {
+            return Keys.hmacShaKeyFor(java.security.MessageDigest.getInstance("SHA-512").digest(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
 
     public String generateToken(Authentication authentication) {
         return generateToken(authentication.getName());
@@ -31,12 +51,8 @@ public class JwtTokenProvider {
                 .subject(username)
                 .issuedAt(new Date())
                 .expiration(expireDate)
-                .signWith(key(), Jwts.SIG.HS256)
+                .signWith(key, Jwts.SIG.HS256)
                 .compact();
-    }
-
-    private SecretKey key() {
-        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
     }
 
     public String getUsername(String token) {
@@ -49,7 +65,7 @@ public class JwtTokenProvider {
 
     private Claims claims(String token) {
         return Jwts.parser()
-                .verifyWith(key())
+                .verifyWith(key)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
@@ -58,7 +74,7 @@ public class JwtTokenProvider {
     public boolean validateToken(String token) {
         try {
             Jwts.parser()
-                    .verifyWith(key())
+                    .verifyWith(key)
                     .build()
                     .parseSignedClaims(token);
             return true;

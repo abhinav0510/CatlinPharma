@@ -91,6 +91,7 @@ $env:PGPASSWORD = "<database password>"
 | `password authentication failed` or `Tenant or user not found` | Wrong password, or the user without `.<project>`, or the host of another region |
 | `prepared statement ... does not exist` | Port 6543 instead of 5432 |
 | `max clients reached` | Too many connections: set `DB_POOL_SIZE` to 4 |
+| `JWT_SECRET is too short` | Use the output of `openssl rand -hex 48` |
 | Sign-in answers 403 in the browser | The address of the website is missing in `CORS_ALLOWED_ORIGINS` |
 
 Free plans: Supabase pauses a project after about a week without use and allows 500 MB; Render sleeps after 15 minutes. Good for showing, not for a customer's records.
