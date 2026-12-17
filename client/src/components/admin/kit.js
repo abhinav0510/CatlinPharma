@@ -77,7 +77,7 @@ export const AutoForm = ({ fields, initial = {}, onSave, submit = 'Save', onCanc
           const text = `${label}${required ? ' *' : ''}`;
           if (type === 'checkbox') return <label key={name} className="flex items-center gap-2 text-sm self-end pb-2.5"><input type="checkbox" name={name} defaultChecked={initial[name] ?? rest.defaultValue ?? false} /> {label}</label>;
           if (type === 'multi') return (
-            <fieldset key={name} className="sm:col-span-2 lg:col-span-3 text-sm"><legend className="text-xs font-semibold text-[#475569] mb-1.5">{text}</legend>
+            <fieldset key={name} className="sm:col-span-2 lg:col-span-3 text-sm"><legend className="text-xs font-semibold text-muted mb-1.5">{text}</legend>
               <div className="flex flex-wrap gap-x-5 gap-y-2">{options.map(([v, l]) => <label key={v} className="flex items-center gap-2"><input type="checkbox" name={name} value={v} defaultChecked={(initial[name] || []).includes(v)} /> {l}</label>)}</div>
             </fieldset>
           );
@@ -101,7 +101,7 @@ export const AutoForm = ({ fields, initial = {}, onSave, submit = 'Save', onCanc
 export const Tabs = ({ tabs, value, onChange }) => (
   <div className="flex flex-wrap gap-2" role="tablist">
     {Object.entries(tabs).map(([key, label]) => (
-      <button key={key} type="button" role="tab" aria-selected={value === key} onClick={() => onChange(key)} className={`px-4 py-2 rounded-full text-sm font-semibold ${value === key ? 'bg-primary text-white' : 'bg-white border border-[#E2E8F0] text-[#475569]'}`}>{label}</button>
+      <button key={key} type="button" role="tab" aria-selected={value === key} onClick={() => onChange(key)} className={`px-4 py-2 rounded-lg text-sm font-semibold ${value === key ? 'bg-secondary text-white' : 'bg-white border border-line text-muted'}`}>{label}</button>
     ))}
   </div>
 );
@@ -153,12 +153,12 @@ export const Documents = ({ type, id, editable = true }) => {
   return (
     <div className="space-y-2 text-sm">
       {problem && <p role="alert" className="text-red-600">{problem}</p>}
-      {list?.length === 0 && <p className="text-[#64748B]">No documents.</p>}
+      {list?.length === 0 && <p className="text-muted">No documents.</p>}
       <ul className="space-y-1">{list?.map((d) => (
-        <li key={d.id} className="flex flex-wrap items-center gap-x-3"><LinkButton onClick={() => run(() => openDocument(d.id))}>{d.title}</LinkButton><span className="text-xs text-[#64748B]">{showDate(d.createdAt)}, {d.uploadedBy}</span>
+        <li key={d.id} className="flex flex-wrap items-center gap-x-3"><LinkButton onClick={() => run(() => openDocument(d.id))}>{d.title}</LinkButton><span className="text-xs text-muted">{showDate(d.createdAt)}, {d.uploadedBy}</span>
           {editable && <LinkButton red onClick={() => window.confirm(`Delete ${d.title}?`) && run(() => apiJson(`/api/documents/file/${d.id}`, { method: 'DELETE' }))}>Delete</LinkButton>}</li>
       ))}</ul>
-      {editable && <label className="inline-block text-xs font-semibold text-[#475569]">Add a file (PDF, JPG or PNG, 10 MB at most)<input type="file" accept=".pdf,.jpg,.jpeg,.png" className="block mt-1 font-normal text-sm" onChange={(e) => { const file = e.target.files[0]; e.target.value = ''; if (file) run(() => uploadDocument(type, id, file)); }} /></label>}
+      {editable && <label className="inline-block text-xs font-semibold text-muted">Add a file (PDF, JPG or PNG, 10 MB at most)<input type="file" accept=".pdf,.jpg,.jpeg,.png" className="block mt-1 font-normal text-sm" onChange={(e) => { const file = e.target.files[0]; e.target.value = ''; if (file) run(() => uploadDocument(type, id, file)); }} /></label>}
     </div>
   );
 };
@@ -173,9 +173,9 @@ export const Picker = ({ items, label, detail = () => '', onPick, placeholder = 
     <div className="relative">
       <input aria-label={label} placeholder={placeholder} className={inputCls} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (found[0]) pick(found[0]); } }} />
       {q && (
-        <ul className="absolute z-20 left-0 right-0 mt-1 bg-white border border-[#CBD5E1] rounded-xl shadow-lg overflow-hidden">
-          {found.length === 0 && <li className="px-4 py-3 text-sm text-[#64748B]">Nothing found.</li>}
-          {found.map((i) => <li key={i.key || i.id}><button type="button" onClick={() => pick(i)} className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#FAFBFD]"><strong>{i.name}</strong> <span className="text-[#64748B]">{detail(i)}</span></button></li>)}
+        <ul className="absolute z-20 left-0 right-0 mt-1 bg-white border border-line rounded-xl shadow-lg overflow-hidden">
+          {found.length === 0 && <li className="px-4 py-3 text-sm text-muted">Nothing found.</li>}
+          {found.map((i) => <li key={i.key || i.id}><button type="button" onClick={() => pick(i)} className="w-full text-left px-4 py-2.5 text-sm hover:bg-background"><strong>{i.name}</strong> <span className="text-muted">{detail(i)}</span></button></li>)}
         </ul>
       )}
     </div>

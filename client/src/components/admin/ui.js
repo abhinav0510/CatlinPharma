@@ -3,20 +3,20 @@
 import { useState } from 'react';
 
 /** Shared look of the newer admin screens. */
-export const inputCls = 'w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary text-sm';
-export const primaryBtn = 'bg-primary hover:bg-primary/90 disabled:opacity-50 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors';
-export const plainBtn = 'border border-[#CBD5E1] hover:bg-[#FAFBFD] text-[#334155] font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors';
+export const inputCls = 'w-full px-3.5 py-2.5 bg-white border border-[#AEB8C2] rounded-lg focus:outline-none focus:border-secondary focus:ring-3 focus:ring-secondary/20 text-sm shadow-[inset_0_2px_3px_rgb(16_23_30/0.06)]';
+export const primaryBtn = 'btn min-h-0! py-2.5! px-5! text-sm!';
+export const plainBtn = 'btn-quiet min-h-0! py-2.5! px-5! text-sm!';
 
 export const Field = ({ label, children }) => (
-  <label className="block text-xs font-semibold text-[#475569]">
+  <label className="block text-xs font-semibold text-muted">
     {label}
     <span className="block mt-1.5 font-normal">{children}</span>
   </label>
 );
 
 export const Card = ({ title, children }) => (
-  <section className="min-w-0 bg-white rounded-2xl border border-[#E2E8F0] p-4 sm:p-6 shadow-sm">
-    {title && <h2 className="text-lg font-bold text-[#0F172A] mb-4">{title}</h2>}
+  <section className="min-w-0 bg-white rounded-2xl border border-line p-4 sm:p-6 shadow-sm">
+    {title && <h2 className="text-lg font-bold text-ink mb-4">{title}</h2>}
     {children}
   </section>
 );
@@ -25,18 +25,18 @@ export const Card = ({ title, children }) => (
 /** Draws 100 rows at a time: thousands at once make a phone stand still. limit = the most rows the server sends. */
 export const Table = ({ rows, head, row, empty, limit }) => {
   const [shown, setShown] = useState(100);
-  if (!rows) return <p className="text-sm text-[#64748B]">Loading...</p>;
-  if (rows.length === 0) return <p className="text-sm text-[#64748B]">{empty}</p>;
+  if (!rows) return <p className="text-sm text-muted">Loading...</p>;
+  if (rows.length === 0) return <p className="text-sm text-muted">{empty}</p>;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm text-left">
-        <thead className="text-xs text-[#64748B]"><tr>{head.map((h, i) => <th key={i} className="py-2 pr-4 whitespace-nowrap">{h}</th>)}</tr></thead>
+        <thead className="text-xs text-muted"><tr>{head.map((h, i) => <th key={i} className="py-2 pr-4 whitespace-nowrap">{h}</th>)}</tr></thead>
         <tbody>
-          {rows.slice(0, shown).map((item) => <tr key={item.id} className="border-t border-[#E2E8F0]">{row(item).map((cell, i) => <td key={i} className="py-3 pr-4">{cell}</td>)}</tr>)}
+          {rows.slice(0, shown).map((item) => <tr key={item.id} className="border-t border-line">{row(item).map((cell, i) => <td key={i} className="py-3 pr-4">{cell}</td>)}</tr>)}
         </tbody>
       </table>
       {rows.length > shown && <button type="button" className={`${plainBtn} mt-4`} onClick={() => setShown(shown + 200)}>Show more ({rows.length - shown} left)</button>}
-      {limit && rows.length >= limit && <p className="text-xs text-[#64748B] mt-4">Only the newest {limit} are shown. Choose a shorter period or search to see the others.</p>}
+      {limit && rows.length >= limit && <p className="text-xs text-muted mt-4">Only the newest {limit} are shown. Choose a shorter period or search to see the others.</p>}
     </div>
   );
 };

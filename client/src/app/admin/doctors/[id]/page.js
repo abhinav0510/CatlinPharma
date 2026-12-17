@@ -15,7 +15,7 @@ export default function Doctor() {
   const [data, reload, error] = useApi(`/api/crm/doctors/${id}`);
   const [customers] = useApi('/api/customers');
   const { notice, run } = useAction(reload);
-  if (!data) return error ? <Notice notice={{ ok: false, text: error }} /> : <p className="text-sm text-[#64748B]">Loading...</p>;
+  if (!data) return error ? <Notice notice={{ ok: false, text: error }} /> : <p className="text-sm text-muted">Loading...</p>;
   const { doctor: d, links } = data;
   const saveLinks = (next) => run(() => apiJson(`/api/doctors/${id}/links`, { method: 'PUT', body: next.map((l) => ({ customerId: l.id, relation: l.relation })) }), 'Connections saved.');
   return (
@@ -30,7 +30,7 @@ export default function Doctor() {
         <History items={data.timeline} target={{ doctorId: d.id }} run={run} />
         <div className="space-y-6">
           <Card title="Clinics, hospitals and chemists">
-            <ul className="text-sm space-y-2 mb-4">{links.map((l) => <li key={l.id} className="flex flex-wrap items-center gap-3"><Link href={`/admin/customers/${l.id}`} className="font-semibold text-secondary">{l.name}</Link><span className="text-[#64748B]">{CUSTOMER_TYPES[l.type]}, {RELATIONS[l.relation].toLowerCase()}</span><LinkButton red onClick={() => saveLinks(links.filter((x) => x.id !== l.id))}>Remove</LinkButton></li>)}</ul>
+            <ul className="text-sm space-y-2 mb-4">{links.map((l) => <li key={l.id} className="flex flex-wrap items-center gap-3"><Link href={`/admin/customers/${l.id}`} className="font-semibold text-secondary">{l.name}</Link><span className="text-muted">{CUSTOMER_TYPES[l.type]}, {RELATIONS[l.relation].toLowerCase()}</span><LinkButton red onClick={() => saveLinks(links.filter((x) => x.id !== l.id))}>Remove</LinkButton></li>)}</ul>
             <Picker label="Connect with" placeholder="Type to connect a clinic, hospital or chemist" items={customers?.filter((c) => ['HOSPITAL', 'CLINIC', 'PHARMACY', 'INSTITUTION'].includes(c.type) && !links.some((l) => l.id === c.id))} detail={(c) => [CUSTOMER_TYPES[c.type], c.city].filter(Boolean).join(', ')} onPick={(c) => saveLinks([...links, { id: c.id, relation: c.type === 'PHARMACY' ? 'NEARBY_PHARMACY' : 'PRACTISES_AT' }])} />
           </Card>
           <Card title="Free samples received"><Table empty="None." rows={data.samples} head={['Day', 'Product', 'Batch', 'Packs']} row={(s) => [showDate(s.day), s.product, s.batchNumber, s.quantity]} /></Card>

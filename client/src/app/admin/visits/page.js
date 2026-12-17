@@ -40,11 +40,11 @@ const Visits = () => {
       <Notice notice={error && { ok: false, text: error }} />
       <Card>
         <Table empty="No visits." rows={shown} head={['Day', 'Who', 'Visited', 'Time', 'Result', 'Products and notes', 'Location']} row={(v) => [
-          showDate(v.day), v.who, <span key="n"><strong>{v.name}</strong><span className="block text-xs text-[#64748B]">{v.type === 'DOCTOR' ? 'Doctor' : CUSTOMER_TYPES[v.type]}{v.planned ? ', planned' : ', not planned'}</span></span>,
-          <span key="t" className="whitespace-nowrap">{time(v.checkInAt)}<span className="block text-xs text-[#64748B]">{v.checkOutAt ? `${v.minutes} min` : 'still open'}</span></span>, words(v.outcome),
+          showDate(v.day), v.who, <span key="n"><strong>{v.name}</strong><span className="block text-xs text-muted">{v.type === 'DOCTOR' ? 'Doctor' : CUSTOMER_TYPES[v.type]}{v.planned ? ', planned' : ', not planned'}</span></span>,
+          <span key="t" className="whitespace-nowrap">{time(v.checkInAt)}<span className="block text-xs text-muted">{v.checkOutAt ? `${v.minutes} min` : 'still open'}</span></span>, words(v.outcome),
           <span key="p" className="block max-w-xs"><strong>{v.products}</strong> {v.notes}{v.samples && ` (${v.samples} samples)`}{v.jointWith && ` Joint visit with ${v.jointWith}.`}</span>,
-          <span key="l">{v.inLat && <a className="text-secondary font-semibold" target="_blank" rel="noreferrer" href={map(v.inLat, v.inLng)}>Map</a>} <Warnings flags={v.flags} />{v.distanceM !== null && <span className="block text-xs text-[#64748B]">{v.distanceM} m from the known place</span>}</span>]} />
-        <p className="text-xs text-[#64748B] mt-4">A warning is a reason to ask, not a proof. The known place of a doctor or shop is set by the first approved visit.</p>
+          <span key="l">{v.inLat && <a className="text-secondary font-semibold" target="_blank" rel="noreferrer" href={map(v.inLat, v.inLng)}>Map</a>} <Warnings flags={v.flags} />{v.distanceM !== null && <span className="block text-xs text-muted">{v.distanceM} m from the known place</span>}</span>]} />
+        <p className="text-xs text-muted mt-4">A warning is a reason to ask, not a proof. The known place of a doctor or shop is set by the first approved visit.</p>
       </Card>
     </div>
   );

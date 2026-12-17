@@ -50,9 +50,9 @@ export default function SiteMenu({ open, onClose }) {
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-3 min-w-0">
             <BrandLogo brand={brand} className="h-9" />
-            <span className="text-lg font-bold text-secondary truncate">{brand.name}</span>
+            <span className="text-lg title-sm text-ink truncate">{brand.name}</span>
           </div>
-          <button onClick={onClose} aria-label="Close menu" className="p-2 text-[#64748B] hover:bg-gray-100 rounded-full">
+          <button onClick={onClose} aria-label="Close menu" className="p-2 text-muted hover:bg-gray-100 rounded-full">
             <span className="material-symbols-outlined block">close</span>
           </button>
         </div>
@@ -62,9 +62,9 @@ export default function SiteMenu({ open, onClose }) {
               key={link.href + link.label}
               href={link.href}
               onClick={onClose}
-              className={`flex items-center gap-4 rounded-xl text-[#1E293B] font-medium hover:bg-accent-50 hover:text-secondary transition-colors ${link.nested ? 'pl-14 pr-4 py-2 text-sm' : 'px-4 py-3'}`}
+              className={`flex items-center gap-4 rounded-xl text-ink font-medium hover:bg-foil transition-colors ${link.nested ? 'pl-14 pr-4 py-2 text-sm' : 'px-4 py-3'}`}
             >
-              {link.icon && <span className="material-symbols-outlined text-accent">{link.icon}</span>}
+              {link.icon && <span className="material-symbols-outlined text-secondary">{link.icon}</span>}
               {link.label}
             </Link>
           ))}

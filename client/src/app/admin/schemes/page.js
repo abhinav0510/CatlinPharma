@@ -30,7 +30,7 @@ export default function Schemes() {
             ...(free ? [{ name: 'freeQuantity', label: 'Free packs', type: 'number', min: 1, step: 1, required: true }, { name: 'freeProductId', label: 'Free product (empty = the same)', options: options(products), id: true }] : [{ name: 'discountPercent', label: 'Discount %', type: 'number', min: 0.01, max: 90, required: true }]),
             { name: 'fromDay', label: 'First day', type: 'date', required: true, defaultValue: isoDay() }, { name: 'toDay', label: 'Last day', type: 'date', required: true }, { name: 'customerTypes', label: 'For', type: 'multi', options: TRADE_TYPES },
             { name: 'taxNote', label: 'Tax treatment, checked with your accountant (GST on free goods and discounts)', required: true, wide: true, maxLength: 500 }]} />
-          <p className="text-xs text-[#64748B] mt-4">For several slabs, make one scheme per slab. An order line gets one scheme: the one that is worth most to the customer. Schemes are for the trade only, never for doctors.</p>
+          <p className="text-xs text-muted mt-4">For several slabs, make one scheme per slab. An order line gets one scheme: the one that is worth most to the customer. Schemes are for the trade only, never for doctors.</p>
         </Card>
       ))}
       <Card title="Schemes">

@@ -107,17 +107,17 @@ export default function AdminTeam() {
                   </select>
                 </Field>
               </div>
-              <ul className="text-xs text-[#64748B] space-y-1">{managed.map((r) => <li key={r}><strong>{ROLES[r].label}:</strong> {ROLES[r].help}</li>)}</ul>
+              <ul className="text-xs text-muted space-y-1">{managed.map((r) => <li key={r}><strong>{ROLES[r].label}:</strong> {ROLES[r].help}</li>)}</ul>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.temporaryPassword} onChange={(e) => setForm({ ...form, temporaryPassword: e.target.checked })} /> The person must choose an own password at the first sign-in</label>
               <button className={primaryBtn}>Create account</button>
             </form>
           </Card>
           <Card title="Team">
-            <ul className="divide-y divide-[#E2E8F0]">
+            <ul className="divide-y divide-line">
               {users.map((u) => (
                 <li key={u.id} className="py-3 flex flex-wrap items-center gap-4 text-sm">
-                  <div className="grow min-w-48"><p className="font-semibold text-[#0F172A]">{u.name}{!u.active && <span className="text-red-600 font-normal"> (switched off)</span>}</p><p className="text-[#64748B]">{u.email}</p></div>
-                  {!managed.includes(u.role) ? <span className="text-[#64748B]">{ROLES[u.role].label}{u.email === me.email && ' (you)'}</span> : (
+                  <div className="grow min-w-48"><p className="font-semibold text-ink">{u.name}{!u.active && <span className="text-red-600 font-normal"> (switched off)</span>}</p><p className="text-muted">{u.email}</p></div>
+                  {!managed.includes(u.role) ? <span className="text-muted">{ROLES[u.role].label}{u.email === me.email && ' (you)'}</span> : (
                     <>
                       <select aria-label={`Role of ${u.name}`} className={`${inputCls} !w-auto`} value={u.role} onChange={(e) => changeRole(u, e.target.value)}>
                         {managed.map((r) => <option key={r} value={r}>{ROLES[r].label}</option>)}
@@ -125,7 +125,7 @@ export default function AdminTeam() {
                       <button onClick={() => resetPassword(u)} className="text-secondary font-semibold">Reset password</button>
                       <button onClick={() => change(u, { active: !u.active }, `${u.name} can ${u.active ? 'no longer' : 'now'} sign in.`)} className="text-secondary font-semibold">{u.active ? 'Switch off' : 'Switch on'}</button>
                       <button onClick={() => remove(u)} className="text-red-600 font-semibold">Delete</button>
-                      <details className="w-full text-xs text-[#475569]"><summary className="cursor-pointer">Additional roles{u.extraRoles.length > 0 && `: ${u.extraRoles.map((r) => ROLES[r].label).join(', ')}`}</summary>
+                      <details className="w-full text-xs text-muted"><summary className="cursor-pointer">Additional roles{u.extraRoles.length > 0 && `: ${u.extraRoles.map((r) => ROLES[r].label).join(', ')}`}</summary>
                         <div className="flex flex-wrap gap-4 pt-2">{managed.filter((r) => r !== u.role).map((r) => <label key={r} className="flex items-center gap-1.5"><input type="checkbox" checked={u.extraRoles.includes(r)} onChange={() => toggleRole(u, r)} /> {ROLES[r].label}</label>)}</div></details>
                     </>
                   )}

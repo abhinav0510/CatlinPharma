@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { fetchApi } from '../../../utils/api';
+import PageHero from '../../../components/site/PageHero';
 import { useSettings } from '../../../hooks/useSettings';
 
 /* ─── Category config ───────────────────────────────────────────────────────── */
@@ -81,10 +82,10 @@ const Lightbox = ({ post, onClose }) => {
 
         {/* Info */}
         <div className="p-6">
-          <h3 className="text-lg font-black text-[#0F172A] mb-2">{post.title}</h3>
+          <h3 className="text-lg font-bold text-ink mb-2">{post.title}</h3>
           {post.description && (
             <div
-              className="text-sm text-[#64748B] leading-relaxed prose prose-sm"
+              className="text-sm text-muted leading-relaxed prose prose-sm"
               dangerouslySetInnerHTML={{ __html: post.description || '' }}
             />
           )}
@@ -129,7 +130,7 @@ const GalleryCard = ({ post, onClick }) => {
 
         {/* photo count badge top-right */}
         {count > 1 && (
-          <div className="absolute top-2.5 right-2.5 px-2.5 py-1 bg-black/55 text-white text-[10px] font-black rounded-full backdrop-blur-sm flex items-center gap-1">
+          <div className="absolute top-2.5 right-2.5 px-2.5 py-1 bg-black/55 text-white text-[10px] font-bold rounded-full backdrop-blur-sm flex items-center gap-1">
             <span className="material-symbols-outlined text-[11px]">photo_library</span>
             {count}
           </div>
@@ -141,7 +142,7 @@ const GalleryCard = ({ post, onClick }) => {
         <div className="w-7 h-7 rounded-lg bg-brand-50 border border-brand-200 flex items-center justify-center shrink-0">
           <span className="material-symbols-outlined text-[13px] text-brand-dark">photo_library</span>
         </div>
-        <span className="text-sm font-bold text-[#0F172A] group-hover:text-secondary transition-colors leading-tight flex-1 line-clamp-1">
+        <span className="text-sm font-bold text-ink group-hover:text-secondary transition-colors leading-tight flex-1 line-clamp-1">
           {post.title}
         </span>
         <span className="text-xs font-bold text-brand shrink-0 whitespace-nowrap">{count} Photos</span>
@@ -153,11 +154,11 @@ const GalleryCard = ({ post, onClick }) => {
 /* ─── Skeleton Card ─────────────────────────────────────────────────────────── */
 const SkeletonCard = () => (
   <div className="animate-pulse">
-    <div className="rounded-2xl bg-[#E2E8F0] mb-3" style={{ aspectRatio: '4/3' }} />
+    <div className="rounded-2xl bg-line mb-3" style={{ aspectRatio: '4/3' }} />
     <div className="flex items-center gap-2">
-      <div className="w-7 h-7 rounded-lg bg-[#E2E8F0]" />
-      <div className="h-4 bg-[#E2E8F0] rounded flex-1" />
-      <div className="h-4 bg-[#E2E8F0] rounded w-16" />
+      <div className="w-7 h-7 rounded-lg bg-line" />
+      <div className="h-4 bg-line rounded flex-1" />
+      <div className="h-4 bg-line rounded w-16" />
     </div>
   </div>
 );
@@ -204,88 +205,48 @@ const Gallery = () => {
 
   return (
     <div
-      className="min-h-screen pt-[72px] bg-[#F8FAFC]"
-      style={{ fontFamily: 'var(--font-manrope, Inter), sans-serif' }}
+      className="min-h-screen"
+      
     >
       {/* ═══ HERO ═══════════════════════════════════════════════════════════════ */}
-      <section className="bg-linear-to-br from-[#EAF1FF] via-[#F0F6FF] to-[#F8FAFC] px-6 md:px-16 pt-14 pb-10 overflow-hidden">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-          {/* LEFT: text */}
-          <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white border border-brand-200 rounded-full shadow-sm">
-              <span className="material-symbols-outlined text-[16px] text-brand-dark">photo_library</span>
-              <span className="text-[11px] font-black uppercase tracking-[0.18em] text-brand-dark">Visual Tour</span>
-            </div>
-            <h1 className="text-4xl md:text-5xl font-black text-[#0D304D] leading-tight">
-              {brand.short} Gallery
-            </h1>
-            <p className="text-sm text-[#475569] leading-relaxed max-w-md">
-              Explore visual highlights from our state-of-the-art labs,
-              production processes, and corporate breakthroughs.
-            </p>
-          </div>
-
-          {/* RIGHT: molecule ornament */}
-          <div className="relative hidden lg:flex items-center justify-center h-52 select-none">
-            <img
-              src="/assets/about_molecule_right.png"
-              alt=""
-              className="absolute right-0 top-0 w-64 h-auto opacity-95 animate-about-mol-right"
-              style={{ filter: 'drop-shadow(0 0 20px rgba(59,130,246,0.25))' }}
-            />
-            <img
-              src="/assets/about_molecule_top.png"
-              alt=""
-              className="absolute left-8 bottom-4 w-24 h-auto opacity-80 animate-about-mol-top"
-            />
-            <img
-              src="/assets/about_dna_bg.png"
-              alt=""
-              className="w-full h-full object-contain opacity-30 animate-about-mol-left"
-            />
-          </div>
-        </div>
-      </section>
+      <PageHero title="Gallery" text={`Pictures from ${brand.name}: people, places and events.`} render="strip" />
 
       {/* ═══ FILTER + SEARCH ════════════════════════════════════════════════════ */}
-      <section className="px-6 md:px-16 py-5 bg-[#F8FAFC]">
-        <div className="max-w-7xl mx-auto bg-white border border-[#E2E8F0] rounded-2xl px-4 py-3 flex flex-wrap items-center gap-2 shadow-sm">
+      <section className="px-5 md:px-10 py-5 bg-background">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center gap-3 pt-6">
           {/* tabs */}
           <div className="flex items-center gap-1 flex-wrap flex-1">
             {CATEGORIES.map(cat => (
               <button
                 key={cat.key}
                 onClick={() => setActiveTab(cat.key)}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 ${
+                className={`px-4 py-2.5 rounded-lg font-semibold transition-colors ${
                   activeTab === cat.key
-                    ? 'bg-secondary text-white shadow-sm'
-                    : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-secondary'
+                    ? 'bg-secondary text-white'
+                    : 'text-muted hover:bg-foil hover:text-ink'
                 }`}
               >
-                <span className="material-symbols-outlined text-[14px]">{cat.icon}</span>
                 {cat.label}
               </button>
             ))}
           </div>
 
-          <div className="hidden md:block w-px h-7 bg-[#E2E8F0]" />
-
           {/* search */}
           <div className="relative w-full md:w-56">
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-[#94A3B8]">search</span>
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-xl text-muted z-10">search</span>
             <input
               type="text"
               placeholder="Search gallery..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl focus:ring-2 focus:ring-brand-200 focus:border-secondary outline-none transition-all"
+              className="field pl-10!"
             />
           </div>
         </div>
       </section>
 
       {/* ═══ GRID ═══════════════════════════════════════════════════════════════ */}
-      <section className="px-6 md:px-16 pb-10">
+      <section className="px-5 md:px-10 pb-10">
         <div className="max-w-7xl mx-auto">
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -298,14 +259,7 @@ const Gallery = () => {
               ))}
             </div>
           ) : (
-            <div className="py-20 text-center border border-dashed border-brand-200 rounded-3xl bg-white">
-              <span className="material-symbols-outlined text-5xl text-brand-200 block mb-3">photo_camera</span>
-              <p className="text-sm text-[#64748B]">
-                {searchTerm || activeTab !== 'all'
-                  ? 'No gallery items match your filter. Try a different category.'
-                  : 'The gallery is currently being curated. Check back soon!'}
-              </p>
-            </div>
+            <p className="py-12 text-lg text-muted">{searchTerm || activeTab !== 'all' ? 'No picture matches. Try another word or category.' : 'Our first pictures will appear here.'}</p>
           )}
         </div>
       </section>

@@ -13,7 +13,7 @@ export default function SocialLinks({ settings, className }) {
     <div className={className}>
       {links.map(([key, [label, path]]) => (
         <a key={key} href={settings[key]} target="_blank" rel="noopener noreferrer" aria-label={label}
-          className="w-9 h-9 rounded-full bg-white border border-brand-100 flex items-center justify-center text-secondary hover:bg-brand hover:text-white transition-colors shadow-xs">
+          className="w-9 h-9 rounded-lg bg-white flex items-center justify-center text-secondary hover:bg-brand hover:text-white transition-colors shadow-xs">
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d={path} /></svg>
         </a>
       ))}

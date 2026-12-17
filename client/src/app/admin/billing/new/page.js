@@ -37,7 +37,7 @@ export default function NewInvoice() {
     return q && data ? data.products.filter((p) => p.name.toLowerCase().includes(q) || p.barcode?.toLowerCase() === q).slice(0, 8) : [];
   }, [search, data]);
 
-  if (!data) return notice ? <Notice notice={notice} /> : <p className="text-sm text-[#64748B]">Loading...</p>;
+  if (!data) return notice ? <Notice notice={notice} /> : <p className="text-sm text-muted">Loading...</p>;
 
   const customer = data.customers.find((c) => String(c.id) === form.customerId);
   const trade = customer && customer.type !== 'PATIENT';
@@ -118,7 +118,7 @@ export default function NewInvoice() {
             </select>
           </Field>
         </div>
-        {customer && <p className="text-sm text-[#64748B] mt-3">Already due: {money(customer.outstanding)}{customer.creditLimit > 0 && ` of a ${money(customer.creditLimit)} limit`}. <Link href="/admin/customers" className="text-secondary font-semibold">Customers</Link></p>}
+        {customer && <p className="text-sm text-muted mt-3">Already due: {money(customer.outstanding)}{customer.creditLimit > 0 && ` of a ${money(customer.creditLimit)} limit`}. <Link href="/admin/customers" className="text-secondary font-semibold">Customers</Link></p>}
       </Card>
 
       <Card title="Products">
@@ -126,11 +126,11 @@ export default function NewInvoice() {
           <input className={inputCls} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Type a product name or scan its barcode" aria-label="Add a product"
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (found[0]) add(found[0]); } }} />
           {found.length > 0 && (
-            <ul className="absolute z-10 inset-x-0 mt-1 bg-white border border-[#CBD5E1] rounded-xl shadow-lg overflow-hidden">
+            <ul className="absolute z-10 inset-x-0 mt-1 bg-white border border-line rounded-xl shadow-lg overflow-hidden">
               {found.map((p) => (
                 <li key={p.id}>
                   <button type="button" onClick={() => add(p)} className="w-full text-left px-4 py-2.5 text-sm hover:bg-brand-50 flex justify-between gap-4">
-                    <span>{p.name} <span className="text-[#64748B]">{p.packSize}</span></span><span className={p.available ? 'text-[#64748B]' : 'text-red-600'}>{p.available} in stock</span>
+                    <span>{p.name} <span className="text-muted">{p.packSize}</span></span><span className={p.available ? 'text-muted' : 'text-red-600'}>{p.available} in stock</span>
                   </button>
                 </li>
               ))}
@@ -140,13 +140,13 @@ export default function NewInvoice() {
         {lines.length > 0 && (
           <div className="overflow-x-auto mt-5">
             <table className="w-full text-sm text-left min-w-[840px]">
-              <thead className="text-xs text-[#64748B]"><tr><th className="py-2 pr-3">Product</th><th className="pr-3">Batch</th><th className="pr-3 w-24">Quantity</th><th className="pr-3 w-20">Free</th><th className="pr-3 w-32">{pricesIncludeTax ? 'Price with GST' : 'Price before GST'}</th><th className="pr-3 w-24">Discount %</th><th /></tr></thead>
+              <thead className="text-xs text-muted"><tr><th className="py-2 pr-3">Product</th><th className="pr-3">Batch</th><th className="pr-3 w-24">Quantity</th><th className="pr-3 w-20">Free</th><th className="pr-3 w-32">{pricesIncludeTax ? 'Price with GST' : 'Price before GST'}</th><th className="pr-3 w-24">Discount %</th><th /></tr></thead>
               <tbody>
                 {lines.map((l) => {
                   const batch = data.batches.find((b) => b.id === l.batchId);
                   return (
-                    <tr key={l.key} className="border-t border-[#E2E8F0]">
-                      <td className="py-3 pr-3"><p className="font-semibold text-[#0F172A]">{l.name}</p>{l.prescriptionType && <p className="text-xs text-[#64748B]">{PRESCRIPTION_TYPES[l.prescriptionType]}</p>}</td>
+                    <tr key={l.key} className="border-t border-line">
+                      <td className="py-3 pr-3"><p className="font-semibold text-ink">{l.name}</p>{l.prescriptionType && <p className="text-xs text-muted">{PRESCRIPTION_TYPES[l.prescriptionType]}</p>}</td>
                       <td className="pr-3">
                         <select aria-label={`Batch of ${l.name}`} className={inputCls} value={l.batchId} onChange={(e) => { const b = data.batches.find((x) => x.id === Number(e.target.value)); setLine(l.key, { batchId: b.id, rate: priceOf(b, pricesIncludeTax) }); }}>
                           {batchesOf(l.productId).filter((b) => b.id === l.batchId || !lines.some((o) => o.batchId === b.id)).map((b) => <option key={b.id} value={b.id}>{b.batchNumber}, exp. {showDate(b.expiryDate)}, {b.quantity} left</option>)}
@@ -188,10 +188,10 @@ export default function NewInvoice() {
         <div className="mt-6 space-y-4">
           <Notice notice={notice} />
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-2xl font-bold text-[#0F172A]">Total {money(total)}</p>
+            <p className="text-2xl font-bold text-ink">Total {money(total)}</p>
             <button className={primaryBtn} disabled={saving || lines.length === 0}>{saving ? 'Saving...' : 'Issue invoice'}</button>
           </div>
-          <p className="text-xs text-[#64748B]">An issued invoice cannot be edited. It can be cancelled by an administrator, or items can be returned.</p>
+          <p className="text-xs text-muted">An issued invoice cannot be edited. It can be cancelled by an administrator, or items can be returned.</p>
         </div>
       </Card>
     </form>

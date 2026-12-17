@@ -38,19 +38,19 @@ export default function Leads() {
         : <button className={primaryBtn} onClick={() => setForm({})}>New lead</button>}
 
       {followUps?.length > 0 && (
-        <Card title="My open follow-ups"><ul className="divide-y divide-[#E2E8F0] text-sm">{followUps.map((f) => <li key={f.id} className="py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1"><span className={f.followUpOn < isoDay() ? 'text-red-600 font-semibold' : ''}>{showDate(f.followUpOn)}</span><strong>{f.name}</strong><span className="grow">{f.note}</span><Contact phone={f.phone} /><LinkButton onClick={() => run(() => apiJson(`/api/crm/follow-ups/${f.id}/done`, { method: 'POST' }), 'Done.')}>Done</LinkButton></li>)}</ul></Card>
+        <Card title="My open follow-ups"><ul className="divide-y divide-line text-sm">{followUps.map((f) => <li key={f.id} className="py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1"><span className={f.followUpOn < isoDay() ? 'text-red-600 font-semibold' : ''}>{showDate(f.followUpOn)}</span><strong>{f.name}</strong><span className="grow">{f.note}</span><Contact phone={f.phone} /><LinkButton onClick={() => run(() => apiJson(`/api/crm/follow-ups/${f.id}/done`, { method: 'POST' }), 'Done.')}>Done</LinkButton></li>)}</ul></Card>
       )}
 
       <div className="grid md:grid-cols-2 xl:grid-cols-5 gap-4 items-start">
         {Object.entries(STAGES).map(([stage, label]) => {
           const list = leads?.filter((l) => l.stage === stage) || [];
           return (
-            <section key={stage} aria-label={label} className="bg-[#F1F5F9] rounded-2xl p-3 space-y-3">
-              <h2 className="font-bold text-sm flex justify-between"><span>{label} ({list.length})</span><span className="font-normal text-[#64748B]">{money(list.reduce((n, l) => n + (Number(l.expectedValue) || 0), 0))}</span></h2>
+            <section key={stage} aria-label={label} className="bg-background rounded-2xl p-3 space-y-3">
+              <h2 className="font-bold text-sm flex justify-between"><span>{label} ({list.length})</span><span className="font-normal text-muted">{money(list.reduce((n, l) => n + (Number(l.expectedValue) || 0), 0))}</span></h2>
               {list.map((l) => (
-                <article key={l.id} className="bg-white border border-[#E2E8F0] rounded-xl p-3 text-sm space-y-1.5">
+                <article key={l.id} className="bg-white border border-line rounded-xl p-3 text-sm space-y-1.5">
                   <p className="font-bold">{l.company}</p>
-                  <p className="text-xs text-[#64748B]">{[l.contactPerson, l.city, l.source, l.owner].filter(Boolean).join(', ')}</p>
+                  <p className="text-xs text-muted">{[l.contactPerson, l.city, l.source, l.owner].filter(Boolean).join(', ')}</p>
                   {l.interest && <p className="line-clamp-3">{l.interest}</p>}
                   <p>{l.expectedValue > 0 && <strong>{money(l.expectedValue)} </strong>}{l.expectedOn && `by ${showDate(l.expectedOn)}`}</p>
                   {l.nextFollowUp && <p className="text-xs text-amber-700">Follow-up {showDate(l.nextFollowUp)}</p>}
@@ -69,7 +69,7 @@ export default function Leads() {
           );
         })}
       </div>
-      <p className="text-xs text-[#64748B]">Won and lost leads stay on this page for 180 days.</p>
+      <p className="text-xs text-muted">Won and lost leads stay on this page for 180 days.</p>
     </div>
   );
 }

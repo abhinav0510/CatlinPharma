@@ -45,17 +45,30 @@ For a company with field staff, in this order:
 5. **Stock > Products > Edit**: list prices, larger packs, and which products may be given as samples.
 6. Representatives open `/admin` on their phone, sign in, allow location access and add the page "My day" to the home screen. They must open it once with a connection; after that it also works without.
 
-## 5. Redesign the website
+## 5. Give it the customer's face
+
+Most customers need only Settings: name, logo, three colours, headline. **The 3D objects take on the main colour by themselves**; no new pictures are needed. A picture under "Home page product picture link" replaces the strip at the top of the home page.
 
 | What | Where in `client/src` |
 |---|---|
-| Colours, fonts, animations | `app/globals.css`; use the `brand`, `secondary` and `accent` colours so that Settings keeps working |
+| Design language, colours, buttons, cards | `app/globals.css`; the rules are in the comment at the top |
 | Home page | `app/page.js` |
+| Opening of the inner pages | `components/site/PageHero.js` |
 | Header, menu, footer, logo | `components/site/` |
-| Other public pages | `app/(product)/` |
-| Pictures | `client/public/assets/` |
+| Which object stands for which product group | `renderFor` in `components/three/Render.js`, by words in the name of the group |
 
-Company data comes from `useSettings()`. Leave `app/admin` alone, then every customer gets the same updates there.
+Check that the sentences on the home page and under "About" are true for the customer. `app/admin` is shared by all customers.
+
+### New or changed 3D objects
+
+The objects are made by a script, `design/blender/pharma.py` (Blender 5.2, graphics card recommended). Every object is one function, for example `a_syrups`.
+
+```powershell
+blender -b -P design/blender/pharma.py -- renders syrups     # one object, about half a minute; without a name everything, about 25 minutes
+$env:BLENDER = "D:\Blender\blender.exe"; node design/blender/pack.mjs renders syrups
+```
+
+The second command writes to `client/public/3d`.
 
 ## Roles
 

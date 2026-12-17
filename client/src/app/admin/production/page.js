@@ -45,7 +45,7 @@ const StartBatch = ({ data, onSave }) => {
           <Field label="Stockist price (PTS), before GST"><input name="stockistPrice" type="number" min="0.01" step="0.01" className={inputCls} /></Field>
         </div>
         <div className="space-y-3">
-          <p className="text-sm font-semibold text-[#334155]">Materials issued (only lots approved by quality are listed)</p>
+          <p className="text-sm font-semibold text-muted">Materials issued (only lots approved by quality are listed)</p>
           {rows.map((r, i) => (
             <div key={r.key} className="flex gap-3 items-center">
               <select aria-label={`Material ${i + 1}`} required className={inputCls} value={r.lotId} onChange={(e) => change(r.key, { lotId: e.target.value })}>
@@ -87,7 +87,7 @@ export default function Production() {
       return false;
     }
   };
-  if (!data) return notice ? <Notice notice={notice} /> : <p className="text-sm text-[#64748B]">Loading...</p>;
+  if (!data) return notice ? <Notice notice={notice} /> : <p className="text-sm text-muted">Loading...</p>;
   const isAdmin = ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN'].some((r) => role.includes(r));
   const mayDecide = isAdmin || role.includes('ROLE_QUALITY');
   const mayRecord = isAdmin || role.includes('ROLE_PRODUCTION');
@@ -115,7 +115,7 @@ export default function Production() {
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2" role="tablist">
         {Object.entries(TABS).filter(([key]) => mayRecord || !RECORDS.includes(key)).map(([key, label]) => (
-          <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`px-4 py-2 rounded-full text-sm font-semibold ${tab === key ? 'bg-primary text-white' : 'bg-white border border-[#E2E8F0] text-[#475569]'}`}>{label}</button>
+          <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`px-4 py-2 rounded-lg text-sm font-semibold ${tab === key ? 'bg-secondary text-white' : 'bg-white border border-line text-muted'}`}>{label}</button>
         ))}
       </div>
       <Notice notice={notice} />
@@ -144,7 +144,7 @@ export default function Production() {
           )}
           <Card>
             <Table empty="No material received yet." rows={data.lots} head={['Material', 'Lot', 'Supplier', 'Received', 'Expiry', 'Left', 'Status', 'Report', '']} row={(l) => [
-              <span key="m" className="font-semibold text-[#0F172A]">{l.materialName}</span>, l.lotNumber, l.supplier, showDate(l.receivedAt), showDate(l.expiryDate) || '-', `${l.quantity} of ${l.receivedQuantity} ${l.unit}`,
+              <span key="m" className="font-semibold text-ink">{l.materialName}</span>, l.lotNumber, l.supplier, showDate(l.receivedAt), showDate(l.expiryDate) || '-', `${l.quantity} of ${l.receivedQuantity} ${l.unit}`,
               <Badge key="s" map={LOT_STATUS} value={l.status} />, l.testReference || l.decisionNote || '-',
               mayDecide && l.status === 'QUARANTINE' ? <button key="d" onClick={() => setDeciding(l)} className="text-secondary font-semibold">Decide</button> : '',
             ]} />
@@ -184,7 +184,7 @@ export default function Production() {
           )}
           <Card>
             <Table empty="No materials yet." rows={data.materials} head={['Material', 'Kind', 'Approved and usable', 'Warning level']} row={(m) => [
-              <span key="n" className="font-semibold text-[#0F172A]">{m.name}</span>, m.type === 'RAW' ? 'Raw material' : 'Packing material',
+              <span key="n" className="font-semibold text-ink">{m.name}</span>, m.type === 'RAW' ? 'Raw material' : 'Packing material',
               <span key="a" className={m.reorderLevel > 0 && m.available <= m.reorderLevel ? 'text-red-600 font-semibold' : ''}>{m.available} {m.unit}{m.reorderLevel > 0 && m.available <= m.reorderLevel && ' (low)'}</span>, m.reorderLevel || '-',
             ]} />
           </Card>

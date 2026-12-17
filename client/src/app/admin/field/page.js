@@ -43,7 +43,7 @@ export default function MyDay() {
     return () => { clearInterval(retry); window.removeEventListener('online', refresh); };
   }, [refresh]);
 
-  if (!data) return <p className="text-sm text-[#64748B]">Loading...</p>;
+  if (!data) return <p className="text-sm text-muted">Loading...</p>;
   if (data.failed) return <Notice notice={{ ok: false, text: offline ? 'No connection. Open this page once with internet, then it also works without.' : data.failed }} />;
 
   const today = isoDay();
@@ -119,7 +119,7 @@ export default function MyDay() {
 
       {open ? <VisitForm key={open.visit.clientId} place={open.place} visit={open.visit} data={data} onDone={checkOut} onAbandon={abandon} /> : (
         <Card>
-          {!started && <div className="space-y-3"><p className="text-sm text-[#475569]">Your location is recorded when you start and end the day and at each visit, not in between.</p><button className={bigBtn} disabled={busy} onClick={withPlace('start', (m) => send('/api/field/day/start', m, 'Start of the day'))}>{busy === 'start' ? 'Finding your location...' : 'Start the day'}</button></div>}
+          {!started && <div className="space-y-3"><p className="text-sm text-muted">Your location is recorded when you start and end the day and at each visit, not in between.</p><button className={bigBtn} disabled={busy} onClick={withPlace('start', (m) => send('/api/field/day/start', m, 'Start of the day'))}>{busy === 'start' ? 'Finding your location...' : 'Start the day'}</button></div>}
           {started && !ended && <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm">Started at <strong>{time(started)}</strong></p><button className={plainBtn} disabled={busy} onClick={withPlace('end', (m) => send('/api/field/day/end', m, 'End of the day'))}>{busy === 'end' ? 'Finding your location...' : 'End the day'}</button></div>}
           {ended && <p className="text-sm">Day from <strong>{time(started)}</strong> to <strong>{time(ended)}</strong></p>}
         </Card>
@@ -129,14 +129,14 @@ export default function MyDay() {
 
       {started && !open && !reported && (
         <Card title="Today's visits">
-          {plan.length === 0 && <p className="text-sm text-[#64748B] mb-4">Nothing is planned for today.</p>}
-          <ul className="divide-y divide-[#E2E8F0] mb-4">{plan.map((e) => {
+          {plan.length === 0 && <p className="text-sm text-muted mb-4">Nothing is planned for today.</p>}
+          <ul className="divide-y divide-line mb-4">{plan.map((e) => {
             const place = placeOf(e);
             if (e.activity !== 'VISIT') return <li key={e.id} className="py-3 text-sm">{words(e.activity)} {e.note}</li>;
             if (!place) return null;
             return (
               <li key={e.id} className="py-3 flex items-center justify-between gap-3">
-                <span className="text-sm min-w-0"><strong className="block">{place.name}</strong><span className="text-[#64748B]">{place.detail}</span></span>
+                <span className="text-sm min-w-0"><strong className="block">{place.name}</strong><span className="text-muted">{place.detail}</span></span>
                 {done.has(place.key) ? <Badge value="APPROVED" label="Visited" /> : <button className={primaryBtn} disabled={busy} onClick={() => checkIn(place)}>{busy === place.key ? 'Locating...' : 'Check in'}</button>}
               </li>
             );
@@ -147,13 +147,13 @@ export default function MyDay() {
 
       {visits.length > 0 && (
         <Card title={`Done today (${visits.length})`}>
-          <ul className="divide-y divide-[#E2E8F0] text-sm">{visits.map((v) => <li key={v.id} className="py-2.5 flex flex-wrap justify-between gap-2"><span><strong>{v.name}</strong> {time(v.checkInAt)} <span className="text-[#64748B]">{words(v.outcome)}</span> <Warnings flags={v.flags} /></span>{v.waits && <span className="text-amber-700">Not sent yet</span>}</li>)}</ul>
+          <ul className="divide-y divide-line text-sm">{visits.map((v) => <li key={v.id} className="py-2.5 flex flex-wrap justify-between gap-2"><span><strong>{v.name}</strong> {time(v.checkInAt)} <span className="text-muted">{words(v.outcome)}</span> <Warnings flags={v.flags} /></span>{v.waits && <span className="text-amber-700">Not sent yet</span>}</li>)}</ul>
         </Card>
       )}
 
       {data.followUps.length > 0 && (
         <Card title="Follow-ups due">
-          <ul className="divide-y divide-[#E2E8F0] text-sm">{data.followUps.map((f) => (
+          <ul className="divide-y divide-line text-sm">{data.followUps.map((f) => (
             <li key={f.id} className="py-3"><p><strong>{f.name}</strong>: {f.note}{f.followUpOn < today && <span className="text-red-600"> (since {showDate(f.followUpOn)})</span>}</p>
               {f.phone && <a className="text-secondary font-semibold mr-4" href={`tel:${f.phone}`}>Call</a>}<LinkButton onClick={() => apiJson(`/api/crm/follow-ups/${f.id}/done`, { method: 'POST' }).then(refresh, (e) => setNotice({ ok: false, text: e.message }))}>Done</LinkButton></li>
           ))}</ul>
@@ -166,12 +166,12 @@ export default function MyDay() {
           <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); send('/api/field/report', { day: d.day, summary: new FormData(e.currentTarget).get('summary') }, `Report ${showDate(d.day)}`); }}>
             <Field label={`Summary of the day (${d.day === today ? visits.length : d.visits} visits)`}><textarea name="summary" rows={2} maxLength={2000} className={inputCls} /></Field>
             <button className={bigBtn} disabled={busy || (d.day === today && Boolean(open)) || waiting.some((i) => i.path === '/api/field/report' && i.body.day === d.day)}>Send report</button>
-            <p className="text-xs text-[#64748B]">After sending, no more visits can be added to this day.</p>
+            <p className="text-xs text-muted">After sending, no more visits can be added to this day.</p>
           </form>
         </Card>
       ))}
-      {reported && <p className="text-sm text-[#475569]">Today&apos;s report: <Badge value={data.report.status} /></p>}
-      <p className="text-xs text-[#64748B]">Work can be sent up to 3 days later (until {showDate(daysFromNow(3))} for today).</p>
+      {reported && <p className="text-sm text-muted">Today&apos;s report: <Badge value={data.report.status} /></p>}
+      <p className="text-xs text-muted">Work can be sent up to 3 days later (until {showDate(daysFromNow(3))} for today).</p>
     </div>
   );
 }

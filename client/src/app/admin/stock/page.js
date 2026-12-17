@@ -32,7 +32,7 @@ const TradeForm = ({ product, products, packs, divisions, onSave, onCancel }) =>
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">{[0, 1, 2].map((i) => <div key={i} className="flex gap-2"><Field label={`Larger pack ${i + 1}`}><input name="packName" maxLength={50} placeholder={['Box', 'Case', ''][i]} defaultValue={packs[i]?.name || ''} className={inputCls} /></Field><Field label="holds"><input name="packUnits" type="number" min="2" defaultValue={packs[i]?.units || ''} className={inputCls} /></Field></div>)}</div>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="sampleAllowed" defaultChecked={product.sampleAllowed} /> May be given as a free sample. Never tick this for hypnotics, sedatives or tranquillisers (UCPMP 2024, clause 5.1).</label>
-      <p className="text-xs text-[#64748B]">Orders and quotations use the list prices; invoices use the prices of the batch. Ask your accountant for the HSN code and GST rate of each product.</p>
+      <p className="text-xs text-muted">Orders and quotations use the list prices; invoices use the prices of the batch. Ask your accountant for the HSN code and GST rate of each product.</p>
       <div className="flex gap-3"><button className={primaryBtn}>Save</button><button type="button" className={plainBtn} onClick={onCancel}>Close</button></div>
     </form>
   </Card>
@@ -115,7 +115,7 @@ export default function Stock() {
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2" role="tablist">
         {Object.entries(TABS).map(([key, label]) => (
-          <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`px-4 py-2 rounded-full text-sm font-semibold ${tab === key ? 'bg-primary text-white' : 'bg-white border border-[#E2E8F0] text-[#475569]'}`}>{label}</button>
+          <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`px-4 py-2 rounded-lg text-sm font-semibold ${tab === key ? 'bg-secondary text-white' : 'bg-white border border-line text-muted'}`}>{label}</button>
         ))}
       </div>
       <Notice notice={notice} />
@@ -125,7 +125,7 @@ export default function Stock() {
           {editing && <TradeForm products={products} divisions={divisions} packs={packs.filter((k) => k.productId === editing.id)} key={editing.id} product={editing} onCancel={() => setEditing(null)} onSave={async (body) => { if (await run(`/api/stock/products/${editing.id}`, 'PUT', body, `${editing.name} saved.`)) setEditing(null); }} />}
           <Card>
             <Table empty="Add your products first, on the Products page." rows={products} head={['Product', 'For sale', 'HSN', 'GST', 'Manufacturer', '']} row={(p) => [
-              <span key="n" className="font-semibold text-[#0F172A]">{p.name} <span className="font-normal text-[#64748B]">{p.packSize}</span></span>,
+              <span key="n" className="font-semibold text-ink">{p.name} <span className="font-normal text-muted">{p.packSize}</span></span>,
               <span key="q" className={p.reorderLevel > 0 && p.available <= p.reorderLevel ? 'text-red-600 font-semibold' : ''}>{p.available}{p.reorderLevel > 0 && p.available <= p.reorderLevel && ' (low)'}</span>,
               p.hsnCode || <span key="h" className="text-amber-700">missing</span>, p.gstRate === null ? <span key="g" className="text-amber-700">missing</span> : `${p.gstRate}%`, p.manufacturer || '-',
               <button key="e" onClick={() => { setEditing(p); document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-secondary font-semibold">Edit</button>,
@@ -159,7 +159,7 @@ export default function Stock() {
           )}
           <Card>
             <Table empty="No stock yet. Release a production batch, or use 'Goods bought in'." rows={products && batches} head={['Product', 'Batch', 'Warehouse', 'Expiry', 'In stock', 'MRP', 'PTR / PTS', 'Cost', '']} row={(b) => [
-              <span key="n" className="font-semibold text-[#0F172A]">{nameOf(b.productId)}</span>, <span key="b">{b.batchNumber}{b.blockedReason && <span className="text-red-600 font-semibold"> (blocked)</span>}</span>, warehouses.find((w) => w.id === b.warehouseId)?.name,
+              <span key="n" className="font-semibold text-ink">{nameOf(b.productId)}</span>, <span key="b">{b.batchNumber}{b.blockedReason && <span className="text-red-600 font-semibold"> (blocked)</span>}</span>, warehouses.find((w) => w.id === b.warehouseId)?.name,
               <span key="e" className={`whitespace-nowrap ${b.expiryDate < today ? 'text-red-600 font-semibold' : b.expiryDate <= soon ? 'text-amber-700 font-semibold' : ''}`}>{showDate(b.expiryDate)}{b.expiryDate < today ? ' (expired)' : b.expiryDate <= soon ? ' (soon)' : ''}</span>,
               b.quantity, money(b.mrp), [b.tradePrice, b.stockistPrice].map((p) => (p ? money(p) : '-')).join(' / '), money(b.purchasePrice),
               <span key="a" className="whitespace-nowrap"><button onClick={() => { setMoving(null); setAdjusting(b); }} className="text-secondary font-semibold mr-4">Change</button>{warehouses.length > 1 && <button onClick={() => { setAdjusting(null); setMoving(b); document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-secondary font-semibold">Transfer</button>}</span>,
@@ -184,7 +184,7 @@ export default function Stock() {
               <Field label="Supplier"><input name="supplier" maxLength={255} className={inputCls} /></Field>
               <Field label="Supplier invoice no."><input name="supplierInvoice" maxLength={100} className={inputCls} /></Field>
             </div>
-            <p className="text-xs text-[#64748B]">Count in the unit you sell. If you sell single strips, enter strips and the price of one strip.</p>
+            <p className="text-xs text-muted">Count in the unit you sell. If you sell single strips, enter strips and the price of one strip.</p>
             <button className={primaryBtn}>Add to stock</button>
           </form>
         </Card>
@@ -192,7 +192,7 @@ export default function Stock() {
 
       {tab === 'warehouses' && (
         <Card title="Warehouses and depots">
-          <p className="text-sm text-[#64748B] mb-4">Only stock that belongs to your company. What stockists hold is under Stockists, as they report it. Finished production arrives in the first warehouse.</p>
+          <p className="text-sm text-muted mb-4">Only stock that belongs to your company. What stockists hold is under Stockists, as they report it. Finished production arrives in the first warehouse.</p>
           <form className="grid sm:grid-cols-3 gap-4 items-end mb-6" onSubmit={async (e) => { e.preventDefault(); const form = e.currentTarget; if (await run('/api/stock/warehouses', 'POST', Object.fromEntries(new FormData(form)), 'Warehouse added.')) form.reset(); }}>
             <Field label="Name *"><input name="name" required maxLength={100} className={inputCls} /></Field><Field label="Address"><input name="address" maxLength={500} className={inputCls} /></Field><div><button className={primaryBtn}>Add warehouse</button></div>
           </form>

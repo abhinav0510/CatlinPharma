@@ -1,16 +1,20 @@
 @import "tailwindcss";
 
+/*
+ * Design language: the medicine strip.
+ *   foil    the silver ground everything lies on
+ *   board   white carton: cards, forms, tables
+ *   night   the dark inside of the box: factory section, footer, admin menu
+ *   brand   the customer's colour, also on the 3D objects (components/three/Render.js)
+ * Corners are those of a carton (6 to 16 px); circles are reserved for tablets and cavities.
+ */
 @theme {
   --color-primary: #4D83FD;
   --color-on-primary: #ffffff;
   --color-primary-container: #E0EAFF;
-  --color-on-primary-container: #0D2A6B;
-  
+
   --color-secondary: #1E40AF;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #DBEAFE;
-  --color-on-secondary-container: #1E3A8A;
-  
+
   /* Brand colours of the website. Admin > Settings > Colours overrides them (src/utils/theme.js). */
   --color-brand: #2563EB;
   --color-brand-dark: #1D4ED8;
@@ -26,147 +30,120 @@
   --color-accent-50: #E6F4F1;
   --color-accent-200: #B2E3D9;
 
-  --color-tertiary: #14191d;
-  --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #292e32;
-  --color-on-tertiary-container: #91959a;
-  
-  --color-surface: #F9FAFB;
-  --color-on-surface: #1F2937;
-  --color-surface-variant: #E5E7EB;
-  --color-on-surface-variant: #4B5563;
-  
-  --color-background: #F9FAFB;
-  --color-on-background: #1F2937;
-  
-  --color-outline: #9CA3AF;
-  --color-outline-variant: #D1D5DB;
-  
+  --color-foil: #E6EAEE;
+  --color-foil-deep: #D4DBE1;
+  --color-board: #FFFFFF;
+  --color-line: #CDD5DC;
+  --color-ink: #10171E;
+  --color-muted: #4A5561;
+  --color-night: color-mix(in oklab, var(--color-secondary) 38%, #0A0F14);
+  --color-night-line: color-mix(in oklab, var(--color-night) 82%, white);
+
+  --color-surface: #F3F5F7;
+  --color-background: #EEF1F4;
+  --color-on-surface: #10171E;
+  --color-surface-container: #DDE3E8;
   --color-error: #BA1A1A;
-  --color-on-error: #FFFFFF;
-  --color-error-container: #FFDAD6;
-  --color-on-error-container: #410002;
-  
-  --radius-default: 0.25rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-  --radius-full: 9999px;
-  
-  --font-display-lg: var(--font-manrope);
-  --font-body-md: var(--font-inter);
-  --font-body-lg: var(--font-inter);
-  --font-caption: var(--font-inter);
-  --font-display-lg-mobile: var(--font-manrope);
-  --font-headline-lg: var(--font-manrope);
-  --font-headline-md: var(--font-manrope);
-  --font-label-md: var(--font-inter);
+
+  --font-body-md: var(--font-archivo);
+  --font-headline-lg: var(--font-archivo);
+  --font-headline-md: var(--font-archivo);
+  --font-label-md: var(--font-archivo);
+
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1rem;
+  --radius-4xl: 1.25rem;
 }
 
 :root {
-  --background: #F9FAFB;
-  --foreground: #1F2937;
+  --font-inter: var(--font-archivo);
+  --font-manrope: var(--font-archivo);
+  --lip: color-mix(in oklab, var(--color-secondary) 72%, black);
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-inter), sans-serif;
-  overflow-x: hidden;
+  background-color: var(--color-background);
+  color: var(--color-ink);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  overflow-x: clip;
 }
 
-.glass-panel {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 4px 30px rgba(0, 24, 58, 0.05);
+@layer components {
+/* One typeface, set like a medicine carton: wide for names, narrow for data */
+.title { font-stretch: 116%; font-weight: 700; letter-spacing: -0.025em; line-height: 1; text-wrap: balance; }
+.title-sm { font-stretch: 108%; font-weight: 700; letter-spacing: -0.015em; line-height: 1.15; text-wrap: balance; }
+.print { font-stretch: 82%; font-weight: 500; }
+
+/* Keys with a lip: they go down when pressed */
+.btn, .btn-quiet {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0.7rem 1.4rem;
+  border-radius: 10px; font-weight: 650; font-size: 0.95rem; line-height: 1.2; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s, background-color 0.2s;
+}
+.btn { background: var(--color-secondary); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 3px 0 var(--lip), 0 12px 18px -10px rgb(16 23 30 / 0.5); }
+.btn:hover { background: color-mix(in oklab, var(--color-secondary) 90%, white); }
+.btn-quiet { background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-line), 0 3px 0 #B9C3CC, 0 12px 18px -12px rgb(16 23 30 / 0.35); }
+.btn-quiet:hover { background: #F7F9FA; }
+.btn:active, .btn-quiet:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 0 var(--lip); }
+.btn:disabled { opacity: 0.55; cursor: default; }
+
+.field {
+  width: 100%; padding: 0.8rem 1rem; border-radius: 8px; background: #fff; border: 1px solid #AEB8C2; color: var(--color-ink); font-size: 0.95rem;
+  box-shadow: inset 0 2px 3px rgb(16 23 30 / 0.07); outline: none;
+}
+.field::placeholder { color: #6A7682; }
+.field:focus { border-color: var(--color-secondary); box-shadow: inset 0 2px 3px rgb(16 23 30 / 0.07), 0 0 0 3px color-mix(in oklab, var(--color-secondary) 22%, transparent); }
+
+.board, .glass-panel { background: #fff; border-radius: 16px; box-shadow: 0 1px 0 #fff inset, 0 1px 2px rgb(16 23 30 / 0.08), 0 18px 34px -26px rgb(16 23 30 / 0.45); }
+
+/* A 3D object: a fixed picture, and the brand colour where the second picture lets it through */
+.render { position: relative; display: block; }
+.render > img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; }
+.render > span { position: absolute; inset: 0; -webkit-mask: var(--tint) center / contain no-repeat; mask: var(--tint) center / contain no-repeat; }
+
+/* The foil sheet of a strip, with its embossing and tear lines */
+.foil {
+  background-color: var(--color-foil); border-radius: 16px;
+  background-image: linear-gradient(115deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0) 32%, rgb(255 255 255 / 0.5) 58%, rgb(160 172 184 / 0.28) 82%, rgb(255 255 255 / 0.3)),
+    repeating-linear-gradient(45deg, rgb(120 134 148 / 0.13) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.5) 0 1px, transparent 1px 6px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8), 0 1px 0 #AAB5BF, 0 2px 0 #F4F6F8, 0 34px 50px -38px rgb(16 23 30 / 0.6);
+}
+.cavity {
+  position: relative; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 38% 30%, #F7F9FB, #DDE4EA 62%, #C3CDD6);
+  box-shadow: inset 0 10px 18px -6px rgb(16 23 30 / 0.3), inset 0 -6px 10px rgb(255 255 255 / 0.9), 0 0 0 5px rgb(255 255 255 / 0.42), 0 0 0 6px rgb(120 134 148 / 0.25);
+}
+.cavity::after { /* the clear film above the object */
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; transition: opacity 0.25s;
+  background: radial-gradient(ellipse 34% 16% at 34% 15%, rgb(255 255 255 / 0.95), transparent), radial-gradient(circle at 50% 50%, transparent 62%, rgb(255 255 255 / 0.55) 70%);
+}
+.pop .render { transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.pop:hover .render, .pop:focus-visible .render { transform: translateY(-9%) scale(1.14) rotate(-3deg); }
+.pop:hover .cavity::after, .pop:focus-visible .cavity::after { opacity: 0; }
+
+.tilt { transition: transform 0.35s ease-out; transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+
 }
 
-.fade-in-section {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
-  will-change: opacity, visibility;
-}
+:focus-visible { outline: 3px solid color-mix(in oklab, var(--color-secondary) 70%, white); outline-offset: 3px; border-radius: 6px; }
+::selection { background: color-mix(in oklab, var(--color-brand) 30%, white); }
 
-.fade-in-section.is-visible {
-  opacity: 1;
-  transform: none;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .tilt, .pop:hover .render { transform: none; }
 }
-
-#hero-content {
-  transition: opacity 0.5s ease, transform 0.5s ease;
-}
-
-.scroll-down-indicator {
-  animation: bounce 2s infinite;
-}
-
-@keyframes bounce {
-  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-  40% { transform: translateY(-10px); }
-  60% { transform: translateY(-5px); }
-}
-
-@keyframes float {
-  0% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-15px) rotate(8deg) scale(1.02);
-  }
-  100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-}
-
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-}
-
-@keyframes float-about-pill {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-10px) rotate(2deg); }
-}
-@keyframes float-about-mol-left {
-  0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
-  50% { transform: translateY(-8px) translateX(5px) rotate(4deg); }
-}
-@keyframes float-about-mol-top {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-6px) rotate(-3deg); }
-}
-@keyframes float-about-mol-right {
-  0%, 100% { transform: translateY(0px) scale(1); }
-  50% { transform: translateY(-5px) scale(1.03); }
-}
-
-.animate-about-pill {
-  animation: float-about-pill 6s ease-in-out infinite;
-}
-.animate-about-mol-left {
-  animation: float-about-mol-left 8s ease-in-out infinite;
-}
-.animate-about-mol-top {
-  animation: float-about-mol-top 5s ease-in-out infinite;
-}
-.animate-about-mol-right {
-  animation: float-about-mol-right 7s ease-in-out infinite;
-}
-
 
 /* Text written in the admin editor */
 .rt-center { text-align: center; }
 .rt-right { text-align: right; }
 .rt-justify { text-align: justify; }
-.rich-text { line-height: 1.75; }
+.rich-text { line-height: 1.7; }
 .rich-text p, .rich-text ul, .rich-text ol { margin-bottom: 1rem; }
 .rich-text ul { list-style: disc; padding-left: 1.5rem; }
 .rich-text ol { list-style: decimal; padding-left: 1.5rem; }
-.rich-text h1, .rich-text h2, .rich-text h3 { font-weight: 700; font-size: 1.2rem; color: #0F172A; margin: 1.75rem 0 0.5rem; }
-.rich-text a { color: #1E40AF; text-decoration: underline; }
+.rich-text h1, .rich-text h2, .rich-text h3 { font-weight: 700; font-size: 1.25rem; color: var(--color-ink); margin: 1.75rem 0 0.5rem; }
+.rich-text a { color: var(--color-secondary); text-decoration: underline; }
 .rich-text img { max-width: 100%; height: auto; border-radius: 0.75rem; }
-
 
 @media print {
   @page { margin: 12mm; }

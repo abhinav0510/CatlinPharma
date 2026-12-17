@@ -77,16 +77,16 @@ const BlogDetail = ({ params }) => {
   }
 
   return (
-    <main className="grow pt-30 pb-xl px-margin-mobile md:px-margin-desktop max-w-4xl mx-auto w-full">
+    <main className="grow pt-28 pb-20 px-5 max-w-3xl mx-auto w-full">
       <style dangerouslySetInnerHTML={{ __html: `
         .blog-rich-content a {
-          color: #0A6EBD;
+          color: var(--color-secondary);
           text-decoration: underline;
           font-weight: 500;
           transition: color 0.2s ease-in-out;
         }
         .blog-rich-content a:hover {
-          color: #0B845C;
+          color: var(--color-ink);
         }
         .blog-rich-content p {
           margin-bottom: 1.25rem;
@@ -118,7 +118,7 @@ const BlogDetail = ({ params }) => {
           margin-bottom: 0.5rem;
         }
         .blog-rich-content blockquote {
-          border-left: 4px solid #0B845C;
+          border-left: 2px solid var(--color-ink);
           padding-left: 1rem;
           font-style: italic;
           color: #4B5563;
@@ -133,17 +133,17 @@ const BlogDetail = ({ params }) => {
         </Link>
       </div>
 
-      <article className="glass-panel bg-white/50 backdrop-blur-md p-6 md:p-10 rounded-3xl border border-outline-variant/30 shadow-sm">
-        <div className="flex items-center gap-2 mb-4 text-caption text-on-surface-variant font-medium">
+      <article className="board p-6 md:p-12">
+        <div className="flex items-center gap-2 mb-4 print text-muted">
           <span className="material-symbols-outlined text-sm text-primary">calendar_month</span>
           {formatDate(blog.createdAt)}
         </div>
 
-        <h1 className="font-display-lg-mobile md:font-display-lg text-primary mb-6 leading-tight">
+        <h1 className="title text-4xl md:text-6xl text-ink mb-8">
           {blog.title}
         </h1>
 
-        <div className="border-l-4 border-secondary pl-4 py-1 mb-8 text-on-surface-variant font-body-lg italic bg-surface-container-lowest/40 rounded-r-lg">
+        <div className="text-xl text-muted leading-relaxed mb-8">
           {blog.shortDescription}
         </div>
 

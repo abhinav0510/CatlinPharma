@@ -5,9 +5,15 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiJson } from '../../../utils/api';
 import { money } from '../../../utils/billing';
+import Render from '../../../components/three/Render';
 import { Card, Notice } from '../../../components/admin/ui';
 import { startPage } from '../../../components/admin/roles';
 import { TYPE_LABELS } from '../../../components/admin/inquiryLabels';
+
+const OBJECTS = {
+  'Sales today': 'carton', 'Money due': 'clipboard', 'Low stock': 'strip', 'Batches expired / within 90 days': 'drops',
+  'Active products': 'tablets', Dealers: 'distribution', 'Unread inquiries': 'news', 'Open safety reports': 'research',
+};
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -28,7 +34,7 @@ export default function AdminDashboard() {
   }, [router]);
 
   if (error) return <Notice notice={{ ok: false, text: error }} />;
-  if (!stats) return <p className="text-sm text-[#64748B]">Loading...</p>;
+  if (!stats) return <p className="text-sm text-muted">Loading...</p>;
 
   const isAdmin = Array.isArray(stats.recentInquiries);
   const stock = settings.billing_enabled !== 'false' && stats.stock;
@@ -66,16 +72,17 @@ export default function AdminDashboard() {
       {stats.backup?.old > 0 && <Notice notice={{ ok: false, text: `The last backup is from ${new Date(stats.backup.finishedAt).toLocaleDateString('en-IN')}. Have the server checked: the daily backup does not run.` }} />}
       <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {tiles.map(([label, value, href, alert]) => (
-          <Link key={label} href={href} className={`bg-white rounded-2xl border p-6 shadow-sm hover:shadow-md transition-shadow ${alert ? 'border-red-300' : 'border-[#E2E8F0]'}`}>
-            <p className="text-sm text-[#64748B] font-medium">{label}</p>
-            <p className={`text-3xl font-bold mt-1 ${alert ? 'text-red-600' : 'text-[#0F172A]'}`}>{value}</p>
+          <Link key={label} href={href} className={`pop board relative overflow-hidden p-5 min-h-40 flex flex-col justify-between ${alert ? 'outline-2 outline-red-500' : ''}`}>
+            <span className="text-muted pr-24 leading-snug">{label}</span>
+            <strong className={`title relative z-10 text-2xl 2xl:text-3xl ${alert ? 'text-red-700' : 'text-ink'}`}>{value}</strong>
+            <Render name={OBJECTS[label] || 'strip'} className="absolute! -right-3 -top-1 w-28" />
           </Link>
         ))}
       </div>
 
       {todo.length > 0 && (
         <Card title="Before you go live">
-          <ul className="space-y-2 text-sm text-[#334155]">
+          <ul className="space-y-2 text-sm text-muted">
             {todo.map(([, text, href]) => (
               <li key={text} className="flex items-start gap-2">
                 <span className="material-symbols-outlined text-base text-amber-600">radio_button_unchecked</span>
@@ -88,13 +95,13 @@ export default function AdminDashboard() {
 
       {isAdmin && (
         <Card title="Latest inquiries">
-          {stats.recentInquiries.length === 0 ? <p className="text-sm text-[#64748B]">No inquiries yet.</p> : (
-            <ul className="divide-y divide-[#E2E8F0]">
+          {stats.recentInquiries.length === 0 ? <p className="text-sm text-muted">No inquiries yet.</p> : (
+            <ul className="divide-y divide-line">
               {stats.recentInquiries.map((i) => (
                 <li key={i.id}>
                   <Link href={`/admin/inquiries?id=${i.id}`} className="py-3 flex flex-wrap justify-between gap-2 text-sm hover:text-secondary">
                     <span><strong>{i.name}</strong> - {i.subject || TYPE_LABELS[i.type]}</span>
-                    <span className="text-[#64748B]">{TYPE_LABELS[i.type]}, {new Date(i.createdAt).toLocaleString()}</span>
+                    <span className="text-muted">{TYPE_LABELS[i.type]}, {new Date(i.createdAt).toLocaleString()}</span>
                   </Link>
                 </li>
               ))}

@@ -22,7 +22,7 @@ The company, people and medicines are invented and the phone numbers do not exis
 
 ## A tour of 15 minutes
 
-1. **Owner:** website, then Dashboard and Analytics. Three months of sales, representatives against their targets.
+1. **Owner:** website (scroll slowly: the strip closes; point at a product group: the medicine comes out of its cavity), then Dashboard and Analytics. Three months of sales, representatives against their targets.
 2. **Representative** (narrow the browser window, or the phone view of the browser): Start the day, check in at a doctor, note the product shown, check out. Switch the connection off and on again: the work is kept and sent later.
 3. **Representative:** New order with 10 Democard 50. One pack free is added by the scheme.
 4. **Manager:** Approvals, approve the order. Team activity shows who is where, and the visit with a warning.

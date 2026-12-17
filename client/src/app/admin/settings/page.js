@@ -104,11 +104,11 @@ export default function AdminSettings() {
   return (
     <div className="max-w-4xl pb-12 mx-auto">
       <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
-        <h1 className="text-2xl font-bold text-primary font-headline-lg">Global Settings</h1>
+        <h1 className="text-2xl font-bold text-ink title-sm">Global Settings</h1>
         <button 
           onClick={handleSubmit} 
           disabled={saving || !loaded} 
-          className="bg-primary hover:bg-primary/95 text-white px-8 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 flex items-center gap-2 shadow-sm"
+          className="bg-secondary hover:bg-secondary-dark text-white px-8 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 flex items-center gap-2 shadow-sm"
         >
           <span className="material-symbols-outlined text-base">save</span>
           {saving ? 'Saving...' : 'Save All Settings'}
@@ -127,45 +127,45 @@ export default function AdminSettings() {
 
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Web config */}
-        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-[#E2E8F0] shadow-sm">
-          <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2 font-headline-md">
+        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-line shadow-sm">
+          <h2 className="text-base font-bold text-ink mb-6 flex items-center gap-2 title-sm">
             <span className="material-symbols-outlined text-lg">web</span> Website Configuration
           </h2>
           <div className="grid grid-cols-1 gap-6">
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Site Name</label>
+              <label className="block text-xs font-semibold text-muted mb-2">Site Name</label>
               <input 
                 type="text" 
                 name="site_name" 
                 value={settings.site_name || ''} 
                 onChange={handleChange} 
-                className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
+                className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">About Us Text (Footer)</label>
+              <label className="block text-xs font-semibold text-muted mb-2">About Us Text (Footer)</label>
               <textarea 
                 name="about_text" 
                 value={settings.about_text || ''} 
                 onChange={handleChange} 
                 rows="4" 
-                className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm"
+                className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Logo link</label>
-              <input type="text" name="logo_url" value={settings.logo_url || ''} onChange={handleChange} placeholder="/uploads/... (copy it from the Media Library)" className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" />
+              <label className="block text-xs font-semibold text-muted mb-2">Logo link</label>
+              <input type="text" name="logo_url" value={settings.logo_url || ''} onChange={handleChange} placeholder="/uploads/... (copy it from the Media Library)" className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Home page product picture link</label>
-              <input type="text" name="hero_image_url" value={settings.hero_image_url || ''} onChange={handleChange} placeholder="/uploads/... (copy it from the Media Library)" className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" />
+              <label className="block text-xs font-semibold text-muted mb-2">Home page product picture link</label>
+              <input type="text" name="hero_image_url" value={settings.hero_image_url || ''} onChange={handleChange} placeholder="/uploads/... (copy it from the Media Library)" className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" />
             </div>
           </div>
         </div>
 
         {/* Business */}
-        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-[#E2E8F0] shadow-sm space-y-6">
-          <h2 className="text-base font-bold text-primary font-headline-md">Business and design</h2>
+        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-line shadow-sm space-y-6">
+          <h2 className="text-base font-bold text-ink title-sm">Business and design</h2>
           <div className="grid md:grid-cols-2 gap-6">
             <Field label="Type of business">
               <select name="business_type" className={inputCls} value={settings.business_type || ''} onChange={handleChange}>
@@ -187,8 +187,8 @@ export default function AdminSettings() {
           </div>
           <div className="flex flex-wrap gap-6">
             {[['theme_primary', 'Main colour', '#2563EB'], ['theme_dark', 'Dark colour', '#1E40AF'], ['theme_accent', 'Second colour', '#20B8B0']].map(([name, label, standard]) => (
-              <div key={name} className="text-xs font-semibold text-[#475569]">
-                <label>{label}<input type="color" name={name} value={settings[name] || standard} onChange={handleChange} className="block mt-1.5 w-24 h-10 rounded-lg border border-[#CBD5E1] bg-white cursor-pointer" /></label>
+              <div key={name} className="text-xs font-semibold text-muted">
+                <label>{label}<input type="color" name={name} value={settings[name] || standard} onChange={handleChange} className="block mt-1.5 w-24 h-10 rounded-lg border border-[#AEB8C2] bg-white cursor-pointer" /></label>
                 {settings[name] ? <button type="button" className="mt-1 text-secondary" onClick={() => setSettings((prev) => ({ ...prev, [name]: '' }))}>Use standard</button> : <span className="block mt-1 font-normal">Standard</span>}
               </div>
             ))}
@@ -197,10 +197,10 @@ export default function AdminSettings() {
 
         {/* Invoices */}
         {settings.billing_enabled !== 'false' && (
-          <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-[#E2E8F0] shadow-sm space-y-6">
+          <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-line shadow-sm space-y-6">
             <div>
-              <h2 className="text-base font-bold text-primary font-headline-md">Invoices</h2>
-              <p className="text-xs text-[#64748B] mt-1">Address, phone, GSTIN and drug licence come from Contact Details below. A change applies to new invoices only.</p>
+              <h2 className="text-base font-bold text-ink title-sm">Invoices</h2>
+              <p className="text-xs text-muted mt-1">Address, phone, GSTIN and drug licence come from Contact Details below. A change applies to new invoices only.</p>
             </div>
             <div className="grid md:grid-cols-2 gap-6">
               <Field label="Legal name of the business (empty = site name)"><input name="invoice_legal_name" maxLength={255} className={inputCls} value={settings.invoice_legal_name || ''} onChange={handleChange} /></Field>
@@ -212,64 +212,64 @@ export default function AdminSettings() {
         )}
 
         {/* Contact details */}
-        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-[#E2E8F0] shadow-sm">
-          <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2 font-headline-md">
+        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-line shadow-sm">
+          <h2 className="text-base font-bold text-ink mb-6 flex items-center gap-2 title-sm">
             <span className="material-symbols-outlined text-lg">contact_support</span> Contact Details
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Contact Email</label>
+              <label className="block text-xs font-semibold text-muted mb-2">Contact Email</label>
               <input 
                 type="email" 
                 name="contact_email" 
                 value={settings.contact_email || ''} 
                 onChange={handleChange} 
-                className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
+                className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Contact Phone</label>
+              <label className="block text-xs font-semibold text-muted mb-2">Contact Phone</label>
               <input 
                 type="text" 
                 name="contact_phone" 
                 value={settings.contact_phone || ''} 
                 onChange={handleChange} 
-                className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
+                className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Office Address</label>
+              <label className="block text-xs font-semibold text-muted mb-2">Office Address</label>
               <textarea 
                 name="office_address" 
                 value={settings.office_address || ''} 
                 onChange={handleChange} 
                 rows="2" 
-                className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm"
+                className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Drug licence no.</label>
-              <input type="text" name="drug_license" value={settings.drug_license || ''} onChange={handleChange} placeholder="" className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" />
+              <label className="block text-xs font-semibold text-muted mb-2">Drug licence no.</label>
+              <input type="text" name="drug_license" value={settings.drug_license || ''} onChange={handleChange} placeholder="" className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">CIN</label>
-              <input type="text" name="company_cin" value={settings.company_cin || ''} onChange={handleChange} placeholder="" className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" />
+              <label className="block text-xs font-semibold text-muted mb-2">CIN</label>
+              <input type="text" name="company_cin" value={settings.company_cin || ''} onChange={handleChange} placeholder="" className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">GSTIN</label>
-              <input type="text" name="company_gstin" value={settings.company_gstin || ''} onChange={handleChange} placeholder="" className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" />
+              <label className="block text-xs font-semibold text-muted mb-2">GSTIN</label>
+              <input type="text" name="company_gstin" value={settings.company_gstin || ''} onChange={handleChange} placeholder="" className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" />
             </div>
           </div>
         </div>
 
         {/* About details */}
-        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-[#E2E8F0] shadow-sm">
-          <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2 font-headline-md">
+        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-line shadow-sm">
+          <h2 className="text-base font-bold text-ink mb-6 flex items-center gap-2 title-sm">
             <span className="material-symbols-outlined text-lg">info</span> About Page Content
           </h2>
           <div className="grid grid-cols-1 gap-6">
             <div>
-              <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">Company Details</label>
+              <label className="block text-xs font-bold text-muted mb-2">Company Details</label>
               <RichTextEditor 
                 name="about_company_details" 
                 value={settings.about_company_details} 
@@ -280,7 +280,7 @@ export default function AdminSettings() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">Mission</label>
+                <label className="block text-xs font-bold text-muted mb-2">Mission</label>
                 <RichTextEditor 
                   name="about_mission" 
                   value={settings.about_mission} 
@@ -289,7 +289,7 @@ export default function AdminSettings() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">Vision</label>
+                <label className="block text-xs font-bold text-muted mb-2">Vision</label>
                 <RichTextEditor 
                   name="about_vision" 
                   value={settings.about_vision} 
@@ -301,7 +301,7 @@ export default function AdminSettings() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">What We Do</label>
+                <label className="block text-xs font-bold text-muted mb-2">What We Do</label>
                 <RichTextEditor 
                   name="about_what_we_do" 
                   value={settings.about_what_we_do} 
@@ -310,7 +310,7 @@ export default function AdminSettings() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">Our Commitment</label>
+                <label className="block text-xs font-bold text-muted mb-2">Our Commitment</label>
                 <RichTextEditor 
                   name="about_commitment" 
                   value={settings.about_commitment} 
@@ -321,7 +321,7 @@ export default function AdminSettings() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">Research &amp; Development</label>
+              <label className="block text-xs font-bold text-muted mb-2">Research &amp; Development</label>
               <RichTextEditor 
                 name="about_rnd" 
                 value={settings.about_rnd} 
@@ -331,7 +331,7 @@ export default function AdminSettings() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-2">Values / Principles</label>
+              <label className="block text-xs font-bold text-muted mb-2">Values / Principles</label>
               <RichTextEditor 
                 name="about_values" 
                 value={settings.about_values} 
@@ -341,33 +341,33 @@ export default function AdminSettings() {
             </div>
             
             {/* Custom About Fields */}
-            <div className="mt-6 border-t border-[#E2E8F0] pt-6">
+            <div className="mt-6 border-t border-line pt-6">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-sm font-bold text-primary">Custom About Fields</h3>
+                <h3 className="text-sm font-bold text-secondary">Custom About Fields</h3>
                 <button 
                   type="button" 
                   onClick={addCustomField} 
-                  className="bg-[#EBF3F9] text-primary border border-primary/20 px-4 py-2 rounded-xl font-semibold text-xs flex items-center gap-1.5 hover:bg-primary/10 transition-colors select-none"
+                  className="bg-[#EBF3F9] text-secondary border border-primary/20 px-4 py-2 rounded-xl font-semibold text-xs flex items-center gap-1.5 hover:bg-primary/10 transition-colors select-none"
                 >
                   <span className="material-symbols-outlined text-sm font-bold">add</span> Add Field
                 </button>
               </div>
               
               {customFields.length === 0 ? (
-                <p className="text-[#64748B] text-sm italic font-medium p-4 bg-[#FAFBFD] border border-dashed border-[#CBD5E1] rounded-2xl">
+                <p className="text-muted text-sm italic font-medium p-4 bg-background border border-dashed border-line rounded-2xl">
                   No custom fields added yet. Use these for extra sections like &quot;History&quot;, &quot;Awards&quot;, etc.
                 </p>
               ) : (
                 <div className="space-y-6">
                   {customFields.map(key => (
-                    <div key={key} className="flex gap-4 items-start bg-[#FAFBFD] p-5 rounded-2xl border border-[#CBD5E1]">
+                    <div key={key} className="flex gap-4 items-start bg-background p-5 rounded-2xl border border-line">
                       <div className="grow space-y-4">
                         <input 
                           type="text" 
                           placeholder="Section Title (e.g., Our History)"
                           value={settings[`${key}_title`] || ''}
                           onChange={(e) => setSettings(prev => ({ ...prev, [`${key}_title`]: e.target.value }))}
-                          className="w-full px-4 py-2.5 bg-white border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm font-bold text-[#0F172A]" 
+                          className="w-full px-4 py-2.5 bg-white border border-line rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm font-bold text-ink" 
                         />
                         <RichTextEditor 
                           name={key}
@@ -393,10 +393,10 @@ export default function AdminSettings() {
         </div>
 
         {/* Facts shown on the public site. Each block stays hidden while its list is empty. */}
-        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-[#E2E8F0] shadow-sm space-y-8">
+        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-line shadow-sm space-y-8">
           <div>
-            <h2 className="text-base font-bold text-primary font-headline-md">Company facts</h2>
-            <p className="text-xs text-[#64748B] mt-1">Publish only what you can prove. A block with no entries is not shown on the website.</p>
+            <h2 className="text-base font-bold text-ink title-sm">Company facts</h2>
+            <p className="text-xs text-muted mt-1">Publish only what you can prove. A block with no entries is not shown on the website.</p>
           </div>
           {[
             ['home_stats', 'Key figures (home page)', [['value', 'Figure, e.g. 50+'], ['label', 'What it counts']]],
@@ -409,58 +409,58 @@ export default function AdminSettings() {
         </div>
 
         {/* Legal */}
-        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-[#E2E8F0] shadow-sm space-y-6">
+        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-line shadow-sm space-y-6">
           <div>
-            <h2 className="text-base font-bold text-primary font-headline-md">Legal pages</h2>
-            <p className="text-xs text-[#64748B] mt-1">While a field is empty the website shows a general draft. Have your own text checked by a lawyer.</p>
+            <h2 className="text-base font-bold text-ink title-sm">Legal pages</h2>
+            <p className="text-xs text-muted mt-1">While a field is empty the website shows a general draft. Have your own text checked by a lawyer.</p>
           </div>
           {[['privacy_policy', 'Privacy policy'], ['terms_conditions', 'Terms & conditions']].map(([name, label]) => (
             <div key={name}>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">{label}</label>
+              <label className="block text-xs font-semibold text-muted mb-2">{label}</label>
               <RichTextEditor name={name} value={settings[name]} onChange={handleChange} placeholder={label} />
             </div>
           ))}
         </div>
 
         {/* Socials */}
-        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-[#E2E8F0] shadow-sm">
-          <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2 font-headline-md">
+        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-line shadow-sm">
+          <h2 className="text-base font-bold text-ink mb-6 flex items-center gap-2 title-sm">
             <span className="material-symbols-outlined text-lg">share</span> Social Media Links
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Facebook URL</label>
+              <label className="block text-xs font-semibold text-muted mb-2">Facebook URL</label>
               <input 
                 type="url" 
                 name="facebook_url" 
                 value={settings.facebook_url || ''} 
                 onChange={handleChange} 
-                className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
+                className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Twitter URL</label>
+              <label className="block text-xs font-semibold text-muted mb-2">Twitter URL</label>
               <input 
                 type="url" 
                 name="twitter_url" 
                 value={settings.twitter_url || ''} 
                 onChange={handleChange} 
-                className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
+                className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">LinkedIn URL</label>
+              <label className="block text-xs font-semibold text-muted mb-2">LinkedIn URL</label>
               <input 
                 type="url" 
                 name="linkedin_url" 
                 value={settings.linkedin_url || ''} 
                 onChange={handleChange} 
-                className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
+                className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Instagram URL</label>
-              <input type="text" name="instagram_url" value={settings.instagram_url || ''} onChange={handleChange} placeholder="https://instagram.com/yourcompany" className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" />
+              <label className="block text-xs font-semibold text-muted mb-2">Instagram URL</label>
+              <input type="text" name="instagram_url" value={settings.instagram_url || ''} onChange={handleChange} placeholder="https://instagram.com/yourcompany" className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" />
             </div>
           </div>
         </div>

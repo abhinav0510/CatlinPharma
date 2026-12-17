@@ -17,7 +17,7 @@ const Sheet = ({ data, terms }) => {
   const { invoice: i, items, creditNotes } = data;
   const gst = i.title === 'Tax invoice';
   return (
-    <article className="bg-white border border-[#E2E8F0] rounded-2xl p-8 text-sm text-[#0F172A] print:border-0 print:p-0 print:text-[11px]">
+    <article className="bg-white border border-line rounded-2xl p-8 text-sm text-ink print:border-0 print:p-0 print:text-[11px]">
       <header className="flex flex-wrap justify-between gap-6 border-b border-slate-300 pb-4">
         <div>
           <h1 className="text-xl font-bold print:text-base">{i.sellerName}</h1>
@@ -103,7 +103,7 @@ export default function InvoicePage() {
       .catch((e) => setNotice({ ok: false, text: e.message }));
   }, [id]);
 
-  if (!data) return notice ? <Notice notice={notice} /> : <p className="text-sm text-[#64748B]">Loading...</p>;
+  if (!data) return notice ? <Notice notice={notice} /> : <p className="text-sm text-muted">Loading...</p>;
   const { invoice, items, payments, creditNotes } = data;
   const balance = Math.round((invoice.total - invoice.returned - invoice.paid) * 100) / 100;
   const issued = invoice.status === 'ISSUED';
@@ -133,7 +133,7 @@ export default function InvoicePage() {
           {issued && items.some((l) => l.returnedQuantity < l.quantity) && <button className={plainBtn} onClick={toggle('return')}>Return items</button>}
           {issued && invoice.returned === 0 && ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN'].includes(role) && <button className={`${plainBtn} text-red-600`} onClick={toggle('cancel')}>Cancel invoice</button>}
         </div>
-        {invoice.cancelReason && <p className="text-sm text-[#64748B]">Cancelled: {invoice.cancelReason}</p>}
+        {invoice.cancelReason && <p className="text-sm text-muted">Cancelled: {invoice.cancelReason}</p>}
 
         {panel === 'pay' && (
           <Card title={balance > 0 ? 'Payment received' : 'Money given back'}>
@@ -174,7 +174,7 @@ export default function InvoicePage() {
       {(payments.length > 0 || creditNotes.length > 0) && (
         <div className="print:hidden">
           <Card title="History">
-            <ul className="text-sm divide-y divide-[#E2E8F0]">
+            <ul className="text-sm divide-y divide-line">
               {payments.map((p) => <li key={p.id} className="py-2">{showDate(p.createdAt)}: {p.amount > 0 ? 'received' : 'refunded'} {money(Math.abs(p.amount))} by {PAYMENT_MODES[p.mode]}{p.reference && `, ${p.reference}`} ({p.createdBy})</li>)}
               {creditNotes.map((c) => <li key={`c${c.id}`} className="py-2">{showDate(c.createdAt)}: credit note {c.number} for {money(c.total)}, {c.reason} ({c.restocked ? 'back in stock' : 'not put back in stock'})</li>)}
             </ul>

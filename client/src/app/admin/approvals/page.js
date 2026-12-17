@@ -19,7 +19,7 @@ export default function Approvals() {
   const { notice, run } = useAction(reload);
   const [only, setOnly] = useState('');
   const [rejecting, setRejecting] = useState(null);
-  if (!list) return error ? <Notice notice={{ ok: false, text: error }} /> : <p className="text-sm text-[#64748B]">Loading...</p>;
+  if (!list) return error ? <Notice notice={{ ok: false, text: error }} /> : <p className="text-sm text-muted">Loading...</p>;
 
   const decide = (a, approve, note) => run(() => apiJson(`/api/approvals/${a.kind}/${a.id}`, { method: 'POST', body: { approve, note } }), `${a.label} ${approve ? 'approved' : 'rejected'}: ${a.title}`);
   const kinds = [...new Map(list.map((a) => [a.kind, a.label]))];
@@ -28,16 +28,16 @@ export default function Approvals() {
     <div className="space-y-5">
       <Notice notice={notice} />
       {kinds.length > 1 && <select aria-label="Show" className={`${inputCls} !w-auto`} value={only} onChange={(e) => setOnly(e.target.value)}><option value="">Everything ({list.length})</option>{kinds.map(([k, l]) => <option key={k} value={k}>{l} ({list.filter((a) => a.kind === k).length})</option>)}</select>}
-      {shown.length === 0 && <Card><p className="text-sm text-[#64748B]">Nothing is waiting for your decision. Requests that you made yourself are decided by somebody else.</p></Card>}
+      {shown.length === 0 && <Card><p className="text-sm text-muted">Nothing is waiting for your decision. Requests that you made yourself are decided by somebody else.</p></Card>}
       {shown.map((a) => {
         const key = `${a.kind}-${a.id}`;
         return (
           <Card key={key}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 grow basis-64 text-sm space-y-1">
-                <p className="text-xs font-semibold text-[#64748B]">{a.label}, {a.who || 'unknown'}, {new Date(a.at).toLocaleString('en-IN')}</p>
-                <p className="font-bold text-[#0F172A] text-base">{a.title}</p>
-                <p className="text-[#475569] whitespace-pre-line">{a.detail}</p>
+                <p className="text-xs font-semibold text-muted">{a.label}, {a.who || 'unknown'}, {new Date(a.at).toLocaleString('en-IN')}</p>
+                <p className="font-bold text-ink text-base">{a.title}</p>
+                <p className="text-muted whitespace-pre-line">{a.detail}</p>
                 <p>{details(a) && <Link className="text-secondary font-semibold mr-4" href={details(a)}>Details</Link>}{WITH_FILES[a.kind] && <Files type={WITH_FILES[a.kind]} id={a.id} run={run} />}</p>
               </div>
               {rejecting !== key && <div className="flex gap-3"><button className={primaryBtn} onClick={() => decide(a, true)}>Approve</button><button className={plainBtn} onClick={() => setRejecting(key)}>Reject</button></div>}

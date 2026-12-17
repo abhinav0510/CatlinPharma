@@ -36,7 +36,7 @@ const ExpenseForm = ({ kmRate, run }) => {
         <Field label="Receipts (PDF, JPG, PNG)"><input name="receipt" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" className="text-sm" /></Field>
       </div>
       {travel && km > 0 && <p className="text-sm">Amount: <strong>{money(km * kmRate)}</strong></p>}
-      <p className="text-xs text-[#64748B]">Gifts, hospitality or payments for doctors cannot be claimed: the marketing code (UCPMP 2024) does not allow them.</p>
+      <p className="text-xs text-muted">Gifts, hospitality or payments for doctors cannot be claimed: the marketing code (UCPMP 2024) does not allow them.</p>
       <button className={primaryBtn}>Send claim</button>
     </form>
   );
@@ -60,7 +60,7 @@ export default function Claims() {
         <>
           <Card title="Claim an expense"><ExpenseForm kmRate={data.kmRate} run={run} /></Card>
           <Card title="Expenses">
-            {files && <div className="mb-5 p-4 bg-[#FAFBFD] rounded-xl"><p className="text-sm font-semibold mb-2">Receipts for {money(files.amount)}, {showDate(files.day)}</p><Documents key={files.id} type="EXPENSE" id={files.id} editable={mine(files)} /><button className="text-secondary text-sm font-semibold mt-2" onClick={() => setFiles(null)}>Close</button></div>}
+            {files && <div className="mb-5 p-4 bg-background rounded-xl"><p className="text-sm font-semibold mb-2">Receipts for {money(files.amount)}, {showDate(files.day)}</p><Documents key={files.id} type="EXPENSE" id={files.id} editable={mine(files)} /><button className="text-secondary text-sm font-semibold mt-2" onClick={() => setFiles(null)}>Close</button></div>}
             <Table empty="No expenses in this period." rows={data.expenses} head={['Day', 'Who', 'Type', 'Details', 'Amount', 'Status', '']} row={(e) => [showDate(e.day), e.who, KINDS[e.kind], [e.fromPlace && `${e.fromPlace} to ${e.toPlace}`, e.distanceKm && `${e.distanceKm} km`, e.note, e.decisionNote && `(${e.decisionNote})`, e.paymentReference && `Ref. ${e.paymentReference}`].filter(Boolean).join(', ') || '-', money(e.amount),
               <Badge key="s" value={e.status} />, <span key="a" className="whitespace-nowrap"><LinkButton onClick={() => setFiles(e)}>Receipts ({e.receipts})</LinkButton>{mine(e) && <LinkButton red onClick={() => remove('expenses', e.id)}>Take back</LinkButton>}{data.finance && e.status === 'APPROVED' && <LinkButton onClick={() => pay(e)}>Mark as paid</LinkButton>}</span>]} />
           </Card>

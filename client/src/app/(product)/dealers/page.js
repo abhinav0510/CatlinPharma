@@ -2,20 +2,21 @@
 
 import { useEffect, useState } from 'react';
 import ConsentCheckbox from '../../../components/site/ConsentCheckbox';
+import PageHero from '../../../components/site/PageHero';
 import { fetchApi, submitInquiry } from '../../../utils/api';
 
 const PAGE_SIZE = 12;
-const controlCls = 'w-full px-4 py-3 bg-white border border-[#CBD5E1] focus:border-accent rounded-xl text-sm outline-none';
+const controlCls = 'field';
 
 const unique = (list) => [...new Set(list)].sort();
 
 const DealerCard = ({ dealer }) => (
-  <article className="bg-white rounded-3xl border border-[#E2E8F0] p-6 shadow-xs hover:shadow-md transition-shadow flex flex-col gap-3">
+  <article className="board p-6 flex flex-col gap-3">
     <div>
-      <h3 className="text-lg font-extrabold text-[#10243F] leading-snug">{dealer.name}</h3>
-      <p className="text-sm font-semibold text-[#138A84]">{dealer.city}, {dealer.state}</p>
+      <h3 className="title-sm text-xl text-ink">{dealer.name}</h3>
+      <p className="text-sm font-semibold text-muted">{dealer.city}, {dealer.state}</p>
     </div>
-    <dl className="text-xs text-[#526780] space-y-1.5">
+    <dl className="text-sm text-muted space-y-1.5">
       {dealer.address && <div>{dealer.address}</div>}
       {dealer.contactPerson && <div><dt className="inline font-bold">Contact: </dt><dd className="inline">{dealer.contactPerson}</dd></div>}
       {dealer.licenseNumber && <div><dt className="inline font-bold">Drug licence: </dt><dd className="inline">{dealer.licenseNumber}</dd></div>}
@@ -23,12 +24,12 @@ const DealerCard = ({ dealer }) => (
     </dl>
     <div className="flex flex-wrap gap-2 mt-auto pt-2">
       {dealer.phone && (
-        <a href={`tel:${dealer.phone.replace(/[^+\d]/g, '')}`} className="inline-flex items-center gap-1.5 bg-accent-50 text-[#10243F] hover:bg-[#DFF5F0] px-4 py-2 rounded-full text-xs font-bold">
+        <a href={`tel:${dealer.phone.replace(/[^+\d]/g, '')}`} className="inline-flex items-center gap-1.5 bg-accent-50 text-ink hover:bg-foil px-4 py-2 rounded-lg text-sm font-semibold">
           <span className="material-symbols-outlined text-sm">call</span>{dealer.phone}
         </a>
       )}
       {dealer.email && (
-        <a href={`mailto:${dealer.email}`} className="inline-flex items-center gap-1.5 bg-accent-50 text-[#10243F] hover:bg-[#DFF5F0] px-4 py-2 rounded-full text-xs font-bold break-all">
+        <a href={`mailto:${dealer.email}`} className="inline-flex items-center gap-1.5 bg-accent-50 text-ink hover:bg-foil px-4 py-2 rounded-lg text-sm font-semibold break-all">
           <span className="material-symbols-outlined text-sm">mail</span>E-mail
         </a>
       )}
@@ -69,7 +70,7 @@ const ApplicationForm = () => {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-[#E2E8F0] p-6 md:p-8 space-y-4 shadow-xs">
+    <form onSubmit={handleSubmit} className="board p-6 md:p-8 space-y-4">
       <div className="grid sm:grid-cols-2 gap-4">
         <input name="business" required maxLength={200} aria-label="Business name" placeholder="Business / agency name *" className={controlCls} />
         <input name="name" required maxLength={200} aria-label="Contact person" placeholder="Contact person *" className={controlCls} />
@@ -81,7 +82,7 @@ const ApplicationForm = () => {
       <textarea name="message" rows={3} maxLength={3000} aria-label="Message" placeholder="Area you cover, products you are interested in..." className={controlCls} />
       <ConsentCheckbox />
       {error && <p role="alert" className="text-sm font-semibold text-red-600">{error}</p>}
-      <button disabled={status === 'sending'} className="bg-secondary hover:bg-secondary-dark disabled:opacity-50 text-white font-bold px-7 py-3 rounded-full text-sm">
+      <button disabled={status === 'sending'} className="btn">
         {status === 'sending' ? 'Sending...' : 'Submit application'}
       </button>
     </form>
@@ -118,19 +119,16 @@ export default function DealerNetworkPage() {
   const filtering = Boolean(query || state || city);
 
   return (
-    <main className="max-w-7xl mx-auto px-6 pt-28 pb-16 space-y-12">
-      <section className="rounded-[2rem] bg-gradient-to-br from-[#F8FCFD] via-[#E7F4FB] to-[#DFF5F0] border border-accent/20 px-6 md:px-14 py-12">
-        <h1 className="text-4xl md:text-5xl font-extrabold text-[#10243F] leading-tight">Our dealer network</h1>
-        <p className="mt-4 max-w-xl text-sm md:text-base text-[#526780] leading-relaxed">
-          Find an authorised dealer near you, or apply to distribute our products in your area.
-        </p>
-        <a href="#apply" className="inline-block mt-6 bg-secondary hover:bg-secondary-dark text-white font-bold px-7 py-3 rounded-full text-sm">Become a dealer</a>
-      </section>
+    <main>
+      <PageHero title="Our dealer network" text="Find an authorised dealer near you, or apply to distribute our products in your area." render="dealers">
+        <a href="#apply" className="btn">Become a dealer</a>
+      </PageHero>
+      <div className="max-w-7xl mx-auto px-5 md:px-10 py-16 space-y-16">
 
-      {status === 'loading' && <p className="text-center text-sm text-[#64748B] py-10">Loading dealers...</p>}
+      {status === 'loading' && <p className="text-center text-sm text-muted py-10">Loading dealers...</p>}
       {status === 'error' && <p role="alert" className="text-center text-sm text-red-600 py-10">The dealer list could not be loaded. Please try again later.</p>}
       {status === 'ready' && dealers.length === 0 && (
-        <p className="text-center text-sm text-[#64748B] py-10">Our dealer list will be published here soon. Contact us to find a supplier near you.</p>
+        <p className="text-lg text-muted">Our dealer list will be published here soon. Contact us to find a supplier near you.</p>
       )}
 
       {dealers.length > 0 && (
@@ -150,16 +148,16 @@ export default function DealerNetworkPage() {
               <option value="city">Sort by city</option>
             </select>
           </div>
-          <div className="flex items-center justify-between text-sm text-[#526780]">
+          <div className="flex items-center justify-between text-sm text-muted">
             <p>{filtered.length} dealer{filtered.length === 1 ? '' : 's'}</p>
             {filtering && <button onClick={() => { setSearch(''); setState(''); setCity(''); }} className="font-bold text-secondary hover:underline">Clear filters</button>}
           </div>
           {filtered.length === 0
-            ? <p className="text-center text-sm text-[#64748B] py-10">No dealer matches these filters.</p>
+            ? <p className="text-center text-sm text-muted py-10">No dealer matches these filters.</p>
             : <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">{filtered.slice(0, shown).map((d) => <DealerCard key={d.id} dealer={d} />)}</div>}
           {shown < filtered.length && (
             <div className="text-center">
-              <button onClick={() => setShown(shown + PAGE_SIZE)} className="border border-secondary text-secondary font-bold px-7 py-3 rounded-full text-sm hover:bg-brand-50">Show more</button>
+              <button onClick={() => setShown(shown + PAGE_SIZE)} className="btn-quiet">Show more</button>
             </div>
           )}
         </section>
@@ -167,13 +165,14 @@ export default function DealerNetworkPage() {
 
       <section id="apply" className="grid lg:grid-cols-2 gap-8 items-start scroll-mt-24">
         <div>
-          <h2 className="text-3xl font-extrabold text-[#10243F]">Become a dealer</h2>
-          <p className="mt-3 text-sm text-[#526780] leading-relaxed max-w-md">
+          <h2 className="title text-4xl md:text-5xl text-ink">Become a dealer</h2>
+          <p className="mt-4 text-lg text-muted leading-relaxed max-w-md">
             Tell us about your business and the area you serve. A valid drug licence is needed to distribute medicines.
           </p>
         </div>
         <ApplicationForm />
       </section>
+      </div>
     </main>
   );
 }

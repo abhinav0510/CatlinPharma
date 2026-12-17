@@ -40,13 +40,13 @@ export default function Rcpa() {
             <Field label="Mainly prescribed by"><select name="doctorId" defaultValue="" className={inputCls}><option value="">Not known</option>{options(lists?.doctors).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
           </div>
           {lines.map((l, i) => (
-            <fieldset key={l.key} className="border border-[#E2E8F0] rounded-xl p-4 space-y-3">
+            <fieldset key={l.key} className="border border-line rounded-xl p-4 space-y-3">
               <div className="grid sm:grid-cols-3 gap-3">
                 <select aria-label={`Our product ${i + 1}`} required className={inputCls} value={l.productId} onChange={(e) => change(l.key, { productId: e.target.value })}><option value="">Our product...</option>{options(lists?.products).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
                 <input aria-label={`Our packs ${i + 1}`} type="number" min="0" placeholder="Packs sold" className={inputCls} value={l.ours} onChange={(e) => change(l.key, { ours: e.target.value })} />
               </div>
               {l.rivals.map((r, n) => (
-                <div key={r.key} className="grid sm:grid-cols-3 gap-3 pl-4 border-l-2 border-[#E2E8F0]">
+                <div key={r.key} className="grid sm:grid-cols-3 gap-3 pl-4 border-l-2 border-line">
                   <input aria-label={`Competing brand ${i + 1}.${n + 1}`} placeholder="Competing brand" maxLength={255} className={inputCls} value={r.brand} onChange={(e) => rival(l, r.key, { brand: e.target.value })} />
                   <input aria-label={`Company ${i + 1}.${n + 1}`} placeholder="Company" maxLength={255} className={inputCls} value={r.company} onChange={(e) => rival(l, r.key, { company: e.target.value })} />
                   <input aria-label={`Packs ${i + 1}.${n + 1}`} type="number" min="0" placeholder="Packs sold" className={inputCls} value={r.quantity} onChange={(e) => rival(l, r.key, { quantity: e.target.value })} />
@@ -57,7 +57,7 @@ export default function Rcpa() {
           ))}
           <button type="button" className={plainBtn} onClick={() => setLines([...lines, line()])}>Add another product</button>
           <div className="grid sm:grid-cols-2 gap-4"><Field label="Feedback of the chemist"><textarea name="feedback" rows={2} maxLength={1000} className={inputCls} /></Field><Field label="Demand, missing products"><textarea name="demand" rows={2} maxLength={1000} className={inputCls} /></Field></div>
-          <p className="text-xs text-[#64748B]">Never enter or photograph names of patients or prescriptions. Ask the chemist for totals only.</p>
+          <p className="text-xs text-muted">Never enter or photograph names of patients or prescriptions. Ask the chemist for totals only.</p>
           <button className={primaryBtn}>Save audit</button>
         </form>
       </Card>

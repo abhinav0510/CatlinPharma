@@ -15,6 +15,7 @@ CRM, field force, sales, factory records and website for one pharmaceutical comp
 | `server/` | REST API (Java 17, Spring Boot, MySQL, Flyway) |
 | `Caddyfile` | Public entrance in production, with automatic HTTPS |
 | `scripts/` | Installation, backup, restore, update; `scripts/demo` a made-up company for presentations; `scripts/qa` the checks |
+| `design/` | The 3D objects of the website as a Blender script |
 | `docs/` | [What is built and what is not](docs/IMPLEMENTATION-REPORT.md), guide for a new customer, earlier quality report; `docs/archive` holds older notes |
 | `dev-data/` | Local database and uploads (not in git) |
 

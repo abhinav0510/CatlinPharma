@@ -85,7 +85,7 @@ export default function AdminMedia() {
   return (
     <div>
       <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
-        <h1 className="text-2xl font-bold text-primary font-headline-lg">Media Library</h1>
+        <h1 className="text-2xl font-bold text-ink title-sm">Media Library</h1>
         <div>
           <input 
             type="file" 
@@ -113,18 +113,18 @@ export default function AdminMedia() {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
         {media.map((item) => (
-          <div key={item.id} className="glass-panel bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm group hover:shadow-md transition-all">
-            <div className="h-40 bg-[#FAFBFD] flex items-center justify-center relative p-2">
+          <div key={item.id} className="glass-panel bg-white rounded-2xl overflow-hidden border border-line shadow-sm group hover:shadow-md transition-all">
+            <div className="h-40 bg-background flex items-center justify-center relative p-2">
               {item.fileType?.startsWith('image/') ? (
                 <img src={`${item.fileUrl}`} alt={item.fileName} className="w-full h-full object-contain rounded-lg" />
               ) : (
-                <span className="material-symbols-outlined text-5xl text-[#64748B]">description</span>
+                <span className="material-symbols-outlined text-5xl text-muted">description</span>
               )}
               
-              <div className="absolute inset-0 bg-[#0F172A]/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3 backdrop-blur-xs">
+              <div className="absolute inset-0 bg-ink/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3 backdrop-blur-xs">
                 <button 
                   onClick={() => copyToClipboard(item.fileUrl)} 
-                  className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-primary hover:bg-primary/10 transition-colors shadow" 
+                  className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-secondary hover:bg-primary/10 transition-colors shadow" 
                   title="Copy URL"
                 >
                   <span className="material-symbols-outlined text-lg">link</span>
@@ -138,17 +138,17 @@ export default function AdminMedia() {
                 </button>
               </div>
             </div>
-            <div className="p-4 border-t border-[#F1F5F9]">
-              <p className="text-sm font-bold text-[#0F172A] truncate" title={item.fileName}>{item.fileName}</p>
-              <p className="text-xs font-semibold text-[#64748B] mt-1">{item.fileSize ? (item.fileSize / 1024).toFixed(1) : '0'} KB</p>
+            <div className="p-4 border-t border-background">
+              <p className="text-sm font-bold text-ink truncate" title={item.fileName}>{item.fileName}</p>
+              <p className="text-xs font-semibold text-muted mt-1">{item.fileSize ? (item.fileSize / 1024).toFixed(1) : '0'} KB</p>
             </div>
           </div>
         ))}
         {media.length === 0 && (
-          <div className="col-span-full py-20 text-center text-[#64748B] bg-[#FAFBFD] rounded-2xl border-2 border-dashed border-[#CBD5E1]">
-            <span className="material-symbols-outlined text-5xl mb-2 text-[#94A3B8]">image_not_supported</span>
-            <p className="font-semibold text-lg text-[#334155]">No media files found.</p>
-            <p className="text-sm mt-1 text-[#64748B]">Upload images or documents to see them here.</p>
+          <div className="col-span-full py-20 text-center text-muted bg-background rounded-2xl border-2 border-dashed border-line">
+            <span className="material-symbols-outlined text-5xl mb-2 text-muted">image_not_supported</span>
+            <p className="font-semibold text-lg text-muted">No media files found.</p>
+            <p className="text-sm mt-1 text-muted">Upload images or documents to see them here.</p>
           </div>
         )}
       </div>

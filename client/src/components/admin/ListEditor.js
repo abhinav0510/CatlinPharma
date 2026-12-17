@@ -10,7 +10,7 @@ export default function ListEditor({ label, fields, value, onChange }) {
 
   return (
     <div>
-      <p className="text-sm font-semibold text-[#334155] mb-2">{label}</p>
+      <p className="text-sm font-semibold text-muted mb-2">{label}</p>
       <div className="space-y-2">
         {rows.map((row, i) => (
           <div key={i} className="flex gap-2 items-center">

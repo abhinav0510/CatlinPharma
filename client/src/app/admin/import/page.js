@@ -41,11 +41,11 @@ const Import = ({ type }) => {
       <Notice notice={notice} />
       {errors.length > 0 && <ul className="my-4 text-sm text-red-700 list-disc pl-5">{errors.map((x) => <li key={x}>{x}</li>)}</ul>}
       <ol className="text-sm space-y-4 my-4 list-decimal pl-5">
-        <li>Download the template and fill it in Excel or Google Sheets. <button className={`${plainBtn} !py-1.5 ml-2`} onClick={() => downloadCsv(`${type}-template`, Object.keys(example), [example])}>Template (CSV)</button><p className="text-xs text-[#64748B] mt-1">Required: {required.join(', ')}. {hint}</p></li>
+        <li>Download the template and fill it in Excel or Google Sheets. <button className={`${plainBtn} !py-1.5 ml-2`} onClick={() => downloadCsv(`${type}-template`, Object.keys(example), [example])}>Template (CSV)</button><p className="text-xs text-muted mt-1">Required: {required.join(', ')}. {hint}</p></li>
         <li>Save it as &quot;CSV UTF-8&quot; and choose the file. <input type="file" accept=".csv,text/csv" aria-label={`File with ${label.toLowerCase()}`} onChange={choose} className="block mt-2" /></li>
         {rows && <li>{rows.length} lines found, the first is {rows[0].name}. <button className={`${primaryBtn} !py-1.5 ml-2`} onClick={send}>Import {rows.length} lines</button></li>}
       </ol>
-      <p className="text-xs text-[#64748B]">If one line has a mistake, no line is imported. Nothing that exists is changed.</p>
+      <p className="text-xs text-muted">If one line has a mistake, no line is imported. Nothing that exists is changed.</p>
     </Card>
   );
 };
@@ -60,7 +60,7 @@ const Connect = () => {
     <div className="space-y-6">
       <Notice notice={notice || (error && { ok: false, text: error })} />
       <Card title="Send events to other software">
-        <p className="text-sm text-[#64748B] mb-4">For your accounting, ERP or WhatsApp provider, if it can receive &quot;webhooks&quot;, or a service such as Zapier in between. Every message is signed, and repeated for some hours if the other side does not answer. Data of customers leaves this system: agree on data protection with the receiver first.</p>
+        <p className="text-sm text-muted mb-4">For your accounting, ERP or WhatsApp provider, if it can receive &quot;webhooks&quot;, or a service such as Zapier in between. Every message is signed, and repeated for some hours if the other side does not answer. Data of customers leaves this system: agree on data protection with the receiver first.</p>
         <AutoForm submit="Connect" onSave={add} fields={[{ name: 'url', label: 'Address (https://...)', type: 'url', required: true, wide: true, maxLength: 500 }, { name: 'events', label: 'Send when', type: 'multi', options: Object.entries(EVENTS) }]} />
         {secret && <p className="mt-4 p-4 bg-amber-50 rounded-xl text-sm">Key for checking the signature (header X-Signature, HMAC-SHA256). It is shown only now: <code className="block mt-1 break-all font-bold">{secret}</code></p>}
       </Card>

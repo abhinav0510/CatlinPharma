@@ -23,6 +23,7 @@ const nextConfig = {
 
   async headers() {
     return [
+      { source: '/3d/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
       {
         source: '/:path*',
         headers: [

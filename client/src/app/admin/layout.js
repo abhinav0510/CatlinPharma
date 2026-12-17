@@ -100,7 +100,7 @@ export default function AdminLayout({ children }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAFBFD] flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin"></div>
       </div>
     );
@@ -112,12 +112,12 @@ export default function AdminLayout({ children }) {
   }
 
   return (
-    <div className="flex h-screen bg-[#FAFBFD] text-[#1E293B] font-body-md antialiased overflow-hidden print:block print:h-auto print:overflow-visible print:bg-white">
+    <div className="flex h-screen bg-background text-ink font-body-md antialiased overflow-hidden print:block print:h-auto print:overflow-visible print:bg-white">
       {/* Sidebar */}
-      <aside className={`print:hidden bg-white border-r border-[#E2E8F0] flex flex-col transition-all duration-300 shrink-0 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:shadow-xl ${sidebarOpen ? 'w-64' : 'w-20 max-md:hidden'}`}>
-        <div className="h-16 flex items-center justify-between px-4 border-b border-[#E2E8F0]">
-          {sidebarOpen && <span className="font-headline-md text-primary font-bold tracking-tight text-lg uppercase">{brand.short} admin</span>}
-          <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2 text-primary hover:bg-[#FAFBFD] rounded-full mx-auto" aria-label="Collapse menu">
+      <aside className={`print:hidden bg-night text-white flex flex-col transition-all duration-300 shrink-0 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:shadow-xl ${sidebarOpen ? 'w-64' : 'w-20 max-md:hidden'}`}>
+        <div className="h-16 flex items-center justify-between px-4 border-b border-night-line">
+          {sidebarOpen && <span className="title-sm text-lg truncate">{brand.short}</span>}
+          <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2 hover:bg-white/10 rounded-lg mx-auto" aria-label="Collapse menu">
             <span className="material-symbols-outlined">menu</span>
           </button>
         </div>
@@ -128,13 +128,13 @@ export default function AdminLayout({ children }) {
               const isActive = isAt(item.path);
               return (
                 <li key={item.name}>
-                  {item.group && item.group !== menuItems[i - 1]?.group && (sidebarOpen ? <p className="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">{item.group}</p> : <hr className="my-2 border-[#E2E8F0]" />)}
+                  {item.group && item.group !== menuItems[i - 1]?.group && (sidebarOpen ? <p className="print px-3 pt-5 pb-1 text-sm text-white/60">{item.group}</p> : <hr className="my-2 border-night-line" />)}
                   <Link
                     href={item.path}
                     onClick={closeOnPhone}
                     title={item.name}
                     className={`flex items-center px-3 py-2.5 rounded-lg transition-colors ${
-                      isActive ? 'bg-primary/10 text-primary font-semibold' : 'text-[#64748B] hover:bg-[#FAFBFD] hover:text-primary'
+                      isActive ? 'bg-white text-ink font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     <span className="material-symbols-outlined">{item.icon}</span>
@@ -146,8 +146,8 @@ export default function AdminLayout({ children }) {
           </ul>
         </nav>
 
-        <div className="p-4 border-t border-[#E2E8F0]">
-          <button onClick={handleLogout} className="flex items-center w-full px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+        <div className="p-4 border-t border-night-line">
+          <button onClick={handleLogout} className="flex items-center w-full px-3 py-2 text-white/80 hover:bg-white/10 hover:text-white rounded-lg transition-colors">
             <span className="material-symbols-outlined">logout</span>
             {sidebarOpen && <span className="ml-4 font-label-md">Logout</span>}
           </button>
@@ -157,20 +157,19 @@ export default function AdminLayout({ children }) {
       {sidebarOpen && <button aria-label="Close menu" onClick={() => setSidebarOpen(false)} className="md:hidden print:hidden fixed inset-0 z-30 bg-slate-900/40" />}
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden print:block print:overflow-visible">
-        <header className="print:hidden h-16 bg-white border-b border-[#E2E8F0] flex items-center justify-between px-4 sm:px-8 gap-4 shadow-sm shrink-0">
+        <header className="print:hidden h-16 bg-white border-b border-line flex items-center justify-between px-4 sm:px-8 gap-4 shadow-sm shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <button onClick={() => setSidebarOpen(true)} className="md:hidden p-2 -ml-2 text-primary" aria-label="Open menu"><span className="material-symbols-outlined">menu</span></button>
-            <h2 className="font-headline-md text-lg font-bold text-[#0F172A] truncate">{menuItems.find((item) => isAt(item.path))?.name || 'Admin Portal'}</h2>
+            <button onClick={() => setSidebarOpen(true)} className="md:hidden p-2 -ml-2 text-secondary" aria-label="Open menu"><span className="material-symbols-outlined">menu</span></button>
+            <h2 className="title-sm text-xl text-ink truncate">{menuItems.find((item) => isAt(item.path))?.name || 'Admin Portal'}</h2>
           </div>
           <div className="flex items-center gap-2">
             {account && <Bell />}
-            <span className="max-sm:hidden text-sm font-semibold text-primary bg-primary/10 px-3 py-1.5 rounded-full flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-base">admin_panel_settings</span>
+            <span className="max-sm:hidden print text-ink">
               {account ? `${account.name} (${ROLES[account.role].label})` : 'Signed in'}
             </span>
           </div>
         </header>
-        <main className="grow overflow-y-auto p-4 sm:p-8 bg-[#FAFBFD] print:overflow-visible print:p-0 print:bg-white">
+        <main className="grow overflow-y-auto p-4 sm:p-8 bg-background print:overflow-visible print:p-0 print:bg-white">
           {children}
         </main>
       </div>

@@ -36,7 +36,7 @@ export default function Recall({ lots, mayBlock }) {
           <Field label="Batch number"><input required className={inputCls} value={batch} onChange={(e) => setBatch(e.target.value)} /></Field>
           <button className={primaryBtn}>Search</button>
         </form>
-        {found?.length === 0 && <p className="text-sm text-[#64748B] mt-4">No released batch has this number.</p>}
+        {found?.length === 0 && <p className="text-sm text-muted mt-4">No released batch has this number.</p>}
       </Card>
       {found?.map(({ batch: b, productName, sales }) => (
         <Card key={b.id} title={`${productName}, batch ${b.batchNumber}`}>

@@ -54,12 +54,12 @@ const IngredientsTableEditor = ({ value, onChange }) => {
   };
 
   return (
-    <div className="rounded-xl border border-[#CBD5E1] overflow-hidden">
+    <div className="rounded-xl border border-line overflow-hidden">
       {/* Table header */}
-      <div className="grid grid-cols-[2fr_1fr_2fr_36px] bg-brand-50 border-b border-[#CBD5E1]">
-        <div className="px-3 py-2 text-[10px] font-black text-secondary uppercase tracking-wider">Ingredient</div>
-        <div className="px-3 py-2 text-[10px] font-black text-secondary uppercase tracking-wider">Strength</div>
-        <div className="px-3 py-2 text-[10px] font-black text-secondary uppercase tracking-wider">Purpose</div>
+      <div className="grid grid-cols-[2fr_1fr_2fr_36px] bg-brand-50 border-b border-line">
+        <div className="px-3 py-2 text-[10px] font-bold text-secondary">Ingredient</div>
+        <div className="px-3 py-2 text-[10px] font-bold text-secondary">Strength</div>
+        <div className="px-3 py-2 text-[10px] font-bold text-secondary">Purpose</div>
         <div />
       </div>
 
@@ -67,35 +67,35 @@ const IngredientsTableEditor = ({ value, onChange }) => {
       {rows.map((row, idx) => (
         <div
           key={idx}
-          className={`grid grid-cols-[2fr_1fr_2fr_36px] border-b border-[#F1F5F9] ${idx % 2 === 1 ? 'bg-[#FAFBFD]' : 'bg-white'} group`}
+          className={`grid grid-cols-[2fr_1fr_2fr_36px] border-b border-background ${idx % 2 === 1 ? 'bg-background' : 'bg-white'} group`}
         >
           <input
             type="text"
             value={row.name}
             onChange={e => updateRow(idx, 'name', e.target.value)}
             placeholder="e.g. Paracetamol"
-            className="px-3 py-2.5 text-sm text-[#1E293B] bg-transparent border-r border-[#F1F5F9] focus:outline-none focus:bg-brand-50/40 transition-colors placeholder:text-[#CBD5E1]"
+            className="px-3 py-2.5 text-sm text-ink bg-transparent border-r border-background focus:outline-none focus:bg-brand-50/40 transition-colors placeholder:text-line"
           />
           <input
             type="text"
             value={row.strength}
             onChange={e => updateRow(idx, 'strength', e.target.value)}
             placeholder="500 mg"
-            className="px-3 py-2.5 text-sm text-[#1E293B] bg-transparent border-r border-[#F1F5F9] focus:outline-none focus:bg-brand-50/40 transition-colors placeholder:text-[#CBD5E1]"
+            className="px-3 py-2.5 text-sm text-ink bg-transparent border-r border-background focus:outline-none focus:bg-brand-50/40 transition-colors placeholder:text-line"
           />
           <input
             type="text"
             value={row.purpose}
             onChange={e => updateRow(idx, 'purpose', e.target.value)}
             placeholder="Pain reliever"
-            className="px-3 py-2.5 text-sm text-[#1E293B] bg-transparent focus:outline-none focus:bg-brand-50/40 transition-colors placeholder:text-[#CBD5E1]"
+            className="px-3 py-2.5 text-sm text-ink bg-transparent focus:outline-none focus:bg-brand-50/40 transition-colors placeholder:text-line"
           />
           {/* Remove row button */}
           <button
             type="button"
             onClick={() => removeRow(idx)}
             title="Remove row"
-            className="flex items-center justify-center text-[#CBD5E1] hover:text-red-400 hover:bg-red-50 transition-colors"
+            className="flex items-center justify-center text-line hover:text-red-400 hover:bg-red-50 transition-colors"
           >
             <span className="material-symbols-outlined text-base">remove</span>
           </button>
@@ -103,8 +103,8 @@ const IngredientsTableEditor = ({ value, onChange }) => {
       ))}
 
       {/* Add row footer */}
-      <div className="flex items-center justify-between px-3 py-2 bg-[#F8FAFC] border-t border-[#E2E8F0]">
-        <span className="text-[11px] text-[#94A3B8]">{rows.length} ingredient{rows.length !== 1 ? 's' : ''}</span>
+      <div className="flex items-center justify-between px-3 py-2 bg-background border-t border-line">
+        <span className="text-[11px] text-muted">{rows.length} ingredient{rows.length !== 1 ? 's' : ''}</span>
         <button
           type="button"
           onClick={addRow}
@@ -269,12 +269,12 @@ loadProducts();
     setShowMediaModal(false);
   };
 
-  const inputCls = "w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm";
-  const labelCls = "block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2";
+  const inputCls = "w-full px-4 py-2.5 bg-background border border-line rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm";
+  const labelCls = "block text-xs font-semibold text-muted mb-2";
 
   return (
     <div className="max-w-6xl mx-auto">
-      <h1 className="text-2xl font-bold text-primary mb-8 font-headline-lg">Manage Products</h1>
+      <h1 className="text-2xl font-bold text-secondary mb-8 font-headline-lg">Manage Products</h1>
 
       {message && (
         <div className={`p-4 mb-6 rounded-xl border text-sm ${message.includes('successfully')
@@ -286,8 +286,8 @@ loadProducts();
       )}
 
       {/* Editor Card */}
-      <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-[#E2E8F0] shadow-sm mb-8">
-        <h2 className="text-lg font-bold text-primary mb-6 font-headline-md">{isEditing ? 'Edit Product' : 'Add New Product'}</h2>
+      <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-line shadow-sm mb-8">
+        <h2 className="text-lg font-bold text-secondary mb-6 font-headline-md">{isEditing ? 'Edit Product' : 'Add New Product'}</h2>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -373,7 +373,7 @@ loadProducts();
                       setModalUploadError('');
                       setShowMediaModal(true);
                     }}
-                    className="bg-[#EBF3F9] text-primary border border-primary/20 px-5 py-2.5 rounded-xl hover:bg-primary/10 transition-colors font-semibold text-xs shrink-0 select-none flex items-center gap-1.5"
+                    className="bg-[#EBF3F9] text-secondary border border-primary/20 px-5 py-2.5 rounded-xl hover:bg-primary/10 transition-colors font-semibold text-xs shrink-0 select-none flex items-center gap-1.5"
                   >
                     <span className="material-symbols-outlined text-sm">photo_library</span>
                     Browse Media
@@ -381,7 +381,7 @@ loadProducts();
                 </div>
               </div>
               {formData.imageUrl && (
-                <div className="w-14 h-14 rounded-xl overflow-hidden border border-[#E2E8F0] bg-white flex items-center justify-center shrink-0">
+                <div className="w-14 h-14 rounded-xl overflow-hidden border border-line bg-white flex items-center justify-center shrink-0">
                   <img src={`${formData.imageUrl}`} alt="Preview" className="w-full h-full object-contain p-1" />
                 </div>
               )}
@@ -412,13 +412,13 @@ loadProducts();
                     setModalUploadError('');
                     setShowMediaModal(true);
                   }}
-                  className="bg-[#EBF3F9] text-primary border border-primary/20 px-5 py-2.5 rounded-xl hover:bg-primary/10 transition-colors font-semibold text-xs shrink-0 select-none flex items-center gap-1.5"
+                  className="bg-[#EBF3F9] text-secondary border border-primary/20 px-5 py-2.5 rounded-xl hover:bg-primary/10 transition-colors font-semibold text-xs shrink-0 select-none flex items-center gap-1.5"
                 >
                   <span className="material-symbols-outlined text-sm">picture_as_pdf</span>
                   Browse PDF
                 </button>
               </div>
-              <p className="text-[11px] text-[#94A3B8] mt-1.5">
+              <p className="text-[11px] text-muted mt-1.5">
                 Upload or paste a link for downloading product details/brochure PDF. Users can download this file from product cards.
               </p>
             </div>
@@ -455,7 +455,7 @@ loadProducts();
                 <span className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-sm text-[#16A34A]">science</span>
                   Ingredients
-                  <span className="text-[10px] text-[#94A3B8] normal-case font-normal tracking-normal">
+                  <span className="text-[10px] text-muted normal-case font-normal tracking-normal">
                     (Ingredient · Strength · Purpose)
                   </span>
                 </span>
@@ -477,7 +477,7 @@ loadProducts();
                 className={inputCls}
                 placeholder={"Take as directed by the physician.\nSwallow the tablet with water.\nStore in a cool, dry place."}
               />
-              <p className="text-[11px] text-[#94A3B8] mt-1.5">Each line becomes a separate instruction bullet in the popup.</p>
+              <p className="text-[11px] text-muted mt-1.5">Each line becomes a separate instruction bullet in the popup.</p>
             </div>
 
             {/* Side effects */}
@@ -491,7 +491,7 @@ loadProducts();
                 className={inputCls}
                 placeholder={"Drowsiness\nDry mouth\nNausea\nAllergic reactions (rare)"}
               />
-              <p className="text-[11px] text-[#94A3B8] mt-1.5">Each line is shown as a bullet. Split across two columns in popup.</p>
+              <p className="text-[11px] text-muted mt-1.5">Each line is shown as a bullet. Split across two columns in popup.</p>
             </div>
 
             {/* Checkboxes */}
@@ -502,9 +502,9 @@ loadProducts();
                   name="isActive"
                   checked={formData.isActive}
                   onChange={handleChange}
-                  className="w-4.5 h-4.5 accent-primary text-white border-[#CBD5E1] rounded"
+                  className="w-4.5 h-4.5 accent-primary text-white border-[#AEB8C2] rounded"
                 />
-                <span className="text-sm font-semibold text-[#334155] group-hover:text-primary transition-colors">Active (Visible)</span>
+                <span className="text-sm font-semibold text-muted group-hover:text-secondary transition-colors">Active (Visible)</span>
               </label>
               <label className="flex items-center gap-2.5 cursor-pointer group">
                 <input
@@ -512,18 +512,18 @@ loadProducts();
                   name="isFeatured"
                   checked={formData.isFeatured}
                   onChange={handleChange}
-                  className="w-4.5 h-4.5 accent-primary text-white border-[#CBD5E1] rounded"
+                  className="w-4.5 h-4.5 accent-primary text-white border-[#AEB8C2] rounded"
                 />
-                <span className="text-sm font-semibold text-[#334155] group-hover:text-primary transition-colors">Featured Product</span>
+                <span className="text-sm font-semibold text-muted group-hover:text-secondary transition-colors">Featured Product</span>
               </label>
             </div>
           </div>
 
-          <div className="flex gap-3 pt-6 border-t border-[#E2E8F0]">
+          <div className="flex gap-3 pt-6 border-t border-line">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="bg-primary hover:bg-primary/95 text-white px-8 py-3 rounded-xl font-semibold text-sm transition-colors shadow-sm disabled:opacity-50"
+              className="bg-secondary hover:bg-secondary-dark text-white px-8 py-3 rounded-xl font-semibold text-sm transition-colors shadow-sm disabled:opacity-50"
             >
               {isSubmitting ? (isEditing ? 'Updating...' : 'Saving...') : (isEditing ? 'Update Product' : 'Save Product')}
             </button>
@@ -531,7 +531,7 @@ loadProducts();
               <button
                 type="button"
                 onClick={() => { setIsEditing(false); setFormData(initialForm); setMessage(''); }}
-                className="bg-white border border-[#CBD5E1] text-[#475569] hover:bg-[#FAFBFD] px-6 py-3 rounded-xl font-semibold text-sm transition-colors"
+                className="bg-white border border-line text-muted hover:bg-background px-6 py-3 rounded-xl font-semibold text-sm transition-colors"
               >
                 Cancel
               </button>
@@ -541,11 +541,11 @@ loadProducts();
       </div>
 
       {/* Products Table */}
-      <div className="glass-panel bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden">
+      <div className="glass-panel bg-white rounded-2xl border border-line shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-175">
             <thead>
-              <tr className="border-b border-[#E2E8F0] text-[#64748B] text-xs font-semibold uppercase tracking-wider">
+              <tr className="border-b border-line text-muted text-xs font-semibold">
                 <th className="py-4 px-6 w-24">Image</th>
                 <th className="py-4 px-6">Product Name</th>
                 <th className="py-4 px-6">Category</th>
@@ -556,20 +556,20 @@ loadProducts();
             </thead>
             <tbody>
               {products.map(p => (
-                <tr key={p.id} className="border-b border-[#F1F5F9] hover:bg-[#FAFBFD] transition-colors group">
+                <tr key={p.id} className="border-b border-background hover:bg-background transition-colors group">
                   <td className="py-3 px-6">
-                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-white border border-[#CBD5E1] p-1 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-white border border-line p-1 flex items-center justify-center">
                       {p.imageUrl ? (
                         <img src={`${p.imageUrl}`} alt={p.name} className="w-full h-full object-contain" />
                       ) : (
-                        <span className="material-symbols-outlined text-[#64748B]">image</span>
+                        <span className="material-symbols-outlined text-muted">image</span>
                       )}
                     </div>
                   </td>
-                  <td className="py-3 px-6 font-bold text-[#0F172A]">
+                  <td className="py-3 px-6 font-bold text-ink">
                     {p.name}
                   </td>
-                  <td className="py-3 px-6 text-[#475569] font-medium">{p.category?.name}</td>
+                  <td className="py-3 px-6 text-muted font-medium">{p.category?.name}</td>
                   <td className="py-3 px-6 text-center">
                     {p.brochureUrl ? (
                       <a
@@ -583,7 +583,7 @@ loadProducts();
                         PDF Link
                       </a>
                     ) : (
-                      <span className="text-xs text-[#94A3B8] italic">None</span>
+                      <span className="text-xs text-muted italic">None</span>
                     )}
                   </td>
                   <td className="py-3 px-6 text-center">
@@ -612,7 +612,7 @@ loadProducts();
               ))}
               {products.length === 0 && (
                 <tr>
-                  <td colSpan="6" className="py-12 text-center text-[#64748B] font-medium">
+                  <td colSpan="6" className="py-12 text-center text-muted font-medium">
                     No products found. Add your first product above.
                   </td>
                 </tr>
@@ -624,26 +624,26 @@ loadProducts();
 
       {/* Media Selection Modal */}
       {showMediaModal && (
-        <div className="fixed inset-0 z-50 bg-[#0F172A]/60 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-[#E2E8F0]">
-            <div className="p-5 border-b border-[#E2E8F0] flex justify-between items-center bg-[#FAFBFD]">
+        <div className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-line">
+            <div className="p-5 border-b border-line flex justify-between items-center bg-background">
               <div>
-                <h2 className="text-lg font-bold text-[#0F172A]">
+                <h2 className="text-lg font-bold text-ink">
                   Select {mediaTargetField === 'brochureUrl' ? 'Product Description PDF / File' : 'Product Image'}
                 </h2>
-                <p className="text-xs text-[#64748B]">Choose a file from your media library or upload a new file.</p>
+                <p className="text-xs text-muted">Choose a file from your media library or upload a new file.</p>
               </div>
               <button
                 onClick={() => { setModalUploadError(''); setShowMediaModal(false); }}
-                className="text-[#64748B] hover:text-[#0F172A] p-1.5 rounded-full hover:bg-[#F1F5F9] transition-colors"
+                className="text-muted hover:text-ink p-1.5 rounded-full hover:bg-background transition-colors"
               >
                 <span className="material-symbols-outlined block text-xl">close</span>
               </button>
             </div>
 
             {/* Upload & Filter Bar */}
-            <div className="p-4 border-b border-[#E2E8F0] bg-white flex flex-wrap justify-between items-center gap-4">
-              <label className="bg-primary hover:bg-primary/95 text-white px-5 py-2.5 rounded-xl cursor-pointer transition-colors inline-flex items-center gap-2 font-semibold text-xs shadow-sm">
+            <div className="p-4 border-b border-line bg-white flex flex-wrap justify-between items-center gap-4">
+              <label className="bg-secondary hover:bg-secondary-dark text-white px-5 py-2.5 rounded-xl cursor-pointer transition-colors inline-flex items-center gap-2 font-semibold text-xs shadow-sm">
                 <span className="material-symbols-outlined text-sm">upload</span>
                 Upload File (Image or PDF)
                 <input
@@ -681,12 +681,12 @@ loadProducts();
               </label>
 
               {/* Filter Tabs */}
-              <div className="flex items-center gap-1.5 bg-[#FAFBFD] p-1 rounded-xl border border-[#CBD5E1]">
+              <div className="flex items-center gap-1.5 bg-background p-1 rounded-xl border border-line">
                 <button
                   type="button"
                   onClick={() => setMediaFilterTab('all')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                    mediaFilterTab === 'all' ? 'bg-primary text-white shadow-2xs' : 'text-[#64748B] hover:text-[#0F172A]'
+                    mediaFilterTab === 'all' ? 'bg-primary text-white shadow-2xs' : 'text-muted hover:text-ink'
                   }`}
                 >
                   All Files
@@ -695,7 +695,7 @@ loadProducts();
                   type="button"
                   onClick={() => setMediaFilterTab('image')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                    mediaFilterTab === 'image' ? 'bg-primary text-white shadow-2xs' : 'text-[#64748B] hover:text-[#0F172A]'
+                    mediaFilterTab === 'image' ? 'bg-primary text-white shadow-2xs' : 'text-muted hover:text-ink'
                   }`}
                 >
                   Images
@@ -704,7 +704,7 @@ loadProducts();
                   type="button"
                   onClick={() => setMediaFilterTab('pdf')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                    mediaFilterTab === 'pdf' ? 'bg-primary text-white shadow-2xs' : 'text-[#64748B] hover:text-[#0F172A]'
+                    mediaFilterTab === 'pdf' ? 'bg-primary text-white shadow-2xs' : 'text-muted hover:text-ink'
                   }`}
                 >
                   PDF Documents
@@ -719,7 +719,7 @@ loadProducts();
             </div>
 
             {/* Media Items Grid */}
-            <div className="p-6 flex-1 overflow-y-auto bg-[#FAFBFD]">
+            <div className="p-6 flex-1 overflow-y-auto bg-background">
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 {media
                   .filter(m => {
@@ -734,25 +734,25 @@ loadProducts();
                       <div
                         key={m.id}
                         onClick={() => selectMediaFile(m.fileUrl)}
-                        className="cursor-pointer border border-[#E2E8F0] hover:border-primary rounded-xl overflow-hidden group relative bg-white shadow-sm transition-all flex flex-col justify-between"
+                        className="cursor-pointer border border-line hover:border-primary rounded-xl overflow-hidden group relative bg-white shadow-sm transition-all flex flex-col justify-between"
                       >
-                        <div className="h-32 bg-[#FAFBFD] flex flex-col items-center justify-center p-3 text-center">
+                        <div className="h-32 bg-background flex flex-col items-center justify-center p-3 text-center">
                           {isPdf ? (
                             <div className="flex flex-col items-center gap-1.5">
                               <span className="material-symbols-outlined text-4xl text-red-500">picture_as_pdf</span>
-                              <span className="text-[11px] font-bold text-[#0F172A] line-clamp-2 break-all">{m.fileName}</span>
+                              <span className="text-[11px] font-bold text-ink line-clamp-2 break-all">{m.fileName}</span>
                             </div>
                           ) : (
                             <img src={`${m.fileUrl}`} alt={m.fileName} className="w-full h-full object-contain rounded-lg" />
                           )}
                         </div>
 
-                        <div className="p-2 border-t border-[#F1F5F9] bg-white text-center">
-                          <span className="text-[10px] font-semibold text-[#64748B] truncate block">{m.fileName}</span>
+                        <div className="p-2 border-t border-background bg-white text-center">
+                          <span className="text-[10px] font-semibold text-muted truncate block">{m.fileName}</span>
                         </div>
 
-                        <div className="absolute inset-0 bg-[#0F172A]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <span className="bg-white text-primary px-4 py-1.5 rounded-xl font-bold text-xs shadow-sm">
+                        <div className="absolute inset-0 bg-ink/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                          <span className="bg-white text-secondary px-4 py-1.5 rounded-xl font-bold text-xs shadow-sm">
                             Select File
                           </span>
                         </div>
@@ -761,7 +761,7 @@ loadProducts();
                   })}
 
                 {media.length === 0 && (
-                  <p className="col-span-full text-center py-12 text-[#64748B] font-medium">
+                  <p className="col-span-full text-center py-12 text-muted font-medium">
                     No files found in media library. Upload a file above to begin.
                   </p>
                 )}

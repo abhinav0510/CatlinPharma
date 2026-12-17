@@ -30,12 +30,12 @@ const RichTextEditor = ({ value, onChange, placeholder, name }) => {
   };
 
   return (
-    <div className="border border-[#CBD5E1] rounded-xl overflow-hidden flex flex-col bg-white focus-within:ring-1 focus-within:ring-secondary focus-within:border-secondary transition-all">
-      <div className="flex gap-1 p-2 border-b border-[#E2E8F0] bg-[#FAFBFD] flex-wrap items-center">
+    <div className="border border-line rounded-xl overflow-hidden flex flex-col bg-white focus-within:ring-1 focus-within:ring-secondary focus-within:border-secondary transition-all">
+      <div className="flex gap-1 p-2 border-b border-line bg-background flex-wrap items-center">
         <button 
           type="button" 
           onMouseDown={(e) => executeCommand('bold', e)} 
-          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[#F1F5F9] text-[#334155] font-bold text-sm" 
+          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-background text-muted font-bold text-sm" 
           title="Bold"
         >
           B
@@ -43,7 +43,7 @@ const RichTextEditor = ({ value, onChange, placeholder, name }) => {
         <button 
           type="button" 
           onMouseDown={(e) => executeCommand('italic', e)} 
-          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[#F1F5F9] text-[#334155] italic font-serif text-sm" 
+          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-background text-muted italic font-serif text-sm" 
           title="Italic"
         >
           I
@@ -51,7 +51,7 @@ const RichTextEditor = ({ value, onChange, placeholder, name }) => {
         <button 
           type="button" 
           onMouseDown={(e) => executeCommand('underline', e)} 
-          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[#F1F5F9] text-[#334155] underline text-sm mr-2" 
+          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-background text-muted underline text-sm mr-2" 
           title="Underline"
         >
           U
@@ -67,7 +67,7 @@ const RichTextEditor = ({ value, onChange, placeholder, name }) => {
               handleInput();
             }
           }} 
-          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[#F1F5F9] text-[#334155]" 
+          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-background text-muted" 
           title="Insert Link"
         >
           <span className="material-symbols-outlined text-base">link</span>
@@ -75,7 +75,7 @@ const RichTextEditor = ({ value, onChange, placeholder, name }) => {
         <button 
           type="button" 
           onMouseDown={(e) => executeCommand('unlink', e)} 
-          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[#F1F5F9] text-[#334155] mr-2" 
+          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-background text-muted mr-2" 
           title="Remove Link"
         >
           <span className="material-symbols-outlined text-base">link_off</span>
@@ -85,7 +85,7 @@ const RichTextEditor = ({ value, onChange, placeholder, name }) => {
         <button 
           type="button" 
           onMouseDown={(e) => executeCommand('justifyLeft', e)} 
-          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[#F1F5F9] text-[#334155]" 
+          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-background text-muted" 
           title="Align Left"
         >
           <span className="material-symbols-outlined text-base">format_align_left</span>
@@ -93,7 +93,7 @@ const RichTextEditor = ({ value, onChange, placeholder, name }) => {
         <button 
           type="button" 
           onMouseDown={(e) => executeCommand('justifyCenter', e)} 
-          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[#F1F5F9] text-[#334155]" 
+          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-background text-muted" 
           title="Align Center"
         >
           <span className="material-symbols-outlined text-base">format_align_center</span>
@@ -101,7 +101,7 @@ const RichTextEditor = ({ value, onChange, placeholder, name }) => {
         <button 
           type="button" 
           onMouseDown={(e) => executeCommand('justifyRight', e)} 
-          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[#F1F5F9] text-[#334155]" 
+          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-background text-muted" 
           title="Align Right"
         >
           <span className="material-symbols-outlined text-base">format_align_right</span>
@@ -109,7 +109,7 @@ const RichTextEditor = ({ value, onChange, placeholder, name }) => {
         <button 
           type="button" 
           onMouseDown={(e) => executeCommand('justifyFull', e)} 
-          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[#F1F5F9] text-[#334155]" 
+          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-background text-muted" 
           title="Justify"
         >
           <span className="material-symbols-outlined text-base">format_align_justify</span>
@@ -120,7 +120,7 @@ const RichTextEditor = ({ value, onChange, placeholder, name }) => {
         contentEditable
         onInput={handleInput}
         onBlur={handleInput}
-        className="p-4 min-h-[160px] outline-none prose prose-sm max-w-none text-sm text-[#0F172A] empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400 cursor-text"
+        className="p-4 min-h-[160px] outline-none prose prose-sm max-w-none text-sm text-ink empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400 cursor-text"
         data-placeholder={placeholder}
       />
     </div>

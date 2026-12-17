@@ -20,11 +20,11 @@ const Performance = () => {
       <Period value={period} onChange={setPeriod}><button className={plainBtn} disabled={!list?.length} onClick={() => downloadCsv(`stockists-${period.from}-to-${period.to}`, ['name', 'type', 'city', 'territory', 'rep', 'primarySales', 'secondarySales', 'due', 'creditLimit', 'lastOrder', 'lastStatement', 'reportedStock', 'drugLicense', 'licenseExpiry'], list)}>Download (CSV)</button></Period>
       <Card>
         <Table empty="No stockists yet. Add them under Customers with the type Stockist, Distributor, Wholesaler or C&F agent." rows={list} head={['Stockist', 'Territory', 'Primary sales', 'Secondary (reported)', 'Due / limit', 'Last order', 'Reported stock', 'Drug licence']} row={(d) => [
-          <span key="n"><Link className="font-semibold text-secondary hover:underline" href={`/admin/customers/${d.id}`}>{d.name}</Link><span className="block text-xs text-[#64748B]">{CUSTOMER_TYPES[d.type]}, {d.rep || 'no representative'}</span>{d.status !== 'APPROVED' && <Badge value={d.status} />}</span>, d.territory || '-', money(d.primarySales), money(d.secondarySales),
+          <span key="n"><Link className="font-semibold text-secondary hover:underline" href={`/admin/customers/${d.id}`}>{d.name}</Link><span className="block text-xs text-muted">{CUSTOMER_TYPES[d.type]}, {d.rep || 'no representative'}</span>{d.status !== 'APPROVED' && <Badge value={d.status} />}</span>, d.territory || '-', money(d.primarySales), money(d.secondarySales),
           <span key="u" className={d.creditLimit > 0 && d.due > d.creditLimit ? 'text-red-600 font-semibold' : ''}>{money(d.due)}{d.creditLimit > 0 && ` / ${money(d.creditLimit)}`}</span>, showDate(d.lastOrder) || 'Never',
-          d.lastStatement ? <span key="s">{money(d.reportedStock)}<span className="block text-xs text-[#64748B]">end of {monthName(d.lastStatement)}, reported</span></span> : 'No statement',
+          d.lastStatement ? <span key="s">{money(d.reportedStock)}<span className="block text-xs text-muted">end of {monthName(d.lastStatement)}, reported</span></span> : 'No statement',
           d.drugLicense ? <span key="l" className={d.licenseExpiry && d.licenseExpiry < soon ? 'text-red-600 font-semibold' : ''}>{d.drugLicense}{d.licenseExpiry && `, until ${showDate(d.licenseExpiry)}`}</span> : <span key="l" className="text-red-600">Missing</span>]} />
-        <p className="text-xs text-[#64748B] mt-4">Secondary sales and stock are the figures the stockist reported, valued at the retailer price. They are not checked or live.</p>
+        <p className="text-xs text-muted mt-4">Secondary sales and stock are the figures the stockist reported, valued at the retailer price. They are not checked or live.</p>
       </Card>
     </div>
   );
@@ -55,7 +55,7 @@ const Statement = () => {
       </div>
       {rows && (
         <Card title="Stock and sales statement">
-          <p className="text-sm text-[#64748B] mb-4">Opening comes from last month&apos;s closing, received from our invoices; correct both if the stockist reports something else. Only products with sold and closing are saved.</p>
+          <p className="text-sm text-muted mb-4">Opening comes from last month&apos;s closing, received from our invoices; correct both if the stockist reports something else. Only products with sold and closing are saved.</p>
           <Table empty="No products." rows={rows} head={['Product', 'Opening', 'Received', 'Sold', 'Closing', 'Check']} row={(p) => {
             const complete = filled.includes(p), off = complete ? number(p, 'opening') + number(p, 'received') - number(p, 'sold') - number(p, 'closing') : 0;
             return [<strong key="n">{p.name}</strong>, ...['opening', 'received', 'sold', 'closing'].map((k) => <input key={k} type="number" min="0" aria-label={`${k} of ${p.name}`} className={`${inputCls} !w-24 !px-2`} value={value(p, k)} onChange={set(p, k)} />), !complete ? '' : off ? <span key="c" className="text-amber-700 font-semibold">{off > 0 ? `${off} missing` : `${-off} too many`}</span> : <span key="c" className="text-green-700">Adds up</span>];

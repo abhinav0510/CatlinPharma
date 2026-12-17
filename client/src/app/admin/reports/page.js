@@ -47,7 +47,7 @@ export default function Reports() {
         <>
           <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {tiles.map(([label, value, hint]) => (
-              <div key={label} className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-sm"><p className="text-sm text-[#64748B] font-medium">{label}</p><p className="text-2xl font-bold mt-1 text-[#0F172A]">{value}</p><p className="text-xs text-[#64748B] mt-1">{hint}</p></div>
+              <div key={label} className="bg-white rounded-2xl border border-line p-6 shadow-sm"><p className="text-sm text-muted font-medium">{label}</p><p className="text-2xl font-bold mt-1 text-ink">{value}</p><p className="text-xs text-muted mt-1">{hint}</p></div>
             ))}
           </div>
           <Card title="GST by HSN code and rate (sales minus returns)">

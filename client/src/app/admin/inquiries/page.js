@@ -12,12 +12,12 @@ const Detail = ({ inquiry, onSave, onDelete, onLead }) => {
   const [notes, setNotes] = useState(inquiry.notes || '');
   return (
     <div className="space-y-6 max-w-3xl">
-      <div className="flex flex-wrap justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+      <div className="flex flex-wrap justify-between gap-4 border-b border-line pb-4">
         <div>
-          <h2 className="text-xl font-bold text-[#0F172A]">{inquiry.subject || TYPE_LABELS[inquiry.type]}</h2>
-          <p className="text-xs text-[#64748B] mt-1">{TYPE_LABELS[inquiry.type]} #{inquiry.id}, received {new Date(inquiry.createdAt).toLocaleString()}</p>
+          <h2 className="text-xl font-bold text-ink">{inquiry.subject || TYPE_LABELS[inquiry.type]}</h2>
+          <p className="text-xs text-muted mt-1">{TYPE_LABELS[inquiry.type]} #{inquiry.id}, received {new Date(inquiry.createdAt).toLocaleString()}</p>
         </div>
-        <label className="text-xs font-semibold text-[#475569]">
+        <label className="text-xs font-semibold text-muted">
           Status
           <select className={`${inputCls} mt-1`} value={inquiry.status} onChange={(e) => onSave({ status: e.target.value })}>
             {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -28,13 +28,13 @@ const Detail = ({ inquiry, onSave, onDelete, onLead }) => {
         <p className="bg-red-50 border border-red-200 text-red-800 rounded-xl p-4 text-sm">Possible side effect. Pass this to the person responsible for medicine safety today. It can be deleted only once closed.</p>
       )}
       <dl className="grid sm:grid-cols-3 gap-4 text-sm">
-        <div><dt className="text-xs text-[#64748B]">Name</dt><dd className="font-semibold">{inquiry.name || '-'}</dd></div>
-        <div><dt className="text-xs text-[#64748B]">E-mail</dt><dd className="font-semibold break-all"><a className="text-secondary hover:underline" href={`mailto:${inquiry.email}`}>{inquiry.email}</a></dd></div>
-        <div><dt className="text-xs text-[#64748B]">Phone</dt><dd className="font-semibold">{inquiry.phone ? <a className="text-secondary hover:underline" href={`tel:${inquiry.phone}`}>{inquiry.phone}</a> : '-'}</dd></div>
-        {inquiry.additionalInfo && <div className="sm:col-span-3"><dt className="text-xs text-[#64748B]">Details</dt><dd>{inquiry.additionalInfo}</dd></div>}
+        <div><dt className="text-xs text-muted">Name</dt><dd className="font-semibold">{inquiry.name || '-'}</dd></div>
+        <div><dt className="text-xs text-muted">E-mail</dt><dd className="font-semibold break-all"><a className="text-secondary hover:underline" href={`mailto:${inquiry.email}`}>{inquiry.email}</a></dd></div>
+        <div><dt className="text-xs text-muted">Phone</dt><dd className="font-semibold">{inquiry.phone ? <a className="text-secondary hover:underline" href={`tel:${inquiry.phone}`}>{inquiry.phone}</a> : '-'}</dd></div>
+        {inquiry.additionalInfo && <div className="sm:col-span-3"><dt className="text-xs text-muted">Details</dt><dd>{inquiry.additionalInfo}</dd></div>}
       </dl>
-      {inquiry.message && <div className="bg-[#FAFBFD] border border-[#E2E8F0] rounded-xl p-5 whitespace-pre-wrap text-sm leading-relaxed">{inquiry.message}</div>}
-      <label className="block text-xs font-semibold text-[#475569]">
+      {inquiry.message && <div className="bg-background border border-line rounded-xl p-5 whitespace-pre-wrap text-sm leading-relaxed">{inquiry.message}</div>}
+      <label className="block text-xs font-semibold text-muted">
         Internal notes (never shown to the sender)
         <textarea rows={4} maxLength={5000} className={`${inputCls} mt-1 font-normal`} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </label>
@@ -75,7 +75,7 @@ export default function AdminInquiries() {
       .catch((e) => { setInquiries([]); fail(e); });
   }, []);
 
-  if (!inquiries) return <p className="text-sm text-[#64748B]">Loading...</p>;
+  if (!inquiries) return <p className="text-sm text-muted">Loading...</p>;
 
   const query = search.trim().toLowerCase();
   const visible = inquiries.filter((i) => (type ? i.type === type : i.type !== 'NEWSLETTER')
@@ -113,17 +113,17 @@ export default function AdminInquiries() {
         <button className={plainBtn} disabled={visible.length === 0} onClick={() => downloadCsv(`inquiries-${new Date().toISOString().slice(0, 10)}`, COLUMNS, visible)}>Export CSV ({visible.length})</button>
       </div>
       <Notice notice={notice} />
-      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm grid lg:grid-cols-[340px_1fr] overflow-hidden lg:h-[calc(100vh-230px)]">
-        <ul className="border-r border-[#E2E8F0] overflow-y-auto max-h-80 lg:max-h-none">
-          {visible.length === 0 && <li className="p-6 text-sm text-[#64748B]">No inquiries match.</li>}
+      <div className="bg-white rounded-2xl border border-line shadow-sm grid lg:grid-cols-[340px_1fr] overflow-hidden lg:h-[calc(100vh-230px)]">
+        <ul className="border-r border-line overflow-y-auto max-h-80 lg:max-h-none">
+          {visible.length === 0 && <li className="p-6 text-sm text-muted">No inquiries match.</li>}
           {visible.map((i) => (
             <li key={i.id}>
-              <button onClick={() => open(i)} className={`w-full text-left p-4 border-b border-[#E2E8F0] hover:bg-[#FAFBFD] ${i.id === selectedId ? 'bg-[#EBF3F9]' : ''}`}>
+              <button onClick={() => open(i)} className={`w-full text-left p-4 border-b border-line hover:bg-background ${i.id === selectedId ? 'bg-[#EBF3F9]' : ''}`}>
                 <span className="flex justify-between gap-2 text-sm">
-                  <span className={`truncate ${i.read ? 'text-[#334155]' : 'font-bold text-[#0F172A]'}`}>{i.name || i.email}</span>
-                  <span className="text-xs text-[#64748B] shrink-0">{new Date(i.createdAt).toLocaleDateString()}</span>
+                  <span className={`truncate ${i.read ? 'text-muted' : 'font-bold text-ink'}`}>{i.name || i.email}</span>
+                  <span className="text-xs text-muted shrink-0">{new Date(i.createdAt).toLocaleDateString()}</span>
                 </span>
-                <span className="block text-xs text-[#64748B] truncate mt-0.5">{i.subject || TYPE_LABELS[i.type]}</span>
+                <span className="block text-xs text-muted truncate mt-0.5">{i.subject || TYPE_LABELS[i.type]}</span>
                 <span className={`text-xs font-semibold ${i.type === 'ADVERSE_EVENT' && i.status !== 'CLOSED' ? 'text-red-600' : 'text-secondary'}`}>{TYPE_LABELS[i.type]}, {STATUS_LABELS[i.status].toLowerCase()}</span>
               </button>
             </li>
@@ -132,7 +132,7 @@ export default function AdminInquiries() {
         <div className="p-6 overflow-y-auto">
           {selected
             ? <Detail key={selected.id} inquiry={selected} onSave={save} onDelete={remove} onLead={toLead} />
-            : <p className="text-sm text-[#64748B]">Select an inquiry to read it.</p>}
+            : <p className="text-sm text-muted">Select an inquiry to read it.</p>}
         </div>
       </div>
     </div>

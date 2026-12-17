@@ -16,7 +16,7 @@ export default function Order() {
   const [data, reload, error] = useApi(`/api/orders/${id}`);
   const [me] = useApi('/api/account');
   const { notice, run } = useAction(reload);
-  if (!data) return error ? <Notice notice={{ ok: false, text: error }} /> : <p className="text-sm text-[#64748B]">Loading...</p>;
+  if (!data) return error ? <Notice notice={{ ok: false, text: error }} /> : <p className="text-sm text-muted">Loading...</p>;
   const { order: o, items, invoices } = data;
   const quote = o.kind === 'QUOTE', primary = !quote && !o.supplierId, office = hasRole(me, 'SAB');
   const open = items.some((i) => Number(i.delivered) < i.quantity);
@@ -36,9 +36,9 @@ export default function Order() {
           <button className={plainBtn} onClick={() => window.print()}>Print or save as PDF</button>
           {running && (!invoices.length || office) && <button className={`${plainBtn} text-red-600`} onClick={() => window.confirm(invoices.length ? 'Close this order? What is still open will not be delivered.' : 'Cancel it?') && post('cancel', 'Saved.')}>{invoices.length ? 'Close the rest' : 'Cancel'}</button>}
         </div>
-        {quote && o.status === 'OPEN' && <p className="text-sm text-[#64748B]">The order keeps these prices, even if the price list changes before {showDate(o.validUntil)}.</p>}
+        {quote && o.status === 'OPEN' && <p className="text-sm text-muted">The order keeps these prices, even if the price list changes before {showDate(o.validUntil)}.</p>}
       </div>
-      <article className="bg-white border border-[#E2E8F0] rounded-2xl p-8 text-sm print:border-0 print:p-0">
+      <article className="bg-white border border-line rounded-2xl p-8 text-sm print:border-0 print:p-0">
         <header className="flex flex-wrap justify-between gap-6 border-b border-slate-300 pb-4">
           <div><h1 className="text-xl font-bold">{settings.invoice_legal_name || brand.name}</h1><p className="whitespace-pre-line text-slate-600">{settings.office_address}</p><p className="text-slate-600">{settings.contact_phone}</p></div>
           <div className="text-right"><h2 className="text-lg font-bold uppercase">{quote ? 'Quotation' : primary ? 'Sales order' : 'Secondary order'}</h2><p className="font-semibold">{o.number}</p><p>{showDate(o.createdAt)}</p>{quote && <p>Valid until {showDate(o.validUntil)}</p>}</div>

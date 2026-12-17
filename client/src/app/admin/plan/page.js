@@ -72,11 +72,11 @@ export default function TourPlan() {
           {!own && plan && plan.status !== 'DRAFT' && <button className={plainBtn} onClick={() => run(() => apiJson(`/api/field/plans/${plan.id}/reopen`, { method: 'POST' }), 'The plan can be changed again.')}>Open for changes</button>}</div>
       </div>
       {plan?.status === 'REJECTED' && <Notice notice={{ ok: false, text: `Sent back: ${plan.decisionNote}` }} />}
-      <p className="text-sm text-[#475569]">{visits.length} visits on {new Set(visits.map((e) => e.day)).size} days{stored && !changed && visits.length > 0 && `, ${visits.filter((e) => Number(e.visited)).length} done`}{changed && <strong className="text-amber-700">. Changes are not saved yet.</strong>}</p>
+      <p className="text-sm text-muted">{visits.length} visits on {new Set(visits.map((e) => e.day)).size} days{stored && !changed && visits.length > 0 && `, ${visits.filter((e) => Number(e.visited)).length} done`}{changed && <strong className="text-amber-700">. Changes are not saved yet.</strong>}</p>
 
       <div className={view === 'month' ? 'grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3' : 'grid gap-3'}>
         {days.map((d) => (
-          <section key={d} aria-label={dayName(d)} className={`bg-white border rounded-xl p-3 text-sm min-h-28 ${d === isoDay() ? 'border-secondary' : 'border-[#E2E8F0]'}`}>
+          <section key={d} aria-label={dayName(d)} className={`bg-white border rounded-xl p-3 text-sm min-h-28 ${d === isoDay() ? 'border-secondary' : 'border-line'}`}>
             <h3 className="font-bold text-xs mb-2 flex justify-between"><button type="button" onClick={() => { setDay(d); setView('day'); }}>{dayName(d)}</button>{editable && view === 'month' && <button type="button" className="text-secondary" aria-label={`Plan ${dayName(d)}`} onClick={() => { setDay(d); setView('day'); }}>Plan</button>}</h3>
             <ul className="space-y-1.5">{entries.filter((e) => e.day === d).map((e) => (
               <li key={e.key} className="flex justify-between gap-2"><span className={Number(e.visited) ? 'text-green-700' : ''}>{e.activity === 'VISIT' ? nameOf(e) || 'Removed' : `${words(e.activity)} ${e.note || ''}`}{Number(e.visited) ? ' (done)' : ''}</span>
@@ -98,7 +98,7 @@ export default function TourPlan() {
 
       {own && (
         <Card title="Beats (fixed rounds you walk again and again)">
-          <ul className="text-sm space-y-2 mb-4">{beats?.map((b) => <li key={b.id}><strong className="mr-3">{b.name}</strong><span className="text-[#64748B] mr-3">{b.stops.map(nameOf).filter(Boolean).join(', ')}</span><LinkButton onClick={() => setBeat({ ...b, stops: b.stops.map((s) => ({ ...s, name: nameOf(s) })) })}>Edit</LinkButton><LinkButton red onClick={() => window.confirm(`Delete ${b.name}?`) && run(async () => { await apiJson(`/api/field/beats/${b.id}`, { method: 'DELETE' }); await reloadBeats(); }, 'Beat deleted.')}>Delete</LinkButton></li>)}</ul>
+          <ul className="text-sm space-y-2 mb-4">{beats?.map((b) => <li key={b.id}><strong className="mr-3">{b.name}</strong><span className="text-muted mr-3">{b.stops.map(nameOf).filter(Boolean).join(', ')}</span><LinkButton onClick={() => setBeat({ ...b, stops: b.stops.map((s) => ({ ...s, name: nameOf(s) })) })}>Edit</LinkButton><LinkButton red onClick={() => window.confirm(`Delete ${b.name}?`) && run(async () => { await apiJson(`/api/field/beats/${b.id}`, { method: 'DELETE' }); await reloadBeats(); }, 'Beat deleted.')}>Delete</LinkButton></li>)}</ul>
           {!beat ? <button className={plainBtn} onClick={() => setBeat({ name: '', stops: [] })}>New beat</button> : (
             <div className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4"><Field label="Name of the beat"><input className={inputCls} maxLength={100} value={beat.name} onChange={(e) => setBeat({ ...beat, name: e.target.value })} /></Field>

@@ -63,7 +63,7 @@ export default function AdminDealers() {
               </Field>
             ))}
           </div>
-          <label className="flex items-center gap-2 text-sm text-[#334155]">
+          <label className="flex items-center gap-2 text-sm text-muted">
             <input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} />
             Show in the public dealer directory
           </label>
@@ -74,14 +74,14 @@ export default function AdminDealers() {
         </form>
       </Card>
       <Card title={`Dealers (${dealers.length})`}>
-        {dealers.length === 0 ? <p className="text-sm text-[#64748B]">No dealers yet.</p> : (
+        {dealers.length === 0 ? <p className="text-sm text-muted">No dealers yet.</p> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="text-xs text-[#64748B]"><tr><th className="py-2 pr-4">Name</th><th className="pr-4">Location</th><th className="pr-4">Contact</th><th className="pr-4">Status</th><th /></tr></thead>
+              <thead className="text-xs text-muted"><tr><th className="py-2 pr-4">Name</th><th className="pr-4">Location</th><th className="pr-4">Contact</th><th className="pr-4">Status</th><th /></tr></thead>
               <tbody>
                 {dealers.map((d) => (
-                  <tr key={d.id} className="border-t border-[#E2E8F0]">
-                    <td className="py-3 pr-4 font-semibold text-[#0F172A]">{d.name}</td>
+                  <tr key={d.id} className="border-t border-line">
+                    <td className="py-3 pr-4 font-semibold text-ink">{d.name}</td>
                     <td className="pr-4">{d.city}, {d.state}</td>
                     <td className="pr-4">{[d.contactPerson, d.phone].filter(Boolean).join(', ') || '-'}</td>
                     <td className="pr-4">{d.isActive ? 'Public' : 'Hidden'}</td>

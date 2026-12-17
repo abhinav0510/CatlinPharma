@@ -124,8 +124,8 @@ export default function AdminCareers() {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       {/* Side Form */}
       <div className="lg:col-span-1">
-        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-[#E2E8F0] shadow-sm sticky top-6">
-          <h2 className="text-lg font-bold text-primary mb-6 font-headline-md">
+        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-line shadow-sm sticky top-6">
+          <h2 className="text-lg font-bold text-secondary mb-6 font-headline-md">
             {isEditing ? 'Edit Job Opening' : 'Post New Job'}
           </h2>
           
@@ -141,10 +141,10 @@ export default function AdminCareers() {
           
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Position / Title</label>
+              <label className="block text-xs font-semibold text-muted mb-2">Position / Title</label>
               <input 
                 type="text" 
-                className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
+                className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
                 value={formData.position} 
                 onChange={(e) => setFormData({...formData, position: e.target.value})} 
                 placeholder="e.g. Lead Research Scientist"
@@ -153,10 +153,10 @@ export default function AdminCareers() {
             </div>
             
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Location</label>
+              <label className="block text-xs font-semibold text-muted mb-2">Location</label>
               <input 
                 type="text" 
-                className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
+                className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
                 value={formData.location} 
                 onChange={(e) => setFormData({...formData, location: e.target.value})} 
                 placeholder="e.g. Geneva, Switzerland (Hybrid)"
@@ -166,10 +166,10 @@ export default function AdminCareers() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Experience</label>
+                <label className="block text-xs font-semibold text-muted mb-2">Experience</label>
                 <input 
                   type="text" 
-                  className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
+                  className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
                   value={formData.experience} 
                   onChange={(e) => setFormData({...formData, experience: e.target.value})} 
                   placeholder="e.g. 3-5 Years"
@@ -178,10 +178,10 @@ export default function AdminCareers() {
               </div>
               
               <div>
-                <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Salary Range</label>
+                <label className="block text-xs font-semibold text-muted mb-2">Salary Range</label>
                 <input 
                   type="text" 
-                  className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
+                  className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
                   value={formData.salary} 
                   onChange={(e) => setFormData({...formData, salary: e.target.value})} 
                   placeholder="e.g. Competitive"
@@ -191,9 +191,9 @@ export default function AdminCareers() {
             </div>
             
             <div>
-              <label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Job Description</label>
+              <label className="block text-xs font-semibold text-muted mb-2">Job Description</label>
               <textarea 
-                className="w-full px-4 py-2.5 bg-[#FAFBFD] border border-[#CBD5E1] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
+                className="w-full px-4 py-2.5 bg-white border border-[#AEB8C2] rounded-xl focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors text-sm" 
                 value={formData.description} 
                 onChange={(e) => setFormData({...formData, description: e.target.value})} 
                 rows="6" 
@@ -206,7 +206,7 @@ export default function AdminCareers() {
               <button 
                 type="submit" 
                 disabled={loading}
-                className="bg-primary hover:bg-primary/95 text-white px-5 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 grow shadow-sm"
+                className="bg-secondary hover:bg-secondary-dark text-white px-5 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 grow shadow-sm"
               >
                 {loading ? 'Saving...' : (isEditing ? 'Update Job' : 'Post Job')}
               </button>
@@ -214,7 +214,7 @@ export default function AdminCareers() {
                 <button 
                   type="button" 
                   onClick={handleCancel} 
-                  className="bg-white border border-[#CBD5E1] text-[#475569] hover:bg-[#FAFBFD] px-4 py-3 rounded-xl font-semibold text-sm transition-colors"
+                  className="bg-white border border-line text-muted hover:bg-background px-4 py-3 rounded-xl font-semibold text-sm transition-colors"
                 >
                   Cancel
                 </button>
@@ -226,15 +226,15 @@ export default function AdminCareers() {
       
       {/* Right List Panel */}
       <div className="lg:col-span-2">
-        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-[#E2E8F0] shadow-sm">
-          <h2 className="text-lg font-bold text-primary mb-6 flex items-center gap-2 font-headline-md">
+        <div className="glass-panel bg-white p-6 md:p-8 rounded-2xl border border-line shadow-sm">
+          <h2 className="text-lg font-bold text-ink mb-6 flex items-center gap-2 title-sm">
             <span className="material-symbols-outlined text-lg">work</span>
             Manage Job Openings
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-125">
               <thead>
-                <tr className="border-b border-[#E2E8F0] text-[#64748B] text-xs font-semibold uppercase tracking-wider">
+                <tr className="border-b border-line text-muted text-xs font-semibold">
                   <th className="py-4 px-4">Position</th>
                   <th className="py-4 px-4">Location</th>
                   <th className="py-4 px-4">Experience</th>
@@ -244,14 +244,14 @@ export default function AdminCareers() {
               </thead>
               <tbody>
                 {jobs.map((job) => (
-                  <tr key={job.id} className="border-b border-[#F1F5F9] hover:bg-[#FAFBFD] transition-colors group">
+                  <tr key={job.id} className="border-b border-background hover:bg-background transition-colors group">
                     <td className="py-4 px-4">
-                      <div className="font-bold text-primary text-sm">{job.position}</div>
-                      <div className="text-xs text-[#64748B] line-clamp-1 max-w-62.5 font-medium mt-0.5">{job.description}</div>
+                      <div className="font-bold text-secondary text-sm">{job.position}</div>
+                      <div className="text-xs text-muted line-clamp-1 max-w-62.5 font-medium mt-0.5">{job.description}</div>
                     </td>
-                    <td className="py-4 px-4 text-[#475569] text-sm font-semibold">{job.location}</td>
-                    <td className="py-4 px-4 text-[#475569] text-sm font-semibold">{job.experience}</td>
-                    <td className="py-4 px-4 text-[#475569] text-sm font-mono font-semibold">{job.salary}</td>
+                    <td className="py-4 px-4 text-muted text-sm font-semibold">{job.location}</td>
+                    <td className="py-4 px-4 text-muted text-sm font-semibold">{job.experience}</td>
+                    <td className="py-4 px-4 text-muted text-sm font-mono font-semibold">{job.salary}</td>
                     <td className="py-4 px-4 text-right space-x-3 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button 
                         onClick={() => handleEdit(job)} 
@@ -270,7 +270,7 @@ export default function AdminCareers() {
                 ))}
                 {jobs.length === 0 && (
                   <tr>
-                    <td colSpan="5" className="py-12 text-center text-[#64748B] font-medium">
+                    <td colSpan="5" className="py-12 text-center text-muted font-medium">
                       No job openings found.
                     </td>
                   </tr>

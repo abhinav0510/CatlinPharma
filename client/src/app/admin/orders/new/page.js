@@ -63,8 +63,8 @@ export default function NewOrder() {
         <div className="max-w-md mb-4"><Picker label="Add a product" placeholder="Add a product: name, generic, strength or SKU" items={products?.filter((p) => !lines.some((l) => l.id === p.id))} detail={(p) => [p.strength, p.packSize, p.genericName, p.sku].filter(Boolean).join(', ')} onPick={(p) => setLines([...lines, { id: p.id, name: p.name, packs: p.packs, available: p.available, quantity: 1, units: 1, discount: '' }])} /></div>
         <div className="space-y-3">
           {lines.map((l) => (
-            <div key={l.id} className="grid sm:grid-cols-[2fr_1fr_1fr_1fr_auto] gap-3 items-end border-b border-[#E2E8F0] pb-3">
-              <p className="text-sm self-center"><strong>{l.name}</strong><span className="block text-xs text-[#64748B]">{Number(l.available)} in stock</span></p>
+            <div key={l.id} className="grid sm:grid-cols-[2fr_1fr_1fr_1fr_auto] gap-3 items-end border-b border-line pb-3">
+              <p className="text-sm self-center"><strong>{l.name}</strong><span className="block text-xs text-muted">{Number(l.available)} in stock</span></p>
               <Field label="Quantity"><input type="number" min="1" required aria-label={`Quantity of ${l.name}`} className={inputCls} value={l.quantity} onChange={(e) => setLine(l.id, { quantity: e.target.value })} /></Field>
               <Field label="Unit"><select aria-label={`Unit of ${l.name}`} className={inputCls} value={l.units} onChange={(e) => setLine(l.id, { units: e.target.value })}><option value={1}>Single pack</option>{l.packs.map((k) => <option key={k.id} value={k.units}>{k.name} of {k.units}</option>)}</select></Field>
               <Field label="Extra discount %"><input type="number" min="0" max="99" step="0.01" aria-label={`Discount on ${l.name}`} className={inputCls} value={l.discount} onChange={(e) => setLine(l.id, { discount: e.target.value })} /></Field>
@@ -75,7 +75,7 @@ export default function NewOrder() {
       </Card>
       {preview && (
         <Card title="Result with price list and schemes">
-          <ul className="text-sm divide-y divide-[#E2E8F0]">{preview.lines.map((l, i) => <li key={i} className="py-2 flex flex-wrap justify-between gap-2"><span>{l.quantity} × {l.name} at {money(l.rate)}{Number(l.percent) === 100 ? <strong className="text-green-700"> free</strong> : Number(l.percent) > 0 && ` less ${Number(l.percent)}%`}{l.scheme && <span className="text-[#64748B]"> ({l.scheme})</span>}</span><strong>{money(l.taxable)}</strong></li>)}</ul>
+          <ul className="text-sm divide-y divide-line">{preview.lines.map((l, i) => <li key={i} className="py-2 flex flex-wrap justify-between gap-2"><span>{l.quantity} × {l.name} at {money(l.rate)}{Number(l.percent) === 100 ? <strong className="text-green-700"> free</strong> : Number(l.percent) > 0 && ` less ${Number(l.percent)}%`}{l.scheme && <span className="text-muted"> ({l.scheme})</span>}</span><strong>{money(l.taxable)}</strong></li>)}</ul>
           <p className="mt-3 text-sm">Before tax <strong>{money(preview.taxable)}</strong>, GST about {money(preview.gst)}, together <strong>{money(Number(preview.taxable) + Number(preview.gst))}</strong></p>
           {!quote && preview.needsApproval && <p className="text-sm text-amber-700 mt-2">This order waits for approval before it is delivered.</p>}
         </Card>

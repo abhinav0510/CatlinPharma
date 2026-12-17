@@ -29,15 +29,15 @@ export default function VisitForm({ place, visit, data, onDone, onAbandon }) {
   return (
     <Card title={`Visit: ${place.name}`}>
       <form onSubmit={save} className="space-y-5">
-        <p className="text-sm text-[#475569]">{place.detail}. Checked in at {new Date(visit.checkIn.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}{visit.checkIn.lat === undefined && <span className="text-amber-700"> without a location. Allow location access for this site.</span>}</p>
+        <p className="text-sm text-muted">{place.detail}. Checked in at {new Date(visit.checkIn.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}{visit.checkIn.lat === undefined && <span className="text-amber-700"> without a location. Allow location access for this site.</span>}</p>
         <Field label="Result *"><select name="outcome" required className={inputCls} defaultValue=""><option value="" disabled>Choose...</option>{Object.entries(OUTCOMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
 
         <fieldset className="space-y-3">
-          <legend className="text-xs font-semibold text-[#475569]">Products discussed</legend>
+          <legend className="text-xs font-semibold text-muted">Products discussed</legend>
           {products.map((p, i) => {
             const materials = data.materials.filter((m) => String(m.productId) === p.productId);
             return (
-              <div key={p.key} className="grid sm:grid-cols-3 gap-2 border-l-2 border-[#E2E8F0] pl-3">
+              <div key={p.key} className="grid sm:grid-cols-3 gap-2 border-l-2 border-line pl-3">
                 <select aria-label={`Product ${i + 1}`} className={inputCls} value={p.productId} onChange={(e) => setProduct(i, { productId: e.target.value, materialId: '' })}><option value="">Product...</option>{data.products.filter((x) => String(x.id) === p.productId || !products.some((y) => y.productId === String(x.id))).map((x) => <option key={x.id} value={x.id}>{x.name} {x.strength}</option>)}</select>
                 <select aria-label={`Material ${i + 1}`} className={inputCls} value={p.materialId} onChange={(e) => setProduct(i, { materialId: e.target.value })} disabled={!materials.length}><option value="">{materials.length ? 'Material shown...' : 'No approved material'}</option>{materials.map((m) => <option key={m.id} value={m.id}>{m.title} v{m.version}</option>)}</select>
                 <select aria-label={`Response ${i + 1}`} className={inputCls} value={p.response} onChange={(e) => setProduct(i, { response: e.target.value })}><option value="">Response...</option>{Object.entries(RESPONSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
@@ -49,12 +49,12 @@ export default function VisitForm({ place, visit, data, onDone, onAbandon }) {
 
         {isDoctor && data.samples.length > 0 && (
           <fieldset className="space-y-2">
-            <legend className="text-xs font-semibold text-[#475569]">Free samples given</legend>
+            <legend className="text-xs font-semibold text-muted">Free samples given</legend>
             {!place.samplesOk ? <p className="text-sm text-amber-700">Samples need the registration number and address of this doctor. Add them on the Doctors page.</p> : data.samples.map((s) => (
               <label key={s.id} className="flex items-center justify-between gap-3 text-sm"><span>{s.product}, batch {s.batchNumber}, expires {showDate(s.expiryDate)} ({s.remaining} left)</span>
                 <input type="number" min="0" max={Math.min(12, s.remaining)} aria-label={`Samples of ${s.product}`} className={`${inputCls} !w-24`} value={samples[s.id] || ''} onChange={(e) => setSamples({ ...samples, [s.id]: e.target.value })} /></label>
             ))}
-            <p className="text-xs text-[#64748B]">At most 12 packs of a product per doctor and year (UCPMP 2024).</p>
+            <p className="text-xs text-muted">At most 12 packs of a product per doctor and year (UCPMP 2024).</p>
           </fieldset>
         )}
 

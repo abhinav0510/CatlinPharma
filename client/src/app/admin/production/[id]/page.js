@@ -40,7 +40,7 @@ export default function ProductionBatch() {
     }
   };
 
-  if (!data) return notice ? <Notice notice={notice} /> : <p className="text-sm text-[#64748B]">Loading...</p>;
+  if (!data) return notice ? <Notice notice={notice} /> : <p className="text-sm text-muted">Loading...</p>;
   const { batch: b, materials } = data;
   const isAdmin = ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN'].some((r) => role.includes(r));
   const running = b.status === 'IN_PRODUCTION' && (isAdmin || role.includes('ROLE_PRODUCTION'));
@@ -83,13 +83,13 @@ export default function ProductionBatch() {
               <Field label="Note (needed to reject)"><input name="note" maxLength={500} className={inputCls} /></Field>
               <div className="flex gap-3"><button value="yes" className={primaryBtn}>Release for sale</button><button value="no" className={`${plainBtn} text-red-600`}>Reject</button></div>
             </form>
-            <p className="text-xs text-[#64748B] mt-3">The person who recorded the production cannot release the batch.</p>
+            <p className="text-xs text-muted mt-3">The person who recorded the production cannot release the batch.</p>
           </Card>
         )}
       </div>
       <Card title={`${brand.name}: batch ${b.batchNumber}`}>
         <dl className="grid sm:grid-cols-2 print:grid-cols-2 gap-x-8 text-sm">
-          {facts.map(([label, value]) => <div key={label} className="flex justify-between gap-4 py-2 border-b border-[#E2E8F0]"><dt className="text-[#64748B]">{label}</dt><dd className="font-semibold text-right">{value}</dd></div>)}
+          {facts.map(([label, value]) => <div key={label} className="flex justify-between gap-4 py-2 border-b border-line"><dt className="text-muted">{label}</dt><dd className="font-semibold text-right">{value}</dd></div>)}
         </dl>
         <h3 className="font-bold mt-8 mb-2">Materials used</h3>
         <Table empty="None." rows={materials} head={['Material', 'Lot', 'Supplier', 'Quantity', 'Issued by', 'Time']} row={(m) => [m.materialName, m.lotNumber, m.supplier, `${m.quantity} ${m.unit}`, m.issuedBy, time(m.issuedAt)]} />

@@ -22,14 +22,14 @@ export const NoteForm = ({ target, run, onSaved }) => (
 export const History = ({ items, target, run }) => (
   <Card title="History">
     <NoteForm target={target} run={run} />
-    <ol className="mt-6 border-l-2 border-[#E2E8F0] space-y-4">
-      {items.length === 0 && <li className="pl-4 text-sm text-[#64748B]">Nothing yet.</li>}
+    <ol className="mt-6 border-l-2 border-line space-y-4">
+      {items.length === 0 && <li className="pl-4 text-sm text-muted">Nothing yet.</li>}
       {items.map((i) => (
-        <li key={i.id} className="pl-4 text-sm"><p className="text-xs text-[#64748B]">{new Date(i.at).toLocaleString('en-IN')}, {i.who}</p>
+        <li key={i.id} className="pl-4 text-sm"><p className="text-xs text-muted">{new Date(i.at).toLocaleString('en-IN')}, {i.who}</p>
           <p><strong>{words(i.kind)}</strong> <span className="whitespace-pre-line">{i.note}</span></p>{i.followUpOn && <p className="text-xs text-amber-700">Follow-up {showDate(i.followUpOn)}{i.doneAt && ', done'}</p>}</li>
       ))}
     </ol>
   </Card>
 );
 
-export const Facts = ({ rows }) => <dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">{rows.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="text-xs text-[#64748B]">{k}</dt><dd className="font-medium">{v}</dd></div>)}</dl>;
+export const Facts = ({ rows }) => <dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">{rows.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="text-xs text-muted">{k}</dt><dd className="font-medium">{v}</dd></div>)}</dl>;
