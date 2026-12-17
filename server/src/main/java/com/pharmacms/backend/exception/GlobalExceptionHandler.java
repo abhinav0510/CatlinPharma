@@ -62,7 +62,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, String>> handleDataIntegrity(DataIntegrityViolationException ex) {
         String cause = String.valueOf(ex.getMostSpecificCause().getMessage());
-        if (cause.contains("Data too long")) {
+        if (cause.contains("value too long") || cause.contains("\"len_")) {
             return error(HttpStatus.BAD_REQUEST, "One of the fields is too long.");
         }
         logger.warn("Data integrity violation: {}", cause);

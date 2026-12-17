@@ -146,7 +146,7 @@ public class StockController {
         return db.sql("""
                 SELECT m.*, p.name AS product_name, b.batch_number, w.name AS warehouse FROM stock_movements m
                 JOIN stock_batches b ON b.id = m.batch_id JOIN warehouses w ON w.id = b.warehouse_id JOIN products p ON p.id = b.product_id
-                WHERE m.created_at >= :from AND m.created_at < :to AND (:q = '%%' OR p.name LIKE :q OR b.batch_number LIKE :q OR m.reference LIKE :q)
+                WHERE m.created_at >= :from AND m.created_at < :to AND (:q = '%%' OR p.name ILIKE :q OR b.batch_number ILIKE :q OR m.reference ILIKE :q)
                 ORDER BY m.id DESC LIMIT 500""")
                 .param("from", from.atStartOfDay()).param("to", to.plusDays(1).atStartOfDay()).param("q", Sql.like(q)).query(Movement.class).list();
     }

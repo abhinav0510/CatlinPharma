@@ -41,7 +41,7 @@ public class WebhookService {
     }
 
     public void send(String event, Map<String, ?> data) {
-        for (Row hook : sql.rows("SELECT id FROM webhooks WHERE FIND_IN_SET(:event, events)", "event", event)) {
+        for (Row hook : sql.rows("SELECT id FROM webhooks WHERE CAST(:event AS text) = ANY(string_to_array(events, ','))", "event", event)) {
             try {
                 String payload = json.writeValueAsString(Map.of("event", event, "at", LocalDateTime.now(), "data", data));
                 sql.insert("webhook_deliveries", "webhook_id", hook.id("id"), "event", event, "payload", payload, "next_at", LocalDateTime.now(), "created_at", LocalDateTime.now());

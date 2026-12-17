@@ -96,7 +96,8 @@ public class OrgController {
         }
         sql.run("""
                 INSERT INTO staff_profiles (user_id, employee_code, designation, phone, joined_on, manager_id, division_id, unit_id) VALUES (:u, :c, :d, :p, :j, :m, :v, :t)
-                ON DUPLICATE KEY UPDATE employee_code = :c, designation = :d, phone = :p, joined_on = :j, manager_id = :m, division_id = :v, unit_id = :t""",
+                ON CONFLICT (user_id) DO UPDATE SET employee_code = EXCLUDED.employee_code, designation = EXCLUDED.designation, phone = EXCLUDED.phone,
+                  joined_on = EXCLUDED.joined_on, manager_id = EXCLUDED.manager_id, division_id = EXCLUDED.division_id, unit_id = EXCLUDED.unit_id""",
                 "u", userId, "c", sql.text(p.employeeCode()), "d", sql.text(p.designation()), "p", sql.text(p.phone()), "j", p.joinedOn(), "m", p.managerId(), "v", p.divisionId(), "t", p.unitId());
         return Map.of("message", "Saved");
     }
@@ -115,7 +116,7 @@ public class OrgController {
         if (value.signum() < 0) throw new IllegalArgumentException("The target cannot be negative");
         LocalDate month = Sql.need(t.month(), "Month").atDay(1);
         if (value.signum() == 0) sql.run("DELETE FROM targets WHERE user_id = :u AND month = :m AND metric = :k", "u", t.userId(), "m", month, "k", t.metric());
-        else sql.run("INSERT INTO targets (user_id, month, metric, value) VALUES (:u, :m, :k, :v) ON DUPLICATE KEY UPDATE value = :v", "u", t.userId(), "m", month, "k", t.metric(), "v", value);
+        else sql.run("INSERT INTO targets (user_id, month, metric, value) VALUES (:u, :m, :k, :v) ON CONFLICT (user_id, month, metric) DO UPDATE SET value = EXCLUDED.value", "u", t.userId(), "m", month, "k", t.metric(), "v", value);
         return Map.of("message", "Saved");
     }
 }

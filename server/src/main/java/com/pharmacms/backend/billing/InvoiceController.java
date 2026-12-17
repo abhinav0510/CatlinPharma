@@ -28,7 +28,7 @@ public class InvoiceController {
                                              @RequestParam(defaultValue = "") String q, @RequestParam(defaultValue = "false") boolean unpaid) {
         return db.sql("""
                 SELECT * FROM invoices WHERE created_at >= :from AND created_at < :to
-                  AND (number LIKE :q OR customer_name LIKE :q OR customer_phone LIKE :q)
+                  AND (number ILIKE :q OR customer_name ILIKE :q OR customer_phone ILIKE :q)
                   AND (:unpaid = FALSE OR (status = 'ISSUED' AND total - returned - paid > 0))
                 ORDER BY id DESC LIMIT 500""")
                 .param("from", from.atStartOfDay()).param("to", to.plusDays(1).atStartOfDay()).param("q", Sql.like(q)).param("unpaid", unpaid)

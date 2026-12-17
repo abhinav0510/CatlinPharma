@@ -17,21 +17,21 @@ public class ApprovalController {
 
     /** link = the page where the person who asked sees the result */
     private enum Kind {
-        PLAN("tour_plans", "SUBMITTED", "Tour plan", "/admin/plan", "DATE_FORMAT(x.month, '%M %Y')",
+        PLAN("tour_plans", "SUBMITTED", "Tour plan", "/admin/plan", "to_char(x.month, 'FMMonth YYYY')",
                 "(SELECT CONCAT(COUNT(*), ' entries on ', COUNT(DISTINCT e.day), ' days') FROM tour_plan_entries e WHERE e.plan_id = x.id)", "x.submitted_at"),
-        DAY("day_reports", "SUBMITTED", "Day report", "/admin/field", "DATE_FORMAT(x.day, '%d %b %Y')",
+        DAY("day_reports", "SUBMITTED", "Day report", "/admin/field", "to_char(x.day, 'DD Mon YYYY')",
                 "CONCAT((SELECT COUNT(*) FROM visits v WHERE v.user_id = x.user_id AND v.day = x.day), ' visits, ', (SELECT COUNT(*) FROM visits v WHERE v.user_id = x.user_id AND v.day = x.day AND v.flags <> ''), ' with warnings. ', COALESCE(x.summary, ''))", "x.submitted_at"),
         LEAVE("leaves", "SUBMITTED", "Leave", "/admin/claims", "CONCAT(x.from_day, ' to ', x.to_day)", "CONCAT(x.kind, ': ', x.reason)", "x.created_at"),
         EXPENSE("expenses", "SUBMITTED", "Expense", "/admin/claims", "CONCAT('Rs. ', x.amount, ' on ', x.day)",
-                "CONCAT_WS(' ', x.kind, x.from_place, x.to_place, IF(x.distance_km IS NULL, NULL, CONCAT(x.distance_km, ' km')), x.note, CONCAT('(', (SELECT COUNT(*) FROM documents d WHERE d.owner_type = 'EXPENSE' AND d.owner_id = x.id), ' receipts)'))", "x.created_at"),
+                "CONCAT_WS(' ', x.kind, x.from_place, x.to_place, x.distance_km || ' km', x.note, CONCAT('(', (SELECT COUNT(*) FROM documents d WHERE d.owner_type = 'EXPENSE' AND d.owner_id = x.id), ' receipts)'))", "x.created_at"),
         EXPENSE_FINANCE("expenses", "MANAGER_APPROVED", "Expense, finance check", "/admin/claims", "CONCAT('Rs. ', x.amount, ' on ', x.day)",
-                "CONCAT_WS(' ', x.kind, x.from_place, x.to_place, x.note, CONCAT('- approved by ', x.manager_by))", "x.created_at"),
+                "CONCAT_WS(' ', x.kind, x.from_place, x.to_place, x.note, '- approved by ' || x.manager_by)", "x.created_at"),
         CUSTOMER("customers", "PENDING", "New customer", "/admin/customers", "x.name",
-                "CONCAT_WS(', ', x.type, x.city, CONCAT('GSTIN ', x.gstin), CONCAT('licence ', x.drug_license))", "x.created_at"),
+                "CONCAT_WS(', ', x.type, x.city, 'GSTIN ' || x.gstin, 'licence ' || x.drug_license)", "x.created_at"),
         ORDER("sales_orders", "PENDING", "Order", "/admin/orders", "x.number",
                 "CONCAT((SELECT c.name FROM customers c WHERE c.id = x.customer_id), ', Rs. ', x.taxable, ' before tax, highest manual discount ', (SELECT MAX(i.manual_discount) FROM order_items i WHERE i.order_id = x.id), '%')", "x.created_at"),
         SCHEME("schemes", "PENDING", "Scheme", "/admin/schemes", "x.name",
-                "CONCAT(x.from_day, ' to ', x.to_day, '. ', IF(x.kind = 'PERCENT', CONCAT(x.discount_percent, '% from '), CONCAT(x.free_quantity, ' free with ')), x.min_quantity, ' packs. Tax note: ', x.tax_note)", "x.created_at"),
+                "CONCAT(x.from_day, ' to ', x.to_day, '. ', CASE WHEN x.kind = 'PERCENT' THEN x.discount_percent || '% from ' ELSE x.free_quantity || ' free with ' END, x.min_quantity, ' packs. Tax note: ', x.tax_note)", "x.created_at"),
         MATERIAL("promo_materials", "SUBMITTED", "Promotional material", "/admin/promotion", "CONCAT(x.title, ' v', x.version)", "CONCAT('Claims based on: ', x.claim_reference)", "x.created_at"),
         SAMPLE("sample_requests", "PENDING", "Samples", "/admin/samples", "CONCAT(x.quantity, ' x ', (SELECT p.name FROM products p WHERE p.id = x.product_id))", "x.purpose", "x.created_at");
 
@@ -136,8 +136,8 @@ public class ApprovalController {
     /** The first visit that a manager accepts gives a doctor or shop its place on the map; later visits are compared with it. */
     private void learnLocations(Row report) {
         for (String[] t : new String[][]{{"doctors", "doctor_id"}, {"customers", "customer_id"}}) {
-            sql.run("UPDATE " + t[0] + " x JOIN visits v ON v." + t[1] + " = x.id SET x.latitude = v.in_lat, x.longitude = v.in_lng"
-                    + " WHERE v.user_id = :u AND v.day = :d AND x.latitude IS NULL AND v.in_lat IS NOT NULL AND v.in_accuracy <= 100", "u", report.id("userId"), "d", report.day("day"));
+            sql.run("UPDATE " + t[0] + " x SET latitude = v.in_lat, longitude = v.in_lng FROM visits v"
+                    + " WHERE v." + t[1] + " = x.id AND v.user_id = :u AND v.day = :d AND x.latitude IS NULL AND v.in_lat IS NOT NULL AND v.in_accuracy <= 100", "u", report.id("userId"), "d", report.day("day"));
         }
     }
 }

@@ -16,7 +16,7 @@ import java.util.*;
 
 /**
  * READ_COMMITTED here and in the field and sample code: after waiting for a lock, every check must see what the other request
- * has just stored. With the MySQL default it would still see the state from before the wait.
+ * has just stored.
  *
  * Quotations and orders. An order without a supplier is a primary sale: we deliver and invoice it. With a supplier it is a
  * secondary order: that stockist delivers, so it never touches our stock, invoices or sales figures.
@@ -29,8 +29,7 @@ public class OrderController {
     public record Fulfil(Long warehouseId) {}
     private record Priced(long productId, String name, int quantity, BigDecimal rate, BigDecimal manual, BigDecimal percent, BigDecimal gst, BigDecimal taxable, Long schemeId, String scheme) {}
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
-    // The index is named because MySQL avoids it while most invoice lines have no order, and then reads the whole table for every line
-    static final String DELIVERED = "(SELECT COALESCE(SUM(ii.quantity), 0) FROM invoice_items ii FORCE INDEX (fk_item_order_item) JOIN invoices inv ON inv.id = ii.invoice_id WHERE ii.order_item_id = i.id AND inv.status = 'ISSUED')";
+    static final String DELIVERED = "(SELECT COALESCE(SUM(ii.quantity), 0) FROM invoice_items ii JOIN invoices inv ON inv.id = ii.invoice_id WHERE ii.order_item_id = i.id AND inv.status = 'ISSUED')";
 
     private final Sql sql;
     private final Scope scope;
@@ -52,7 +51,7 @@ public class OrderController {
     public List<Row> list(@RequestParam LocalDate from, @RequestParam LocalDate to, @RequestParam(defaultValue = "") String status, @RequestParam(defaultValue = "") String q) {
         return sql.rows("SELECT o.*, c.name AS customer, s.name AS supplier, u.name AS who, (SELECT COALESCE(SUM(i.quantity), 0) FROM order_items i WHERE i.order_id = o.id) AS ordered,"
                 + " (SELECT COALESCE(SUM(" + DELIVERED + "), 0) FROM order_items i WHERE i.order_id = o.id) AS delivered FROM sales_orders o JOIN customers c ON c.id = o.customer_id LEFT JOIN customers s ON s.id = o.supplier_id JOIN users u ON u.id = o.user_id"
-                + " WHERE o.created_at >= :from AND o.created_at < :to AND (:status = '' OR o.status = :status) AND (:q = '%%' OR o.number LIKE :q OR c.name LIKE :q) AND " + Scope.orders("o") + " ORDER BY o.id DESC LIMIT 500",
+                + " WHERE o.created_at >= :from AND o.created_at < :to AND (:status = '' OR o.status = :status) AND (:q = '%%' OR o.number ILIKE :q OR c.name ILIKE :q) AND " + Scope.orders("o") + " ORDER BY o.id DESC LIMIT 500",
                 "from", from.atStartOfDay(), "to", to.plusDays(1).atStartOfDay(), "status", status, "q", Sql.like(q), scope.me().params());
     }
 
@@ -70,7 +69,7 @@ public class OrderController {
         if (lines == null || lines.isEmpty() || lines.size() > 100) throw new IllegalArgumentException("Add 1 to 100 products");
         boolean stockist = CustomerController.STOCKISTS.contains(customer.str("type"));
         String list = stockist ? "pts" : "ptr";
-        List<SchemeEngine.Scheme> schemes = sql.rows("SELECT s.*, f." + list + " AS free_rate FROM schemes s LEFT JOIN products f ON f.id = s.free_product_id WHERE s.status = 'APPROVED' AND :today BETWEEN s.from_day AND s.to_day AND FIND_IN_SET(:type, s.customer_types)",
+        List<SchemeEngine.Scheme> schemes = sql.rows("SELECT s.*, f." + list + " AS free_rate FROM schemes s LEFT JOIN products f ON f.id = s.free_product_id WHERE s.status = 'APPROVED' AND :today BETWEEN s.from_day AND s.to_day AND CAST(:type AS text) = ANY(string_to_array(s.customer_types, ','))",
                         "today", LocalDate.now(), "type", customer.str("type")).stream()
                 .map(s -> new SchemeEngine.Scheme(s.id("id"), s.id("productId"), s.num("minQuantity"), s.dec("discountPercent"), s.get("freeQuantity") == null ? 0 : s.num("freeQuantity"), s.id("freeProductId"), s.dec("freeRate"))).toList();
         List<Priced> result = new ArrayList<>();
@@ -227,7 +226,7 @@ public class OrderController {
         boolean complete = true;
         for (Row i : sql.rows("SELECT i.*, " + DELIVERED + " AS delivered FROM order_items i WHERE i.order_id = :id ORDER BY i.id", "id", id)) {
             int open = i.num("quantity") - i.num("delivered");
-            for (Row b : sql.rows("SELECT id, quantity FROM stock_batches WHERE product_id = :p AND quantity > 0 AND blocked_reason IS NULL AND expiry_date >= :today AND (:w IS NULL OR warehouse_id = :w) ORDER BY expiry_date, id",
+            for (Row b : sql.rows("SELECT id, quantity FROM stock_batches WHERE product_id = :p AND quantity > 0 AND blocked_reason IS NULL AND expiry_date >= :today AND (CAST(:w AS bigint) IS NULL OR warehouse_id = :w) ORDER BY expiry_date, id",
                     "p", i.id("productId"), "today", LocalDate.now(), "w", f.warehouseId())) {
                 int quantity = Math.min(open, b.num("quantity") - taken.getOrDefault(b.id("id"), 0));
                 if (quantity <= 0) continue;

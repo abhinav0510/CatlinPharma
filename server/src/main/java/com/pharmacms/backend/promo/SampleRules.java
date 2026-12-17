@@ -25,7 +25,7 @@ public class SampleRules {
 
     public List<Row> balances(long userId) {
         return sql.rows("SELECT r.id, p.name AS product, r.product_id, b.batch_number, b.expiry_date, " + LEFT + " AS remaining FROM sample_requests r JOIN products p ON p.id = r.product_id JOIN stock_batches b ON b.id = r.batch_id"
-                + " WHERE r.user_id = :u AND r.status = 'RECEIVED' AND b.expiry_date >= :today AND b.blocked_reason IS NULL HAVING remaining > 0 ORDER BY b.expiry_date", "u", userId, "today", LocalDate.now());
+                + " WHERE r.user_id = :u AND r.status = 'RECEIVED' AND b.expiry_date >= :today AND b.blocked_reason IS NULL AND " + LEFT + " > 0 ORDER BY b.expiry_date", "u", userId, "today", LocalDate.now());
     }
 
     /** Must run inside the transaction of the visit. */

@@ -32,7 +32,7 @@ public class Notifier {
     }
 
     public void tellRole(String role, long except, String message, String link) {
-        sql.rows("SELECT id FROM users WHERE is_active AND id <> :me AND (role = :role OR FIND_IN_SET(:role, extra_roles) OR (:role = 'ROLE_ADMIN' AND role = 'ROLE_SUPER_ADMIN'))", "me", except, "role", role)
+        sql.rows("SELECT id FROM users WHERE is_active AND id <> :me AND (role = :role OR CAST(:role AS text) = ANY(string_to_array(extra_roles, ',')) OR (:role = 'ROLE_ADMIN' AND role = 'ROLE_SUPER_ADMIN'))", "me", except, "role", role)
                 .forEach(r -> tell(r.id("id"), message, link));
     }
 

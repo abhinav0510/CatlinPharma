@@ -118,7 +118,7 @@ public class PlanController {
     }
 
     private long editablePlan(long userId, YearMonth month) {
-        sql.run("INSERT INTO tour_plans (user_id, month) VALUES (:u, :m) ON DUPLICATE KEY UPDATE user_id = user_id", "u", userId, "m", month.atDay(1));
+        sql.run("INSERT INTO tour_plans (user_id, month) VALUES (:u, :m) ON CONFLICT (user_id, month) DO NOTHING", "u", userId, "m", month.atDay(1));
         Row plan = sql.row("Plan", "SELECT id, status FROM tour_plans WHERE user_id = :u AND month = :m FOR UPDATE", "u", userId, "m", month.atDay(1));
         if (!Set.of("DRAFT", "REJECTED").contains(plan.str("status"))) throw new IllegalStateException("This plan was already sent. Your manager can open it again.");
         return plan.id("id");
@@ -170,9 +170,9 @@ public class PlanController {
         Object[] p = {"from", from, "to", to, scope.me().params()};
         String where = " WHERE r.day BETWEEN :from AND :to AND " + Scope.staff("r.user_id");
         String items = " FROM rcpa r JOIN rcpa_items i ON i.rcpa_id = r.id JOIN products pr ON pr.id = i.product_id JOIN customers c ON c.id = r.customer_id LEFT JOIN org_units t ON t.id = c.territory_id" + where;
-        return Map.of("entries", sql.rows("SELECT r.id, r.day, u.name AS who, c.name AS chemist, d.name AS doctor, r.feedback, r.demand, (SELECT GROUP_CONCAT(CONCAT(i.brand, IF(i.company IS NULL, '', CONCAT(' (', i.company, ')')), ': ', i.quantity) SEPARATOR ', ') FROM rcpa_items i WHERE i.rcpa_id = r.id) AS items"
+        return Map.of("entries", sql.rows("SELECT r.id, r.day, u.name AS who, c.name AS chemist, d.name AS doctor, r.feedback, r.demand, (SELECT string_agg(CONCAT(i.brand, ' (' || i.company || ')', ': ', i.quantity), ', ' ORDER BY i.id) FROM rcpa_items i WHERE i.rcpa_id = r.id) AS items"
                         + " FROM rcpa r JOIN users u ON u.id = r.user_id JOIN customers c ON c.id = r.customer_id LEFT JOIN doctors d ON d.id = r.doctor_id" + where + " ORDER BY r.day DESC, r.id DESC LIMIT 500", p),
-                "products", sql.rows("SELECT CONCAT(pr.id, '-', COALESCE(t.id, 0)) AS id, pr.name AS product, t.name AS territory, SUM(IF(i.company IS NULL, i.quantity, 0)) AS ours, SUM(IF(i.company IS NULL, 0, i.quantity)) AS competitors" + items + " GROUP BY pr.id, pr.name, t.id, t.name ORDER BY pr.name, t.name", p),
+                "products", sql.rows("SELECT CONCAT(pr.id, '-', COALESCE(t.id, 0)) AS id, pr.name AS product, t.name AS territory, COALESCE(SUM(i.quantity) FILTER (WHERE i.company IS NULL), 0) AS ours, COALESCE(SUM(i.quantity) FILTER (WHERE i.company IS NOT NULL), 0) AS competitors" + items + " GROUP BY pr.id, pr.name, t.id, t.name ORDER BY pr.name, t.name", p),
                 "competitors", sql.rows("SELECT CONCAT(i.brand, '/', i.company) AS id, i.brand, i.company, pr.name AS product, SUM(i.quantity) AS quantity, COUNT(DISTINCT r.customer_id) AS chemists" + items + " AND i.company IS NOT NULL GROUP BY i.brand, i.company, pr.name ORDER BY quantity DESC LIMIT 100", p));
     }
 

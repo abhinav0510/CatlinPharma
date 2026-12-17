@@ -369,6 +369,16 @@ await t('import: all or nothing, with line numbers', async () => {
   const d = await call(admin.t, 'POST', '/api/import/products', [{ name: 'Imp 1', category: 'New Range', mrp: '10', ptr: '8', hsnCode: '3004', gstRate: '5' }]), e = await call(admin.t, 'POST', '/api/import/products', [{ name: 'Imp 2', category: 'New Range', mrp: '5', ptr: '8' }]);
   return ok([[a, 200], [b, 200], [c, 200], [d, 200], [e, 200]], a.b.imported === 0 && a.b.errors[0].startsWith('Line 3') && none === 0 && b.b.imported === 1 && c.b.imported === 1 && d.b.imported === 1 && e.b.errors.length === 1, [a.b, b.b, c.b, d.b, e.b]);
 });
+await t('import: a line the database refuses does not hide the problems of the next lines', async () => {
+  const twin = { council: 'DMC', registrationNumber: 'TWIN-1', city: 'Delhi' };
+  const r = await call(admin.t, 'POST', '/api/import/doctors', [{ name: 'Dr. Twin A', ...twin }, { name: 'Dr. Twin B', ...twin }, { name: 'Dr. Three', territory: 'Nowhere' }, { name: 'Dr. Four' }]);
+  return ok([[r, 200]], r.b.imported === 0 && r.b.errors.length === 2 && r.b.errors[0].startsWith('Line 3') && r.b.errors[1].startsWith('Line 4') && (await call(admin.t, 'GET', '/api/doctors?q=Dr. Twin')).b.total === 0, r.b);
+});
+await t('capitals make no difference: sign-in, accounts, products, search', async () => {
+  const twice = await call(S, 'POST', '/api/users', { name: 'Again', email: rep.email.toUpperCase(), password: 'Staff#1234567', role: 'ROLE_MR' }), upper = await call(null, 'POST', '/api/auth/login', { email: rep.email.toUpperCase(), password: 'Staff#1234567' });
+  const sku = await call(S, 'PUT', `/api/stock/products/${calm}`, { sku: 'car50' }), found = await call(S, 'GET', '/api/doctors?q=MEHRA');
+  return ok([[twice, 409], [upper, 200], [sku, 409], [found, 200], [await call(upper.b.accessToken, 'GET', '/api/account'), 200]], found.b.total === 1, found.b);
+});
 await t('module switched off by the super admin only, then refused for everybody', async () => {
   const no = await call(admin.t, 'POST', '/api/settings', { module_field: 'false' }), yes = await call(S, 'POST', '/api/settings', { module_field: 'false' });
   const a = await call(rep.t, 'GET', '/api/field/today'), b = await call(S, 'GET', '/api/field/today'), c = await call(rep.t, 'GET', '/api/doctors'); await call(S, 'POST', '/api/settings', { module_field: 'true' });

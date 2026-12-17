@@ -49,7 +49,7 @@ public class DashboardController {
         if (StaffAccess.isAdmin()) {
             stats.put("recentInquiries", inquiryRepository.findTop5ByTypeNotOrderByCreatedAtDesc("NEWSLETTER"));
             stats.put("emailAlertsConfigured", notifications.isConfigured());
-            sql.find("SELECT finished_at, offsite, finished_at < NOW() - INTERVAL 2 DAY AS old FROM backup_log ORDER BY id DESC LIMIT 1").ifPresent(b -> stats.put("backup", b));
+            sql.find("SELECT finished_at, offsite, finished_at < LOCALTIMESTAMP - INTERVAL '2 days' AS old FROM backup_log ORDER BY id DESC LIMIT 1").ifPresent(b -> stats.put("backup", b));
         }
         return stats;
     }

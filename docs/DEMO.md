@@ -1,9 +1,10 @@
 # Showing the product
 
 ```powershell
-$env:SPRING_DATASOURCE_PASSWORD = "<your MySQL root password>"
+$env:SPRING_DATASOURCE_PASSWORD = "<password of the PostgreSQL user postgres>"
 .\scripts\demo\demo.ps1          # fresh demo, takes about three minutes
 .\scripts\demo\demo.ps1 -Keep    # starts the last demo again
+# PostgreSQL on another port:  -DatabasePort 5433
 ```
 
 Open http://localhost:3000. The demo uses its own database; nothing else is changed. Run it **fresh on the day of the meeting**, at 2 a.m. or later, so that "today" has data. It needs the internet for the icons.

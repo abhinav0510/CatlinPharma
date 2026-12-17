@@ -13,7 +13,7 @@ public class Blog {
     @Column(nullable = false)
     private String title;
 
-    @Column(nullable = false, unique = true)
+    @Column(columnDefinition = "citext", nullable = false, unique = true)
     private String slug;
 
     private String imageUrl;

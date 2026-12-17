@@ -36,19 +36,25 @@ public class ImportController {
         if (rows.isEmpty()) throw new IllegalArgumentException("The file has no lines");
         if (rows.size() > 5000) throw new IllegalArgumentException("Import 5000 lines at most at a time");
         List<String> errors = new ArrayList<>();
+        // After a failed statement PostgreSQL refuses everything until it goes back to a savepoint, so every line gets its own
         transaction.executeWithoutResult(status -> {
             for (int i = 0; i < rows.size() && errors.size() < 50; i++) {
-                String line = "Line " + (i + 2) + ": "; // line 1 holds the column names
+                String where = "Line " + (i + 2) + ": "; // line 1 holds the column names
+                Map<String, String> row = rows.get(i);
+                sql.run("SAVEPOINT line");
                 try {
                     switch (type) {
-                        case "products" -> product(rows.get(i));
-                        case "customers" -> customer(rows.get(i));
-                        default -> doctor(rows.get(i));
+                        case "products" -> product(row);
+                        case "customers" -> customer(row);
+                        default -> doctor(row);
                     }
+                    sql.run("RELEASE SAVEPOINT line");
                 } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException e) {
-                    errors.add(line + e.getMessage());
+                    sql.run("ROLLBACK TO SAVEPOINT line");
+                    errors.add(where + e.getMessage());
                 } catch (DataIntegrityViolationException e) {
-                    errors.add(line + "already exists, or a field is too long");
+                    sql.run("ROLLBACK TO SAVEPOINT line");
+                    errors.add(where + "already exists, or a field is too long");
                 }
             }
             if (!errors.isEmpty()) status.setRollbackOnly();
@@ -61,7 +67,7 @@ public class ImportController {
         long categoryId = sql.find("SELECT id FROM categories WHERE name = :n", "n", category).map(c -> c.id("id")).orElseGet(() ->
                 sql.insert("categories", "name", category, "slug", category.toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "")));
         String name = sql.need(r.get("name"), "name"), pack = sql.text(r.get("packSize"));
-        if (sql.exists("SELECT id FROM products WHERE name = :n AND pack_size <=> :p", "n", name, "p", pack)) throw new IllegalArgumentException(name + " already exists");
+        if (sql.exists("SELECT id FROM products WHERE name = :n AND pack_size IS NOT DISTINCT FROM :p", "n", name, "p", pack)) throw new IllegalArgumentException(name + " already exists");
         long id = sql.insert("products", "name", name, "pack_size", pack, "category_id", categoryId, "description", sql.text(r.get("description")), "is_active", true, "is_featured", false);
         stock.updateTradeDetails(id, new StockController.TradeDetails(r.get("hsnCode"), number(r, "gstRate"), r.get("manufacturer"), r.get("barcode"), whole(r, "reorderLevel"),
                 r.get("brand"), r.get("genericName"), r.get("dosageForm"), r.get("strength"), r.get("sku"), null, null, number(r, "mrp"), number(r, "ptr"), number(r, "pts"), false, null));
@@ -69,7 +75,7 @@ public class ImportController {
 
     private void customer(Map<String, String> r) {
         String name = sql.need(r.get("name"), "name"), phone = sql.text(r.get("phone"));
-        if (sql.exists("SELECT id FROM customers WHERE name = :n AND phone <=> :p", "n", name, "p", phone)) throw new IllegalArgumentException(name + " already exists");
+        if (sql.exists("SELECT id FROM customers WHERE name = :n AND phone IS NOT DISTINCT FROM :p", "n", name, "p", phone)) throw new IllegalArgumentException(name + " already exists");
         customers.create(new CustomerController.Customer(null, name, upper(r.get("type")), phone, r.get("email"), r.get("address"), r.get("stateCode"), r.get("gstin"), r.get("drugLicense"),
                 number(r, "creditLimit"), true, null, r.get("contactPerson"), r.get("city"), r.get("pincode"), day(r, "licenseExpiry"), unit(r.get("territory")), staff(r.get("repEmail")), null, null));
     }
@@ -78,7 +84,7 @@ public class ImportController {
         String grade = sql.text(upper(r.get("grade")));
         if (grade != null) Sql.oneOf(grade, Set.of("A", "B", "C"), "grade (A, B or C)");
         String name = sql.need(r.get("name"), "name"), city = sql.text(r.get("city"));
-        if (sql.exists("SELECT id FROM doctors WHERE name = :n AND city <=> :c", "n", name, "c", city)) throw new IllegalArgumentException(name + " already exists");
+        if (sql.exists("SELECT id FROM doctors WHERE name = :n AND city IS NOT DISTINCT FROM :c", "n", name, "c", city)) throw new IllegalArgumentException(name + " already exists");
         sql.insert("doctors", "name", name, "speciality", sql.text(r.get("speciality")), "qualification", sql.text(r.get("qualification")), "registration_number", sql.text(r.get("registrationNumber")),
                 "council", sql.text(r.get("council")), "grade", grade, "phone", sql.text(r.get("phone")), "email", sql.text(r.get("email")), "address", sql.text(r.get("address")), "city", city,
                 "territory_id", unit(r.get("territory")), "assigned_rep_id", staff(r.get("repEmail")), "created_at", LocalDateTime.now());

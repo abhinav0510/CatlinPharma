@@ -8,12 +8,16 @@
 |---|---|
 | Server unit tests | 38 of 38 passed |
 | API checks of the earlier features | 144 of 144 passed |
-| API checks of the new features (permissions, approvals, limits, simultaneous requests, sign-in security) | 53 of 53 passed |
+| API checks of the new features (permissions, approvals, limits, simultaneous requests, sign-in security, import, capitals) | 55 of 55 passed |
 | Browser journeys of the earlier features | 33 of 33 passed |
 | Browser journeys of the new features, including phone size and work without a connection | 25 of 25 passed |
 | Upgrade of a database filled by the previous version | customer, batch and invoice unchanged; new sale and return on the old batch work |
 
 All browser tests used Microsoft Edge.
+
+## Moved from MySQL to PostgreSQL on 17 December 2026
+
+For hosting on Supabase. All checks above were repeated on PostgreSQL 18, and the API checks also on PostgreSQL 17 set up like Supabase: encrypted connection, no administrator rights, schema "extensions". **A real Supabase project has not been used yet.** Analytics of a whole year with the large data now take 0.9 seconds instead of 5. `scripts/mysql-to-postgres.mjs` takes existing data over; it was tried with the demo company, and all counts and sums were equal.
 
 ## Made ready for production on 17 December 2026
 
@@ -25,7 +29,7 @@ No new features; what existed was made dependable.
 | Backup | two scripts, old ones never thinned out, encryption left the readable file | one script: checked, encrypted, thinned out, copied elsewhere, warning on the dashboard |
 | Speed with two years of data | analytics took over 4 minutes, orders did not finish | analytics for a month about 1 second, for a year about 6, orders under 0.1 |
 | Many people at once | not known | 50 representatives together on a laptop: 95% of requests under 0.2 seconds, no errors |
-| Supported versions | Spring Boot 3.4, MySQL 8.0 and Node 20 no longer get security fixes | Spring Boot 4.1 (until July 2027), MySQL 8.4 (until 2032), Node 24 (until 2028) |
+| Supported versions | Spring Boot 3.4, MySQL 8.0 and Node 20 no longer get security fixes | Spring Boot 4.1 (until July 2027), PostgreSQL 17 (until 2029), Node 24 (until 2028) |
 | Passwords | administrators knew the passwords of their staff | own password at the first sign-in |
 | Attacks | failed sign-ins left no trace, no content security policy | recorded; injected code cannot load scripts from or send data to other sites |
 | Long lists | stock history ended at 300 entries, orders at 500 without a word | period and search; the screen says when there is more |

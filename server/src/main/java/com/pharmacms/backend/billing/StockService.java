@@ -63,7 +63,7 @@ public class StockService {
      */
     public long batchFor(long productId, String number, LocalDate expiry, Prices prices, BigDecimal cost, long warehouseId) {
         // Creating the row first makes two simultaneous receipts of one batch wait for each other
-        db.sql("INSERT INTO stock_batches (product_id, batch_number, expiry_date, quantity, mrp, purchase_price, warehouse_id) VALUES (?, ?, ?, 0, ?, ?, ?) ON DUPLICATE KEY UPDATE product_id = VALUES(product_id)")
+        db.sql("INSERT INTO stock_batches (product_id, batch_number, expiry_date, quantity, mrp, purchase_price, warehouse_id) VALUES (?, ?, ?, 0, ?, ?, ?) ON CONFLICT (product_id, batch_number, warehouse_id) DO UPDATE SET product_id = EXCLUDED.product_id")
                 .params(productId, number, expiry, prices.mrp(), cost, warehouseId).update();
         // The same batch can lie in several warehouses; its printed data and a recall apply to all of them
         List<Batch> everywhere = db.sql("SELECT * FROM stock_batches WHERE product_id = ? AND batch_number = ? ORDER BY id FOR UPDATE").params(productId, number).query(Batch.class).list();

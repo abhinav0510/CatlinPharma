@@ -3,6 +3,7 @@ package com.pharmacms.backend.core;
 import com.pharmacms.backend.entity.Setting;
 import com.pharmacms.backend.repository.SettingRepository;
 import com.pharmacms.backend.service.HtmlSanitizerService;
+import org.postgresql.util.PGobject;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -25,10 +26,14 @@ public class Sql {
             Object value = rs.getObject(i);
             if (value instanceof java.sql.Date d) value = d.toLocalDate();
             else if (value instanceof java.sql.Timestamp t) value = t.toLocalDateTime();
+            else if (value instanceof PGobject o) value = o.getValue(); // citext
             row.put(JdbcUtils.convertUnderscoreNameToPropertyName(JdbcUtils.lookupColumnName(meta, i)), value);
         }
         return row;
     };
+
+    /** Link tables without a number of their own */
+    private static final Set<String> WITHOUT_ID = Set.of("doctor_links", "visit_products");
 
     private final JdbcClient db;
     private final SettingRepository settings;
@@ -71,9 +76,14 @@ public class Sql {
     public long insert(String table, Object... kv) {
         Map<String, Object> values = pairs(kv);
         GeneratedKeyHolder key = new GeneratedKeyHolder();
-        db.sql("INSERT INTO " + table + " (" + String.join(", ", values.keySet()) + ") VALUES ("
-                + values.keySet().stream().map(k -> ":" + k).collect(Collectors.joining(", ")) + ")").params(values).update(key);
-        return key.getKey() == null ? 0 : key.getKey().longValue();
+        var insert = db.sql("INSERT INTO " + table + " (" + String.join(", ", values.keySet()) + ") VALUES ("
+                + values.keySet().stream().map(k -> ":" + k).collect(Collectors.joining(", ")) + ")").params(values);
+        if (WITHOUT_ID.contains(table)) {
+            insert.update();
+            return 0;
+        }
+        insert.update(key, "id");
+        return Objects.requireNonNull(key.getKey()).longValue();
     }
 
     public void update(String table, long id, Object... kv) {

@@ -29,7 +29,7 @@ public class ReportController {
               WHERE i.status = 'ISSUED' AND i.created_at >= :from AND i.created_at < :to
              UNION ALL
              SELECT it.hsn_code, it.gst_rate, it.product_name, -cni.quantity, -cni.taxable, -cni.cgst, -cni.sgst, -cni.igst,
-                    IF(cn.restocked, -cni.quantity * it.purchase_price, 0)
+                    CASE WHEN cn.restocked THEN -cni.quantity * it.purchase_price ELSE 0 END
                FROM credit_note_items cni JOIN credit_notes cn ON cn.id = cni.credit_note_id JOIN invoice_items it ON it.id = cni.invoice_item_id
               WHERE cn.created_at >= :from AND cn.created_at < :to) net_lines""";
     private static final String TOTALS = "SELECT COUNT(*) AS documents, COALESCE(SUM(taxable),0) AS taxable, COALESCE(SUM(cgst),0) AS cgst, "

@@ -12,7 +12,7 @@ CRM, field force, sales, factory records and website for one pharmaceutical comp
 | Folder | Contents |
 |---|---|
 | `client/` | Website and admin panel (Next.js, React, Tailwind) |
-| `server/` | REST API (Java 17, Spring Boot, MySQL, Flyway) |
+| `server/` | REST API (Java 17, Spring Boot, PostgreSQL, Flyway) |
 | `Caddyfile` | Public entrance in production, with automatic HTTPS |
 | `scripts/` | Installation, backup, restore, update; `scripts/demo` a made-up company for presentations; `scripts/qa` the checks |
 | `design/` | The 3D objects of the website as a Blender script |
@@ -21,25 +21,23 @@ CRM, field force, sales, factory records and website for one pharmaceutical comp
 
 ## Run locally
 
-Needs JDK 17 or newer, Node 22 or newer (24 in production), and MySQL 8.0 or 8.4 on port 3306. Use three PowerShell windows, all starting in the project folder.
+Needs JDK 17 or newer, Node 22 or newer (24 in production), and PostgreSQL 15 or newer with an empty database `pharma_dev` (`createdb -U postgres pharma_dev`). Use two PowerShell windows, both starting in the project folder.
 
 ```powershell
-# 1. Database (only if you use the portable copy in dev-data)
-cd dev-data\mysql; .\server\bin\mysqld.exe --defaults-file=my.ini --console
-
-# 2. Server: http://localhost:8080
+# 1. Server: http://localhost:8080
 cd server
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-24"
-$env:SPRING_DATASOURCE_PASSWORD = "<your MySQL root password>"
+$env:SPRING_DATASOURCE_PASSWORD = "<password of the PostgreSQL user postgres>"
+# another port or name: $env:SPRING_DATASOURCE_URL = "jdbc:postgresql://localhost:5433/pharma_dev"
 .\mvnw.cmd spring-boot:run
 
-# 3. Client: http://localhost:3000  (admin panel: /admin)
+# 2. Client: http://localhost:3000  (admin panel: /admin)
 cd client
 npm install
 npm run dev
 ```
 
-The tables are created on the first start. Create your account in a fourth window:
+The tables are created on the first start. Create your account in a third window:
 
 ```powershell
 cd server; .\mvnw.cmd -DskipTests package; cd ..     # once
@@ -53,7 +51,7 @@ cd server; .\mvnw.cmd -DskipTests package; cd ..     # once
 ## Test
 
 ```powershell
-cd server; .\mvnw.cmd test          # needs MySQL and SPRING_DATASOURCE_PASSWORD
+cd server; .\mvnw.cmd test          # needs PostgreSQL and SPRING_DATASOURCE_PASSWORD
 cd client; npx eslint --quiet src; npm run build
 # These write test data: each needs its own empty scratch database with one super admin
 node scripts/qa/api-check.mjs http://localhost:8080 <super admin e-mail> <password>
@@ -64,6 +62,8 @@ node scripts/qa/load-check.mjs http://localhost:8080 <super admin e-mail> <passw
 
 ## Deploy
 
+Two ways: one server with Docker, described here, which keeps everything together and suits customers; or [Supabase, Render and Vercel](docs/SUPABASE.md).
+
 On a Linux server with 4 GB of memory or more, Docker, ports 80 and 443 open, one server per customer:
 
 1. Point the DNS records of the domain and its `www` address to the server.
@@ -72,8 +72,6 @@ On a Linux server with 4 GB of memory or more, Docker, ports 80 and 443 open, on
 4. `./scripts/create-super-admin.sh`
 5. Sign in at `/admin` and work through "Before you go live" on the dashboard.
 6. Set up the backup, see below.
-
-The Java server and the database need such a server. Hosts for websites only, such as Vercel, can run `client/` but not the rest.
 
 ### Backup
 
@@ -96,6 +94,13 @@ Every push to `main` is tested. It is deployed only when the GitHub repository h
 
 ### Updating the existing Catlin server
 
-The database changes from MySQL 8.0 to 8.4 at the first start. That is automatic and cannot be reversed, so before updating copy the database (`mysqldump`) and the uploads to another computer. Then add to its `.env`: `COMPOSE_PROJECT_NAME=catlin`, `DOMAIN=catlinpharmaceuticals.com`, `DB_NAME` and `DB_USER` with their present values (`catlin_cms` and `catlin_user` unless changed). Without them it starts with an empty database; the old data stays in the old volume. Upload the logo and home page picture (`docs/archive/catlin-assets`) in the Media Library and select them in Settings.
+That server holds its data in **MySQL**. This version uses PostgreSQL, so the data must be taken over. A plain `git pull` starts with an empty database; the old one stays untouched in its volume.
+
+1. Copy the MySQL database (`mysqldump`) and the uploads to another computer.
+2. Start the last MySQL version (commit `4bba3a6`) once, so that the tables are up to date, then stop the website: nothing may change from now on.
+3. Put `COMPOSE_PROJECT_NAME=catlin` and `DOMAIN=catlinpharmaceuticals.com` into its `.env` and start this version once, so that it creates its tables.
+4. Follow the first lines of `scripts/mysql-to-postgres.mjs`. The copy is refused unless every row arrives.
+
+Try this with a copy on another computer first. Upload the logo and home page picture (`docs/archive/catlin-assets`) in the Media Library and select them in Settings.
 
 E-mail alerts for new inquiries need the `SMTP_*` values. Inquiries are saved in the admin panel with or without them.

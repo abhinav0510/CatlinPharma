@@ -8,7 +8,7 @@ Give each customer a separate Git repository made from this one, so that a redes
 
 ## 2. Install it
 
-Follow "Deploy" in the [README](../README.md).
+Follow "Deploy" in the [README](../README.md), or [Supabase, Render and Vercel](SUPABASE.md).
 
 ## 3. Create the super admin
 

@@ -19,7 +19,6 @@ secret() { openssl rand -hex "$1"; }
 umask 077
 sed -e "s|^DOMAIN=.*|DOMAIN=${domain}|" \
     -e "s|^DB_PASSWORD=.*|DB_PASSWORD=$(secret 20)|" \
-    -e "s|^DB_ROOT_PASSWORD=.*|DB_ROOT_PASSWORD=$(secret 20)|" \
     -e "s|^BACKUP_PASSWORD=.*|BACKUP_PASSWORD=$(secret 20)|" \
     -e "s|^JWT_SECRET=.*|JWT_SECRET=$(secret 48)|" \
     .env.example > .env

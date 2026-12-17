@@ -161,7 +161,7 @@ public class CrmController {
         LocalDate today = LocalDate.now();
         String due = "i.total - i.returned - i.paid";
         return sql.rows("SELECT c.id, c.name, c.phone, c.credit_limit, COUNT(*) AS invoices, MIN(i.created_at) AS oldest, SUM(" + due + ") AS due,"
-                + " SUM(IF(i.created_at < :d30, " + due + ", 0)) AS over_30, SUM(IF(i.created_at < :d60, " + due + ", 0)) AS over_60, SUM(IF(i.created_at < :d90, " + due + ", 0)) AS over_90"
+                + " COALESCE(SUM(" + due + ") FILTER (WHERE i.created_at < :d30), 0) AS over_30, COALESCE(SUM(" + due + ") FILTER (WHERE i.created_at < :d60), 0) AS over_60, COALESCE(SUM(" + due + ") FILTER (WHERE i.created_at < :d90), 0) AS over_90"
                 + " FROM invoices i JOIN customers c ON c.id = i.customer_id WHERE i.status = 'ISSUED' AND " + due + " > 0 AND " + Scope.partner("c")
                 + " GROUP BY c.id, c.name, c.phone, c.credit_limit ORDER BY due DESC LIMIT 500",
                 "d30", today.minusDays(30).atStartOfDay(), "d60", today.minusDays(60).atStartOfDay(), "d90", today.minusDays(90).atStartOfDay(), scope.me().params());

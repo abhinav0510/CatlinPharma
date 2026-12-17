@@ -61,20 +61,20 @@ public class AnalyticsController {
                 + " (SELECT COALESCE(SUM(i.total - i.returned - i.paid), 0) FROM invoices i WHERE i.status = 'ISSUED' AND i.customer_id IS NOT NULL AND " + Scope.staff("i.rep_id") + ") AS due,"
                 + " (SELECT COUNT(*) FROM customers c WHERE c.status = 'APPROVED' AND c.created_at >= :start AND c.created_at < :end AND " + Scope.partner("c") + ") AS new_customers,"
                 + " (SELECT COALESCE(SUM(e.amount), 0) FROM expenses e WHERE e.status IN ('APPROVED', 'PAID') AND e.day BETWEEN :from AND :to AND " + Scope.staff("e.user_id") + ") AS expenses", p));
-        r.put("trend", sql.rows("SELECT month AS id, month, SUM(primary_sales) AS primary_sales, SUM(secondary_sales) AS secondary_sales FROM (SELECT DATE_FORMAT(s.at, '%Y-%m') AS month, s.taxable AS primary_sales, 0 AS secondary_sales FROM " + SALES + mine
-                + " UNION ALL SELECT DATE_FORMAT(s.month, '%Y-%m'), 0, s.sold * s.rate FROM stockist_statements s" + mine + " AND s.month BETWEEN :first AND :to) x GROUP BY month ORDER BY month", p));
+        r.put("trend", sql.rows("SELECT month AS id, month, SUM(primary_sales) AS primary_sales, SUM(secondary_sales) AS secondary_sales FROM (SELECT to_char(s.at, 'YYYY-MM') AS month, s.taxable AS primary_sales, 0 AS secondary_sales FROM " + SALES + mine
+                + " UNION ALL SELECT to_char(s.month, 'YYYY-MM'), 0, s.sold * s.rate FROM stockist_statements s" + mine + " AND s.month BETWEEN :first AND :to) x GROUP BY month ORDER BY month", p));
         r.put("products", sql.rows("SELECT pr.id, pr.name, SUM(x.q1) AS primary_units, SUM(x.v1) AS primary_sales, SUM(x.q2) AS secondary_units, SUM(x.v2) AS secondary_sales FROM (SELECT s.product_id, s.quantity AS q1, s.taxable AS v1, 0 AS q2, 0 AS v2 FROM " + LINES + mine
                 + " UNION ALL SELECT s.product_id, 0, 0, s.sold, s.sold * s.rate FROM stockist_statements s" + mine + " AND s.month BETWEEN :first AND :to) x JOIN products pr ON pr.id = x.product_id GROUP BY pr.id, pr.name ORDER BY primary_sales DESC, pr.name LIMIT 200", p));
         r.put("customers", sql.rows("SELECT c.id, c.name, c.type, SUM(s.taxable) AS primary_sales FROM " + SALES + " JOIN customers c ON c.id = s.customer_id" + mine + " GROUP BY c.id, c.name, c.type ORDER BY primary_sales DESC LIMIT 50", p));
         r.put("territories", territories(p, mine));
-        r.put("orders", sql.rows("SELECT IF(o.kind = 'QUOTE', 'QUOTE', IF(o.supplier_id IS NULL, 'PRIMARY', 'SECONDARY')) AS id, COUNT(*) AS total, SUM(o.taxable) AS value, SUM(o.status IN ('CONVERTED', 'APPROVED', 'CLOSED', 'SUPPLIED')) AS won,"
-                + " SUM(o.status IN ('REJECTED', 'CANCELLED')) AS lost FROM sales_orders o WHERE o.created_at >= :start AND o.created_at < :end AND " + Scope.staff("o.user_id") + " GROUP BY 1", p));
+        r.put("orders", sql.rows("SELECT CASE WHEN o.kind = 'QUOTE' THEN 'QUOTE' WHEN o.supplier_id IS NULL THEN 'PRIMARY' ELSE 'SECONDARY' END AS id, COUNT(*) AS total, SUM(o.taxable) AS value, COUNT(*) FILTER (WHERE o.status IN ('CONVERTED', 'APPROVED', 'CLOSED', 'SUPPLIED')) AS won,"
+                + " COUNT(*) FILTER (WHERE o.status IN ('REJECTED', 'CANCELLED')) AS lost FROM sales_orders o WHERE o.created_at >= :start AND o.created_at < :end AND " + Scope.staff("o.user_id") + " GROUP BY 1", p));
         r.put("leads", sql.rows("SELECT l.stage AS id, COUNT(*) AS total, COALESCE(SUM(l.expected_value), 0) AS value FROM leads l WHERE l.created_at >= :start AND l.created_at < :end AND " + Scope.staff("l.user_id") + " GROUP BY l.stage", p));
         if (modules.on("module_field")) {
             r.put("coverage", coverage(p));
             r.put("reps", reps(p));
             r.put("expenses", sql.rows("SELECT e.kind AS id, COUNT(*) AS claims, SUM(e.amount) AS amount FROM expenses e WHERE e.status <> 'REJECTED' AND e.day BETWEEN :from AND :to AND " + Scope.staff("e.user_id") + " GROUP BY e.kind ORDER BY amount DESC", p));
-            r.put("dcr", sql.row("Reports", "SELECT COUNT(*) AS days, COALESCE(SUM(d.status = 'APPROVED'), 0) AS approved, COALESCE(SUM(d.status = 'SUBMITTED'), 0) AS waiting, COALESCE(SUM(d.status = 'REJECTED'), 0) AS rejected, COALESCE(SUM(d.id IS NULL), 0) AS missing FROM attendance a"
+            r.put("dcr", sql.row("Reports", "SELECT COUNT(*) AS days, COUNT(*) FILTER (WHERE d.status = 'APPROVED') AS approved, COUNT(*) FILTER (WHERE d.status = 'SUBMITTED') AS waiting, COUNT(*) FILTER (WHERE d.status = 'REJECTED') AS rejected, COUNT(*) FILTER (WHERE d.id IS NULL) AS missing FROM attendance a"
                     + " LEFT JOIN day_reports d ON d.user_id = a.user_id AND d.day = a.day WHERE a.day BETWEEN :from AND :to AND " + Scope.staff("a.user_id"), p));
         }
         return r;
@@ -105,7 +105,7 @@ public class AnalyticsController {
                 + " (SELECT SUM(value) FROM targets g WHERE g.user_id = u.id AND g.metric = 'DOCTOR_VISITS' AND g.month BETWEEN :first AND :to) AS doctor_target,"
                 + " (SELECT COALESCE(SUM(e.amount), 0) FROM expenses e WHERE e.user_id = u.id AND e.status IN ('APPROVED', 'PAID') AND e.day BETWEEN :from AND :to) AS expenses"
                 + " FROM users u LEFT JOIN staff_profiles sp ON sp.user_id = u.id LEFT JOIN org_units t ON t.id = sp.unit_id LEFT JOIN (SELECT s.rep_id, SUM(s.taxable) AS sales FROM " + SALES + " GROUP BY s.rep_id) sold ON sold.rep_id = u.id"
-                + " LEFT JOIN (SELECT v.user_id, COUNT(*) AS visits, COUNT(v.doctor_id) AS doctor_visits, SUM(v.flags <> '') AS warnings, SUM(v.planned) AS planned_done FROM visits v WHERE v.day BETWEEN :from AND :to GROUP BY v.user_id) done ON done.user_id = u.id"
-                + " WHERE (u.role IN ('ROLE_MR', 'ROLE_MANAGER') OR FIND_IN_SET('ROLE_MR', u.extra_roles)) AND " + Scope.staff("u.id") + " ORDER BY sales DESC, u.name", p);
+                + " LEFT JOIN (SELECT v.user_id, COUNT(*) AS visits, COUNT(v.doctor_id) AS doctor_visits, COUNT(*) FILTER (WHERE v.flags <> '') AS warnings, COUNT(*) FILTER (WHERE v.planned) AS planned_done FROM visits v WHERE v.day BETWEEN :from AND :to GROUP BY v.user_id) done ON done.user_id = u.id"
+                + " WHERE (u.role IN ('ROLE_MR', 'ROLE_MANAGER') OR 'ROLE_MR' = ANY(string_to_array(u.extra_roles, ','))) AND " + Scope.staff("u.id") + " ORDER BY sales DESC, u.name", p);
     }
 }

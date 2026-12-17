@@ -33,7 +33,7 @@ public class DoctorController {
                                     @RequestParam(defaultValue = "") String grade, @RequestParam(defaultValue = "0") int page) {
         Scope.Me me = scope.me();
         String where = " FROM doctors d LEFT JOIN org_units t ON t.id = d.territory_id LEFT JOIN users r ON r.id = d.assigned_rep_id WHERE " + Scope.partner("d")
-                + " AND (d.name LIKE :q OR d.city LIKE :q OR d.speciality LIKE :q OR d.phone LIKE :q) AND (:unit IS NULL OR d.territory_id = :unit) AND (:grade = '' OR d.grade = :grade)";
+                + " AND (d.name ILIKE :q OR d.city ILIKE :q OR d.speciality ILIKE :q OR d.phone ILIKE :q) AND (CAST(:unit AS bigint) IS NULL OR d.territory_id = :unit) AND (:grade = '' OR d.grade = :grade)";
         Object[] p = {"q", Sql.like(q), "unit", territoryId, "grade", grade, me.params()};
         return Map.of("total", sql.value(Long.class, "SELECT COUNT(*)" + where, p),
                 "rows", sql.rows("SELECT d.*, t.name AS territory, r.name AS rep, (SELECT MAX(day) FROM visits v WHERE v.doctor_id = d.id) AS last_visit" + where

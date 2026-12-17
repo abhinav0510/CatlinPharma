@@ -86,7 +86,7 @@ public class FieldController {
             throw new IllegalStateException("You have approved leave on this day");
         }
         Point p = point(m);
-        sql.run("INSERT INTO attendance (user_id, day, start_at, start_lat, start_lng, received_at) VALUES (:u, :d, :at, :lat, :lng, :now) ON DUPLICATE KEY UPDATE id = id",
+        sql.run("INSERT INTO attendance (user_id, day, start_at, start_lat, start_lng, received_at) VALUES (:u, :d, :at, :lat, :lng, :now) ON CONFLICT (user_id, day) DO NOTHING",
                 "u", me.id(), "d", at.toLocalDate(), "at", at, "lat", p == null ? null : p.lat(), "lng", p == null ? null : p.lng(), "now", LocalDateTime.now());
         return Map.of("message", "Saved");
     }
@@ -194,8 +194,8 @@ public class FieldController {
 
     private List<Row> visits(String where, Object... p) {
         return sql.rows("""
-                SELECT v.*, u.name AS who, COALESCE(d.name, c.name) AS name, IF(v.doctor_id IS NULL, c.type, 'DOCTOR') AS type, TIMESTAMPDIFF(MINUTE, v.check_in_at, v.check_out_at) AS minutes, j.name AS joint_with,
-                  (SELECT GROUP_CONCAT(p.name ORDER BY p.name SEPARATOR ', ') FROM visit_products vp JOIN products p ON p.id = vp.product_id WHERE vp.visit_id = v.id) AS products,
+                SELECT v.*, u.name AS who, COALESCE(d.name, c.name) AS name, CASE WHEN v.doctor_id IS NULL THEN c.type ELSE 'DOCTOR' END AS type, CAST(FLOOR(EXTRACT(EPOCH FROM v.check_out_at - v.check_in_at) / 60) AS integer) AS minutes, j.name AS joint_with,
+                  (SELECT string_agg(CAST(p.name AS text), ', ' ORDER BY p.name) FROM visit_products vp JOIN products p ON p.id = vp.product_id WHERE vp.visit_id = v.id) AS products,
                   (SELECT SUM(s.quantity) FROM sample_distributions s WHERE s.visit_id = v.id) AS samples
                 FROM visits v JOIN users u ON u.id = v.user_id LEFT JOIN doctors d ON d.id = v.doctor_id LEFT JOIN customers c ON c.id = v.customer_id LEFT JOIN users j ON j.id = v.joint_with_id
                 WHERE\s""" + where + " ORDER BY v.check_in_at DESC LIMIT 1000", p);
@@ -204,7 +204,7 @@ public class FieldController {
     @GetMapping("/visits")
     public List<Row> list(@RequestParam LocalDate from, @RequestParam LocalDate to, @RequestParam(required = false) Long userId) {
         Scope.Me me = scope.me();
-        return visits("v.day BETWEEN :from AND :to AND (:user IS NULL OR v.user_id = :user) AND " + Scope.staff("v.user_id"), "from", from, "to", to, "user", userId, me.params());
+        return visits("v.day BETWEEN :from AND :to AND (CAST(:user AS bigint) IS NULL OR v.user_id = :user) AND " + Scope.staff("v.user_id"), "from", from, "to", to, "user", userId, me.params());
     }
 
     /** The manager's view of one day: who works, where they were last, how far they are with the plan. */
@@ -219,13 +219,13 @@ public class FieldController {
                   (SELECT l.kind FROM leaves l WHERE l.user_id = u.id AND l.status = 'APPROVED' AND :day BETWEEN l.from_day AND l.to_day LIMIT 1) AS on_leave
                 FROM users u LEFT JOIN staff_profiles s ON s.user_id = u.id LEFT JOIN org_units t ON t.id = s.unit_id LEFT JOIN attendance a ON a.user_id = u.id AND a.day = :day
                 LEFT JOIN day_reports r ON r.user_id = u.id AND r.day = :day
-                WHERE u.is_active AND (u.role IN ('ROLE_MR', 'ROLE_MANAGER') OR FIND_IN_SET('ROLE_MR', u.extra_roles)) AND\s""" + Scope.staff("u.id") + " ORDER BY u.name", "day", day, scope.me().params());
+                WHERE u.is_active AND (u.role IN ('ROLE_MR', 'ROLE_MANAGER') OR 'ROLE_MR' = ANY(string_to_array(u.extra_roles, ','))) AND\s""" + Scope.staff("u.id") + " ORDER BY u.name", "day", day, scope.me().params());
     }
 
     /** Attendance of a month, one row per person and day */
     @GetMapping("/attendance")
     public List<Row> attendance(@RequestParam LocalDate from, @RequestParam LocalDate to) {
-        return sql.rows("SELECT a.id, u.name, a.day, a.start_at, a.end_at, TIMESTAMPDIFF(MINUTE, a.start_at, a.end_at) AS minutes, a.start_lat, a.start_lng FROM attendance a JOIN users u ON u.id = a.user_id WHERE a.day BETWEEN :from AND :to AND "
+        return sql.rows("SELECT a.id, u.name, a.day, a.start_at, a.end_at, CAST(FLOOR(EXTRACT(EPOCH FROM a.end_at - a.start_at) / 60) AS integer) AS minutes, a.start_lat, a.start_lng FROM attendance a JOIN users u ON u.id = a.user_id WHERE a.day BETWEEN :from AND :to AND "
                 + Scope.staff("a.user_id") + " ORDER BY a.day DESC, u.name LIMIT 5000", "from", from, "to", to, scope.me().params());
     }
 

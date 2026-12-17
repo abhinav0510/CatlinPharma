@@ -6,28 +6,28 @@ x-logging: &logging
   options: { max-size: "20m", max-file: "5" }
 
 services:
-  mysql:
-    image: mysql:8.4
-    # Give the buffer about half of the server's memory; binary logs are only needed for replication
-    command: --innodb-buffer-pool-size=${DB_MEMORY:-1G} --skip-log-bin --innodb-stats-method=nulls_ignored
+  database:
+    image: postgres:17
+    command: -c shared_buffers=${DB_CACHE:-512MB} -c effective_cache_size=2GB -c random_page_cost=1.1
+    shm_size: 256mb
     stop_grace_period: 2m
-    container_name: ${COMPOSE_PROJECT_NAME:?Set COMPOSE_PROJECT_NAME in .env}-mysql
+    container_name: ${COMPOSE_PROJECT_NAME:?Set COMPOSE_PROJECT_NAME in .env}-database
     restart: unless-stopped
     logging: *logging
     environment:
-      MYSQL_DATABASE: ${DB_NAME:-pharma_cms}
-      MYSQL_USER: ${DB_USER:-pharma_user}
-      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+      POSTGRES_DB: ${DB_NAME:-pharma_cms}
+      POSTGRES_USER: ${DB_USER:-pharma_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
-      - db-data:/var/lib/mysql
+      # A new name on purpose: "db-data" of earlier versions holds a MySQL database, which stays untouched
+      - pg-data:/var/lib/postgresql/data
     healthcheck:
-      # Over TCP: during the first set-up MySQL answers on the socket only, before it is ready
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
-      interval: 10s
+      # Over TCP: during the first set-up PostgreSQL answers on the socket only, before it is ready
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
       timeout: 5s
-      retries: 5
-      start_period: 5m
+      retries: 10
+      start_period: 2m
 
   backend:
     build:
@@ -37,11 +37,11 @@ services:
     restart: unless-stopped
     logging: *logging
     depends_on:
-      mysql:
+      database:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${DB_NAME:-pharma_cms}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/${DB_NAME:-pharma_cms}
       SPRING_DATASOURCE_USERNAME: ${DB_USER:-pharma_user}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
@@ -111,7 +111,7 @@ services:
       - caddy-data:/data
 
 volumes:
-  db-data:
+  pg-data:
   uploads:
   app-logs:
   caddy-data:

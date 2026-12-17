@@ -301,7 +301,7 @@ public class InvoiceService {
         LocalDate today = LocalDate.now();
         int start = today.getMonthValue() >= 4 ? today.getYear() : today.getYear() - 1;
         String series = String.format("%s/%02d-%02d", prefix, start % 100, (start + 1) % 100);
-        db.sql("INSERT INTO document_counters (series, last_number) VALUES (?, 1) ON DUPLICATE KEY UPDATE last_number = last_number + 1").param(series).update();
+        db.sql("INSERT INTO document_counters (series, last_number) VALUES (?, 1) ON CONFLICT (series) DO UPDATE SET last_number = document_counters.last_number + 1").param(series).update();
         int number = db.sql("SELECT last_number FROM document_counters WHERE series = ?").param(series).query(Integer.class).single();
         return series + "/" + String.format("%05d", number);
     }
@@ -326,7 +326,7 @@ public class InvoiceService {
 
     private long insert(String sql, List<Object> params) {
         GeneratedKeyHolder key = new GeneratedKeyHolder();
-        db.sql(sql).params(params).update(key);
+        db.sql(sql).params(params).update(key, "id");
         return Objects.requireNonNull(key.getKey()).longValue();
     }
 

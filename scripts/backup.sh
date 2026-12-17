@@ -18,9 +18,9 @@ umask 077
 mkdir -p "$partial"
 trap 'code=$?; rm -rf "$partial"; [ $code -eq 0 ] || echo "$(date "+%F %T") BACKUP FAILED" >&2' EXIT
 
-in_mysql 'mysqldump -uroot --single-transaction --quick --no-tablespaces --routines --triggers --events --set-gtid-purged=OFF "$MYSQL_DATABASE"' | gzip -6 > "$partial/db.sql.gz"
-# mysqldump writes this as the very last line, so a dump that broke off is noticed
-gzip -dc "$partial/db.sql.gz" | tail -n 1 | grep -q '^-- Dump completed' || { echo "The database dump is incomplete" >&2; exit 1; }
+in_db 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner' | gzip -6 > "$partial/db.sql.gz"
+# pg_dump writes this at the very end, so a dump that broke off is noticed
+gzip -dc "$partial/db.sql.gz" | tail -n 8 | grep -q '^-- PostgreSQL database dump complete' || { echo "The database dump is incomplete" >&2; exit 1; }
 
 uploads_tar -czf - . > "$partial/uploads.tar.gz"
 tar -tzf "$partial/uploads.tar.gz" > /dev/null
@@ -56,5 +56,5 @@ esac
 
 # The dashboard of the administrators warns when this entry gets old
 size=$(du -sk "$target" | cut -f1)
-in_mysql "mysql -uroot \"\$MYSQL_DATABASE\" -e \"INSERT INTO backup_log (finished_at, kilobytes, offsite) VALUES (NOW(), $size, $offsite)\"" || echo "Note: not recorded for the dashboard (this version has no backup_log table yet)"
+in_db "psql -q -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -c \"INSERT INTO pharma.backup_log (finished_at, kilobytes, offsite) VALUES (LOCALTIMESTAMP, $size, $([ "$offsite" = 1 ] && echo TRUE || echo FALSE))\"" || echo "Note: not recorded for the dashboard"
 echo "$(date '+%F %T') backup complete: $target ($size KB)"
